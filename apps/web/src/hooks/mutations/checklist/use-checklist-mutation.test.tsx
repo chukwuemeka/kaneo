@@ -56,7 +56,7 @@ function setup(server: () => Checklist[]) {
   const fetchList = vi.fn(async () => server());
   client.setQueryData(key, lists(false, false));
   const pending: ReturnType<typeof deferred>[] = [];
-  const mutationFn = vi.fn(() => {
+  const mutationFn = vi.fn((_variables: ReturnType<typeof toggle>) => {
     const next = deferred();
     pending.push(next);
     return next.promise;
