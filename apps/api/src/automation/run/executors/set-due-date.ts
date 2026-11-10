@@ -7,15 +7,16 @@ type Action = Extract<AutomationAction, { type: "set_due_date" }>;
 
 const DAY_MS = 86_400_000;
 
-// Due dates are day-start timestamps, due until the day ends (see
-// scheduler/reminder-timing.ts). Whole-day offsets land on a day start;
-// minute and hour offsets keep their exact time.
-function toDayStart(date: Date): Date {
-  return new Date(Math.floor(date.getTime() / DAY_MS) * DAY_MS);
-}
-
-function snap(offset: string, date: Date): Date {
-  return /[dw]$/.test(offset) ? toDayStart(date) : date;
+/**
+ * The latest instant at or before `date` whose time of day matches `anchor`.
+ * The web stores a due date as the member's local midnight, so an existing
+ * due date tells us where their day starts. Without one we fall back to UTC
+ * midnight, since stored due dates carry no time zone (#1783).
+ */
+export function alignToDayStart(date: Date, anchor: Date | null): Date {
+  const offset = anchor ? ((anchor.getTime() % DAY_MS) + DAY_MS) % DAY_MS : 0;
+  const days = Math.floor((date.getTime() - offset) / DAY_MS);
+  return new Date(days * DAY_MS + offset);
 }
 
 export function resolveDueDate(
@@ -27,9 +28,10 @@ export function resolveDueDate(
   if (due.from === "due_date") {
     if (!currentDueDate)
       throw new AutomationStepError("The task has no due date to offset");
-    return snap(due.offset, resolveRelativeDate(due.offset, currentDueDate));
+    // Whole days from a day start land on a day start.
+    return resolveRelativeDate(due.offset, currentDueDate);
   }
-  return snap(due.offset, resolveRelativeDate(due.offset, now));
+  return alignToDayStart(resolveRelativeDate(due.offset, now), currentDueDate);
 }
 
 export const setDueDate: ActionExecutor<Action> = {
