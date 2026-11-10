@@ -8,6 +8,13 @@ import deleteChecklistItem from "@/fetchers/checklist/delete-checklist-item";
 import renameChecklist from "@/fetchers/checklist/rename-checklist";
 import reorderChecklistItems from "@/fetchers/checklist/reorder-checklist-items";
 import updateChecklistItem from "@/fetchers/checklist/update-checklist-item";
+import {
+  deleteChecklistPatch,
+  deleteItemPatch,
+  renameChecklistPatch,
+  reorderItemsPatch,
+  updateItemPatch,
+} from "@/hooks/mutations/checklist/checklist-patches";
 import useChecklistMutation from "@/hooks/mutations/checklist/use-checklist-mutation";
 import type { Checklist } from "@/types/checklist";
 import { ChecklistItemRow } from "./checklist-item-row";
@@ -36,12 +43,15 @@ export function ChecklistBlock({
   const { t } = useTranslation();
   const [isRenaming, setIsRenaming] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
-  const rename = useChecklistMutation(renameChecklist);
-  const remove = useChecklistMutation(deleteChecklist);
+  const rename = useChecklistMutation(renameChecklist, renameChecklistPatch);
+  const remove = useChecklistMutation(deleteChecklist, deleteChecklistPatch);
   const addItem = useChecklistMutation(createChecklistItem);
-  const updateItem = useChecklistMutation(updateChecklistItem);
-  const deleteItem = useChecklistMutation(deleteChecklistItem);
-  const reorderItems = useChecklistMutation(reorderChecklistItems);
+  const updateItem = useChecklistMutation(updateChecklistItem, updateItemPatch);
+  const deleteItem = useChecklistMutation(deleteChecklistItem, deleteItemPatch);
+  const reorderItems = useChecklistMutation(
+    reorderChecklistItems,
+    reorderItemsPatch,
+  );
 
   const checklistId = checklist.id;
   const { completed, total, percent } = checklistProgress(checklist.items);

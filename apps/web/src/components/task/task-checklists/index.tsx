@@ -4,6 +4,7 @@ import { SectionAddButton } from "@/components/task/sections/section-add-button"
 import { SectionHeader } from "@/components/task/sections/section-header";
 import createChecklist from "@/fetchers/checklist/create-checklist";
 import reorderChecklists from "@/fetchers/checklist/reorder-checklists";
+import { reorderChecklistsPatch } from "@/hooks/mutations/checklist/checklist-patches";
 import useChecklistMutation from "@/hooks/mutations/checklist/use-checklist-mutation";
 import useChecklists from "@/hooks/queries/checklist/use-checklists";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -17,10 +18,16 @@ export default function TaskChecklists({ taskId }: TaskChecklistsProps) {
   const { t } = useTranslation();
   const { canUpdateTasks } = useWorkspacePermission();
   const canEdit = canUpdateTasks();
-  const { data: checklists = [], isError } = useChecklists(taskId);
+  const { data: checklists = [], isError, isPending } = useChecklists(taskId);
   const [isCreating, setIsCreating] = useState(false);
   const create = useChecklistMutation(createChecklist);
-  const reorder = useChecklistMutation(reorderChecklists);
+  const reorder = useChecklistMutation(
+    reorderChecklists,
+    reorderChecklistsPatch,
+  );
+
+  // Render nothing while loading, so an empty header never flashes.
+  if (isPending && !isError) return null;
 
   // Viewers see nothing until a checklist exists; editors get the add button.
   if (checklists.length === 0 && !canEdit && !isError) return null;

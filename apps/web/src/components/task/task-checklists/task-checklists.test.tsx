@@ -12,6 +12,7 @@ import TaskChecklists from "./index";
 const mocks = vi.hoisted(() => ({
   canUpdateTasks: vi.fn(() => true),
   checklists: vi.fn(),
+  isPending: vi.fn(() => false),
   mutate: new Map<string, ReturnType<typeof vi.fn>>(),
 }));
 
@@ -25,7 +26,11 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({ canUpdateTasks: mocks.canUpdateTasks }),
 }));
 vi.mock("@/hooks/queries/checklist/use-checklists", () => ({
-  default: () => ({ data: mocks.checklists(), isError: false }),
+  default: () => ({
+    data: mocks.checklists(),
+    isError: false,
+    isPending: mocks.isPending(),
+  }),
 }));
 vi.mock("@/hooks/mutations/checklist/use-checklist-mutation", () => ({
   default: (fn: { name: string }) => {
@@ -61,6 +66,7 @@ beforeEach(() => {
   mocks.mutate.clear();
   mocks.canUpdateTasks.mockReturnValue(true);
   mocks.checklists.mockReturnValue([checklist]);
+  mocks.isPending.mockReturnValue(false);
 });
 afterEach(cleanup);
 
@@ -168,6 +174,12 @@ describe("TaskChecklists", () => {
     expect(screen.queryByLabelText("tasks:checklists.deleteItem")).toBeNull();
     cleanup();
     mocks.checklists.mockReturnValue([]);
+    const { container } = render(<TaskChecklists taskId="t1" />);
+    expect(container.innerHTML).toBe("");
+  });
+  it("renders nothing while checklists load", () => {
+    mocks.isPending.mockReturnValue(true);
+    mocks.checklists.mockReturnValue(undefined);
     const { container } = render(<TaskChecklists taskId="t1" />);
     expect(container.innerHTML).toBe("");
   });
