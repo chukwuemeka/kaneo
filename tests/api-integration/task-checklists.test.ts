@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
@@ -180,6 +181,47 @@ describe("task checklists", () => {
       (
         await request(`${base}/order`, "PUT", {
           checklistIds: [first.checklist.id],
+        })
+      ).status,
+    ).toBe(400);
+  });
+
+  it("enforces the checklist and item caps, including concurrent creates", async () => {
+    const own = await context();
+    mockAuthenticatedSession(own.user);
+    await db.insert(schema.taskChecklistTable).values(
+      Array.from({ length: 18 }, (_, position) => ({
+        taskId: own.task.id,
+        title: `List ${position}`,
+        position,
+      })),
+    );
+    const statuses = await Promise.all(
+      [1, 2, 3, 4].map(
+        async (n) =>
+          (await request(`/${own.task.id}`, "POST", { title: `New ${n}` }))
+            .status,
+      ),
+    );
+    expect(statuses.filter((status) => status === 200)).toHaveLength(2);
+    expect(statuses.filter((status) => status === 400)).toHaveLength(2);
+    expect(await db.query.taskChecklistTable.findMany()).toHaveLength(20);
+
+    const { checklist } = await seedChecklist(own.task.id);
+    await db
+      .delete(schema.taskChecklistTable)
+      .where(sql`${schema.taskChecklistTable.id} <> ${checklist.id}`);
+    await db.insert(schema.taskChecklistItemTable).values(
+      Array.from({ length: 200 }, (_, position) => ({
+        checklistId: checklist.id,
+        title: `Item ${position}`,
+        position,
+      })),
+    );
+    expect(
+      (
+        await request(`/${own.task.id}/${checklist.id}/item`, "POST", {
+          title: "One more",
         })
       ).status,
     ).toBe(400);
