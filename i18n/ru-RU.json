@@ -4752,6 +4752,10 @@
 				"more": "Ещё",
 				"editTitle": "Изменить название",
 				"addDescription": "Добавьте описание…"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"workspaceNew": {

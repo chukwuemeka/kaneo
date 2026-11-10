@@ -5070,6 +5070,10 @@
 				"stop": "Stoppen",
 				"title": "Tijd",
 				"total": "{{duration}} totaal"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"taskFields": {

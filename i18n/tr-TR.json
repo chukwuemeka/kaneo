@@ -5070,6 +5070,10 @@
 				"stop": "Durdur",
 				"title": "Süre",
 				"total": "Toplam {{duration}}"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"taskFields": {

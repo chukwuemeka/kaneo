@@ -5154,6 +5154,10 @@
 				"stop": "Parar",
 				"title": "Tempo",
 				"total": "{{duration}} no total"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"taskFields": {

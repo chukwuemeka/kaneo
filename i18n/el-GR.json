@@ -4546,6 +4546,10 @@
 				"more": "Περισσότερα",
 				"editTitle": "Επεξεργασία τίτλου",
 				"addDescription": "Προσθήκη περιγραφής…"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"workspaceNew": {

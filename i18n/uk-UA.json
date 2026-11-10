@@ -4700,6 +4700,10 @@
 				"more": "Більше",
 				"editTitle": "Редагувати назву",
 				"addDescription": "Додайте опис…"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"workspaceNew": {

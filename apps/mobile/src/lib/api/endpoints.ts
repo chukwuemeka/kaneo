@@ -9,6 +9,7 @@ import type {
   CustomFieldDefinition,
   CustomFieldValue,
   DescriptionPage,
+  Checklist,
   ExternalLink,
   FinalizedAsset,
   FullOrganization,
@@ -333,6 +334,9 @@ export const api = {
     post<unknown>(`api/external-link/task/${taskId}`, { url, title }),
   deleteExternalLink: (taskId: string, id: string) =>
     del<unknown>(`api/external-link/task/${taskId}/${id}`),
+
+  checklists: (taskId: string) =>
+    get<Checklist[]>(`api/checklist/task/${taskId}`),
 
   // --- Custom fields ---
   customFields: (projectId: string) =>

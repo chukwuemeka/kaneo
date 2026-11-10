@@ -4546,6 +4546,10 @@
 				"more": "Повеќе",
 				"editTitle": "Уреди наслов",
 				"addDescription": "Додај опис…"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"workspaceNew": {

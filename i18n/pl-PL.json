@@ -4700,6 +4700,10 @@
 				"more": "Więcej",
 				"editTitle": "Edytuj tytuł",
 				"addDescription": "Dodaj opis…"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"workspaceNew": {

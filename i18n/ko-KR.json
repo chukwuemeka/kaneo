@@ -4986,6 +4986,10 @@
 				"stop": "중지",
 				"title": "시간",
 				"total": "총 {{duration}}"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"taskFields": {

@@ -4546,6 +4546,10 @@
 				"more": "और",
 				"editTitle": "शीर्षक संपादित करें",
 				"addDescription": "विवरण जोड़ें…"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"workspaceNew": {

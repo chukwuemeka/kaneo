@@ -16112,6 +16112,22 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"checklists": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"progress": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"progress"
+							]
+						},
 						"someone": {
 							"type": "string"
 						},
@@ -16506,6 +16522,7 @@
 					},
 					"required": [
 						"someone",
+						"checklists",
 						"status",
 						"section",
 						"fields",

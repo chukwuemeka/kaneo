@@ -5070,6 +5070,10 @@
 				"stop": "Dayandır",
 				"title": "Vaxt",
 				"total": "Cəmi {{duration}}"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"taskFields": {

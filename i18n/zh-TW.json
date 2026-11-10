@@ -4986,6 +4986,10 @@
 				"stop": "停止",
 				"title": "工時",
 				"total": "共 {{duration}}"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"taskFields": {

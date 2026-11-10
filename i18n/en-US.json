@@ -4546,6 +4546,10 @@
 				"more": "More",
 				"editTitle": "Edit title",
 				"addDescription": "Add a description…"
+			},
+			"checklists": {
+				"title": "Checklists",
+				"progress": "{{completed}}/{{total}}"
 			}
 		},
 		"workspaceNew": {

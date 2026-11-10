@@ -4623,6 +4623,10 @@
 				"more": "Altro",
 				"editTitle": "Modifica titolo",
 				"addDescription": "Aggiungi una descrizione…"
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"workspaceNew": {
