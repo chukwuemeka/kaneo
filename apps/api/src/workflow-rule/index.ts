@@ -21,6 +21,7 @@ const getWorkflowRulesRoute = createRoute({
   operationId: "getWorkflowRules",
   path: "/{projectId}",
   tags: ["Workflow Rules"],
+  deprecated: true,
   summary: "Get workflow rules",
   description:
     "Get every workflow rule for a project. A rule moves a task to a column when an integration event fires.",
@@ -41,6 +42,7 @@ const upsertWorkflowRuleRoute = createRoute({
   operationId: "upsertWorkflowRule",
   path: "/{projectId}",
   tags: ["Workflow Rules"],
+  deprecated: true,
   summary: "Upsert workflow rule",
   description:
     "Create a workflow rule, or update the target column of the existing rule for the same integration and event.",
@@ -70,6 +72,7 @@ const deleteWorkflowRuleRoute = createRoute({
   operationId: "deleteWorkflowRule",
   path: "/{id}",
   tags: ["Workflow Rules"],
+  deprecated: true,
   summary: "Delete workflow rule",
   description: "Delete a workflow rule. Returns the rule that was removed.",
   middleware: [
@@ -99,6 +102,7 @@ const workflowRule = apiRouter()
         integrationType,
         eventType,
         columnId,
+        userId: c.get("userId") ?? null,
       }),
       200,
     );

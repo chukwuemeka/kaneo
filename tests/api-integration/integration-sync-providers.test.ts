@@ -13,6 +13,7 @@ import db, {
   getDatabasePool,
   schema,
 } from "../../apps/api/src/database";
+import { migrateWorkflowRules } from "../../apps/api/src/migrations/workflow-rule-migration";
 import { syncLatestTaskValue } from "../../apps/api/src/plugins/github/services/sync-latest-task-value";
 import { giteaPlugin } from "../../apps/api/src/plugins/gitea";
 import { handleGiteaIssueLabeled } from "../../apps/api/src/plugins/gitea/webhooks/issue-labeled";
@@ -1434,6 +1435,7 @@ describe.each(["github", "gitea", "gitlab"] as const)(
           eventType: state === "closed" ? "issue_closed" : "issue_reopened",
           columnId: target.id,
         });
+        await migrateWorkflowRules();
         if (state === "open")
           await db
             .update(schema.taskTable)

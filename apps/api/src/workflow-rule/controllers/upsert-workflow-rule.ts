@@ -1,18 +1,25 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { workflowRuleName } from "../../automation/workflow-rule-name";
 import db from "../../database";
-import { columnTable, workflowRuleTable } from "../../database/schema";
+import { automationTable, columnTable } from "../../database/schema";
+import {
+  findIntegrationRules,
+  toWorkflowRuleRow,
+} from "./workflow-rule-automations";
 
 async function upsertWorkflowRule({
   projectId,
   integrationType,
   eventType,
   columnId,
+  userId,
 }: {
   projectId: string;
   integrationType: string;
   eventType: string;
   columnId: string;
+  userId: string | null;
 }) {
   const targetColumn = await db.query.columnTable.findFirst({
     where: and(
@@ -27,47 +34,62 @@ async function upsertWorkflowRule({
     });
   }
 
-  const existing = await db.query.workflowRuleTable.findFirst({
-    where: and(
-      eq(workflowRuleTable.projectId, projectId),
-      eq(workflowRuleTable.integrationType, integrationType),
-      eq(workflowRuleTable.eventType, eventType),
-    ),
-  });
+  const [existing] = (
+    await findIntegrationRules(projectId, { integrationType, eventType })
+  ).filter((automation) => toWorkflowRuleRow(automation));
 
   if (existing) {
+    // Retarget only the move; other actions added in the new editor stay.
+    const actions = existing.actions.map((action) =>
+      action.type === "move_to_column" ? { ...action, columnId } : action,
+    );
     const [updated] = await db
-      .update(workflowRuleTable)
-      .set({ columnId })
-      .where(eq(workflowRuleTable.id, existing.id))
+      .update(automationTable)
+      .set({ actions })
+      .where(eq(automationTable.id, existing.id))
       .returning();
-
-    if (!updated) {
+    const row = updated && toWorkflowRuleRow(updated);
+    if (!row) {
       throw new HTTPException(500, {
         message: "Failed to update workflow rule",
       });
     }
-
-    return updated;
+    return row;
   }
 
+  const [position] = await db
+    .select({
+      next: sql<number>`coalesce(max(${automationTable.position}) + 1, 0)`,
+    })
+    .from(automationTable)
+    .where(eq(automationTable.projectId, projectId));
+
   const [created] = await db
-    .insert(workflowRuleTable)
+    .insert(automationTable)
     .values({
       projectId,
-      integrationType,
-      eventType,
-      columnId,
+      name: workflowRuleName(integrationType, eventType, targetColumn.name),
+      kind: "event",
+      position: Number(position?.next ?? 0),
+      trigger: {
+        kind: "event",
+        event: "integration",
+        integrationType,
+        eventType,
+      },
+      conditions: [],
+      actions: [{ type: "move_to_column", columnId }],
+      createdBy: userId,
     })
     .returning();
 
-  if (!created) {
+  const row = created && toWorkflowRuleRow(created);
+  if (!row) {
     throw new HTTPException(500, {
       message: "Failed to create workflow rule",
     });
   }
-
-  return created;
+  return row;
 }
 
 export default upsertWorkflowRule;

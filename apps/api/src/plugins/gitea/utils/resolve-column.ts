@@ -1,12 +1,13 @@
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
+import { findIntegrationMoveColumnId } from "../../../automation/integration-move-column";
 import db from "../../../database";
-import { columnTable, workflowRuleTable } from "../../../database/schema";
+import { columnTable } from "../../../database/schema";
 
 export async function resolveTargetStatus(
   projectId: string,
   eventType: string,
   fallbackStatus: string,
-  database: Pick<typeof db, "select" | "query"> = db,
+  database: Pick<typeof db, "select"> = db,
 ): Promise<string> {
   const projectColumns = await database
     .select({
@@ -21,17 +22,16 @@ export async function resolveTargetStatus(
     return fallbackStatus;
   }
 
-  const rule = await database.query.workflowRuleTable.findFirst({
-    where: and(
-      eq(workflowRuleTable.projectId, projectId),
-      eq(workflowRuleTable.integrationType, "gitea"),
-      eq(workflowRuleTable.eventType, eventType),
-    ),
-  });
+  const ruleColumnId = await findIntegrationMoveColumnId(
+    database,
+    projectId,
+    "gitea",
+    eventType,
+  );
 
-  if (rule) {
+  if (ruleColumnId) {
     const mappedColumn = projectColumns.find(
-      (column) => column.id === rule.columnId,
+      (column) => column.id === ruleColumnId,
     );
     if (mappedColumn) {
       return mappedColumn.slug;
