@@ -2,10 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createLinkedTask } from "./create-linked-task";
 import { executorContext } from "./test-context";
 
-const { findFirst, createTask, createTaskRelation } = vi.hoisted(() => ({
-  findFirst: vi.fn(),
-  createTask: vi.fn(),
-  createTaskRelation: vi.fn(),
+const { findFirst, createTask, createTaskRelation, canAccess } = vi.hoisted(
+  () => ({
+    canAccess: vi.fn(),
+    findFirst: vi.fn(),
+    createTask: vi.fn(),
+    createTaskRelation: vi.fn(),
+  }),
+);
+vi.mock("../../../project-access/can-access-project", () => ({
+  canAccessProject: canAccess,
 }));
 vi.mock("../../../database", () => ({
   default: { query: { projectTable: { findFirst } } },
@@ -28,7 +34,10 @@ const action = {
 } as const;
 
 describe("createLinkedTask", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    canAccess.mockResolvedValue(true);
+  });
 
   it("creates the task in the target project and relates it", async () => {
     findFirst.mockResolvedValue({ id: "project-2" });
@@ -47,6 +56,16 @@ describe("createLinkedTask", () => {
         relationType: "blocks",
       }),
     );
+  });
+
+  it("refuses a private project the actor cannot see", async () => {
+    findFirst.mockResolvedValue({ id: "project-2" });
+    canAccess.mockResolvedValue(false);
+    await expect(
+      createLinkedTask.execute(action, executorContext()),
+    ).rejects.toThrow("Project not found");
+    expect(canAccess).toHaveBeenCalledWith("user-1", "project-2");
+    expect(createTask).not.toHaveBeenCalled();
   });
 
   it("fails for a project outside the workspace", async () => {

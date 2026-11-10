@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import db from "../../../database";
 import { projectTable } from "../../../database/schema";
+import { canAccessProject } from "../../../project-access/can-access-project";
 import createTaskRelation from "../../../task-relation/controllers/create-task-relation";
 import createTask from "../../../task/controllers/create-task";
 import type { AutomationAction } from "../../definition/actions";
@@ -21,7 +22,10 @@ export const createLinkedTask: ActionExecutor<Action> = {
         eq(projectTable.workspaceId, workspaceId),
       ),
     });
-    if (!project) throw new AutomationStepError("Project not found");
+    // createTask does not check project access, so a private target project
+    // must be refused here, before anything is written.
+    if (!project || !(await canAccessProject(actingUserId, projectId)))
+      throw new AutomationStepError("Project not found");
 
     const linked = await createTask({
       projectId,
