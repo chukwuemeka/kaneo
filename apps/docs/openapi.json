@@ -4401,6 +4401,1208 @@
           "updatedAt"
         ]
       },
+      "Automation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "event",
+              "manual_card",
+              "manual_board",
+              "due_relative"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "number"
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "event"
+                    ]
+                  },
+                  "event": {
+                    "type": "string",
+                    "enum": [
+                      "task.moved"
+                    ]
+                  },
+                  "fromColumnId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Only fire when the task leaves this column."
+                  },
+                  "toColumnId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Only fire when the task enters this column."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "event"
+                    ]
+                  },
+                  "event": {
+                    "type": "string",
+                    "enum": [
+                      "integration"
+                    ]
+                  },
+                  "integrationType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event",
+                  "integrationType",
+                  "eventType"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "event"
+                    ]
+                  },
+                  "event": {
+                    "type": "string",
+                    "enum": [
+                      "task.created",
+                      "task.status_changed",
+                      "task.assignee_changed",
+                      "task.priority_changed",
+                      "task.due_date_changed",
+                      "task.label_assigned",
+                      "task.label_unassigned",
+                      "comment.created",
+                      "task-relation.created"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "manual_card"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "manual_board"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "due_relative"
+                    ]
+                  },
+                  "offset": {
+                    "type": "string",
+                    "pattern": "^([+-])(\\d{1,4})([mhdw])$",
+                    "description": "When to fire relative to the due date: \"-2d\" is two days before, \"+1h\" one hour after."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "offset"
+                ]
+              }
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "column_is"
+                      ]
+                    },
+                    "columnIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 1,
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "columnIds"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "column_is_not"
+                      ]
+                    },
+                    "columnIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 1,
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "columnIds"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "column_is_final"
+                      ]
+                    },
+                    "value": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "false matches tasks in a column that is not final."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "has_label"
+                      ]
+                    },
+                    "labelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "labelId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "lacks_label"
+                      ]
+                    },
+                    "labelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "labelId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "assignee_is"
+                      ]
+                    },
+                    "userIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 1,
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "userIds"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "is_unassigned"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "priority_is"
+                      ]
+                    },
+                    "priorities": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "no-priority",
+                          "low",
+                          "medium",
+                          "high",
+                          "urgent"
+                        ]
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "priorities"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "due_date_is_set"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "due_date_overdue"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "due_date_within"
+                      ]
+                    },
+                    "days": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 365,
+                      "description": "Due between now and this many days from now."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "days"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "custom_field_equals"
+                      ]
+                    },
+                    "fieldId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "value": {
+                      "type": "string",
+                      "maxLength": 5000
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "fieldId",
+                    "value"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "custom_field_is_empty"
+                      ]
+                    },
+                    "fieldId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "fieldId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "triggered_by_user"
+                      ]
+                    },
+                    "userIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 1,
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "userIds"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "not_triggered_by_automation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              ]
+            },
+            "maxItems": 20
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "move_to_column"
+                      ]
+                    },
+                    "columnId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "columnId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "set_assignee"
+                      ]
+                    },
+                    "assignee": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "actor"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "user"
+                              ]
+                            },
+                            "userId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "userId"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "assignee"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "unassign"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "set_priority"
+                      ]
+                    },
+                    "priority": {
+                      "type": "string",
+                      "enum": [
+                        "no-priority",
+                        "low",
+                        "medium",
+                        "high",
+                        "urgent"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "priority"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "set_due_date"
+                      ]
+                    },
+                    "due": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "absolute"
+                              ]
+                            },
+                            "date": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "date"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "relative"
+                              ]
+                            },
+                            "offset": {
+                              "type": "string",
+                              "pattern": "^([+-])(\\d{1,4})([mhdw])$",
+                              "description": "Signed offset such as \"+3d\" or \"-2h\". Units: m (minutes), h (hours), d (days), w (weeks)."
+                            },
+                            "from": {
+                              "type": "string",
+                              "enum": [
+                                "now",
+                                "due_date"
+                              ],
+                              "default": "now",
+                              "description": "Base the offset on the run time or the current due date."
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "offset"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "due"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "clear_due_date"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "add_label"
+                      ]
+                    },
+                    "labelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "labelId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "remove_label"
+                      ]
+                    },
+                    "labelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "labelId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "set_custom_field"
+                      ]
+                    },
+                    "fieldId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 5000,
+                      "description": "New value; null clears the field."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "fieldId",
+                    "value"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "create_subtask"
+                      ]
+                    },
+                    "titleTemplate": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "titleTemplate"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "create_linked_task"
+                      ]
+                    },
+                    "titleTemplate": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                    },
+                    "relationType": {
+                      "type": "string",
+                      "enum": [
+                        "blocks",
+                        "related"
+                      ]
+                    },
+                    "targetProjectId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Project to create the task in. Defaults to the rule's project."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "titleTemplate",
+                    "relationType"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "add_comment"
+                      ]
+                    },
+                    "template": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "template"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "log_time"
+                      ]
+                    },
+                    "durationMinutes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1440
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 1000
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "durationMinutes"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "notify_members"
+                      ]
+                    },
+                    "recipients": {
+                      "type": "object",
+                      "properties": {
+                        "assignee": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "watchers": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "userIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "maxItems": 100,
+                          "default": []
+                        }
+                      }
+                    },
+                    "messageTemplate": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "recipients",
+                    "messageTemplate"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "send_email"
+                      ]
+                    },
+                    "recipients": {
+                      "type": "object",
+                      "properties": {
+                        "assignee": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "watchers": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "userIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "maxItems": 100,
+                          "default": []
+                        }
+                      }
+                    },
+                    "subjectTemplate": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                    },
+                    "bodyTemplate": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "recipients",
+                    "subjectTemplate",
+                    "bodyTemplate"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "post_to_channel"
+                      ]
+                    },
+                    "integrationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "A chat integration configured on the rule's project."
+                    },
+                    "messageTemplate": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "integrationId",
+                    "messageTemplate"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "call_webhook"
+                      ]
+                    },
+                    "url": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "url"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "sort_column"
+                      ]
+                    },
+                    "columnId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Column to sort. Omit to sort every column."
+                    },
+                    "by": {
+                      "type": "string",
+                      "enum": [
+                        "due_date",
+                        "priority",
+                        "created_at",
+                        "custom_field"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "asc",
+                        "desc"
+                      ],
+                      "default": "asc"
+                    },
+                    "fieldId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Number custom field, required when sorting by custom_field."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "by"
+                  ]
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "name",
+          "kind",
+          "enabled",
+          "position",
+          "trigger",
+          "conditions",
+          "actions",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AutomationRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "automationId": {
+            "type": "string"
+          },
+          "automationName": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "taskNumber": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "triggeredByUserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "triggeredByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "triggerEvent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "failed",
+              "skipped",
+              "loop_stopped"
+            ]
+          },
+          "stepResults": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "number"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "succeeded",
+                    "failed",
+                    "skipped"
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "index",
+                "type",
+                "status"
+              ]
+            }
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "taskCount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "automationId",
+          "automationName",
+          "taskId",
+          "taskNumber",
+          "triggeredByUserId",
+          "triggeredByName",
+          "triggerEvent",
+          "status",
+          "stepResults",
+          "error",
+          "taskCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "PendingInvitation": {
         "type": "object",
         "properties": {
@@ -23315,6 +24517,7 @@
         "tags": [
           "Workflow Rules"
         ],
+        "deprecated": true,
         "summary": "Get workflow rules",
         "description": "Get every workflow rule for a project. A rule moves a task to a column when an integration event fires.",
         "parameters": [
@@ -23381,6 +24584,7 @@
         "tags": [
           "Workflow Rules"
         ],
+        "deprecated": true,
         "summary": "Upsert workflow rule",
         "description": "Create a workflow rule, or update the target column of the existing rule for the same integration and event.",
         "parameters": [
@@ -23490,6 +24694,7 @@
         "tags": [
           "Workflow Rules"
         ],
+        "deprecated": true,
         "summary": "Delete workflow rule",
         "description": "Delete a workflow rule. Returns the rule that was removed.",
         "parameters": [
@@ -23535,6 +24740,2770 @@
           },
           "404": {
             "description": "Workflow rule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/project/{projectId}": {
+      "get": {
+        "operationId": "listAutomations",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "List automations",
+        "description": "List a project's automations (event rules, card and board buttons, due-date commands) in display order.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "event",
+                "manual_card",
+                "manual_board",
+                "due_relative"
+              ],
+              "description": "Only return automations of this kind."
+            },
+            "required": false,
+            "description": "Only return automations of this kind.",
+            "name": "kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Automations in position order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Automation"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAutomation",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Create automation",
+        "description": "Create an automation at the end of the project's list. The kind follows the trigger. Every referenced column, label, custom field, member, project and integration must belong to this project or its workspace.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "trigger": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "task.moved"
+                            ]
+                          },
+                          "fromColumnId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "description": "Only fire when the task leaves this column."
+                          },
+                          "toColumnId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "description": "Only fire when the task enters this column."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "integration"
+                            ]
+                          },
+                          "integrationType": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "eventType": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event",
+                          "integrationType",
+                          "eventType"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "task.created",
+                              "task.status_changed",
+                              "task.assignee_changed",
+                              "task.priority_changed",
+                              "task.due_date_changed",
+                              "task.label_assigned",
+                              "task.label_unassigned",
+                              "comment.created",
+                              "task-relation.created"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "manual_card"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "manual_board"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "due_relative"
+                            ]
+                          },
+                          "offset": {
+                            "type": "string",
+                            "pattern": "^([+-])(\\d{1,4})([mhdw])$",
+                            "description": "When to fire relative to the due date: \"-2d\" is two days before, \"+1h\" one hour after."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "offset"
+                        ]
+                      }
+                    ]
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "column_is"
+                              ]
+                            },
+                            "columnIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "columnIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "column_is_not"
+                              ]
+                            },
+                            "columnIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "columnIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "column_is_final"
+                              ]
+                            },
+                            "value": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "false matches tasks in a column that is not final."
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "has_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "lacks_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "assignee_is"
+                              ]
+                            },
+                            "userIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "userIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "is_unassigned"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "priority_is"
+                              ]
+                            },
+                            "priorities": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "no-priority",
+                                  "low",
+                                  "medium",
+                                  "high",
+                                  "urgent"
+                                ]
+                              },
+                              "minItems": 1
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "priorities"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "due_date_is_set"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "due_date_overdue"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "due_date_within"
+                              ]
+                            },
+                            "days": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 365,
+                              "description": "Due between now and this many days from now."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "days"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "custom_field_equals"
+                              ]
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "value": {
+                              "type": "string",
+                              "maxLength": 5000
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "fieldId",
+                            "value"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "custom_field_is_empty"
+                              ]
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "fieldId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "triggered_by_user"
+                              ]
+                            },
+                            "userIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "userIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "not_triggered_by_automation"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        }
+                      ]
+                    },
+                    "maxItems": 20
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "move_to_column"
+                              ]
+                            },
+                            "columnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "columnId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_assignee"
+                              ]
+                            },
+                            "assignee": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "actor"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "kind"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "user"
+                                      ]
+                                    },
+                                    "userId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 128
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "userId"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "assignee"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "unassign"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_priority"
+                              ]
+                            },
+                            "priority": {
+                              "type": "string",
+                              "enum": [
+                                "no-priority",
+                                "low",
+                                "medium",
+                                "high",
+                                "urgent"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "priority"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_due_date"
+                              ]
+                            },
+                            "due": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "absolute"
+                                      ]
+                                    },
+                                    "date": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    }
+                                  },
+                                  "required": [
+                                    "mode",
+                                    "date"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "relative"
+                                      ]
+                                    },
+                                    "offset": {
+                                      "type": "string",
+                                      "pattern": "^([+-])(\\d{1,4})([mhdw])$",
+                                      "description": "Signed offset such as \"+3d\" or \"-2h\". Units: m (minutes), h (hours), d (days), w (weeks)."
+                                    },
+                                    "from": {
+                                      "type": "string",
+                                      "enum": [
+                                        "now",
+                                        "due_date"
+                                      ],
+                                      "default": "now",
+                                      "description": "Base the offset on the run time or the current due date."
+                                    }
+                                  },
+                                  "required": [
+                                    "mode",
+                                    "offset"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "due"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "clear_due_date"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "add_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "remove_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_custom_field"
+                              ]
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "value": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "maxLength": 5000,
+                              "description": "New value; null clears the field."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "fieldId",
+                            "value"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "create_subtask"
+                              ]
+                            },
+                            "titleTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "titleTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "create_linked_task"
+                              ]
+                            },
+                            "titleTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            },
+                            "relationType": {
+                              "type": "string",
+                              "enum": [
+                                "blocks",
+                                "related"
+                              ]
+                            },
+                            "targetProjectId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Project to create the task in. Defaults to the rule's project."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "titleTemplate",
+                            "relationType"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "add_comment"
+                              ]
+                            },
+                            "template": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "template"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "log_time"
+                              ]
+                            },
+                            "durationMinutes": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1440
+                            },
+                            "description": {
+                              "type": "string",
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "durationMinutes"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "notify_members"
+                              ]
+                            },
+                            "recipients": {
+                              "type": "object",
+                              "properties": {
+                                "assignee": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "watchers": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "userIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "maxItems": 100,
+                                  "default": []
+                                }
+                              }
+                            },
+                            "messageTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "recipients",
+                            "messageTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "send_email"
+                              ]
+                            },
+                            "recipients": {
+                              "type": "object",
+                              "properties": {
+                                "assignee": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "watchers": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "userIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "maxItems": 100,
+                                  "default": []
+                                }
+                              }
+                            },
+                            "subjectTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            },
+                            "bodyTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "recipients",
+                            "subjectTemplate",
+                            "bodyTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "post_to_channel"
+                              ]
+                            },
+                            "integrationId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "A chat integration configured on the rule's project."
+                            },
+                            "messageTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "integrationId",
+                            "messageTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "call_webhook"
+                              ]
+                            },
+                            "url": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "url"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "sort_column"
+                              ]
+                            },
+                            "columnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Column to sort. Omit to sort every column."
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "due_date",
+                                "priority",
+                                "created_at",
+                                "custom_field"
+                              ]
+                            },
+                            "direction": {
+                              "type": "string",
+                              "enum": [
+                                "asc",
+                                "desc"
+                              ],
+                              "default": "asc"
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Number custom field, required when sorting by custom_field."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "by"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "name",
+                  "trigger",
+                  "actions"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created automation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid definition, or a reference outside this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/project/{projectId}/reorder": {
+      "put": {
+        "operationId": "reorderAutomations",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Reorder automations",
+        "description": "Set the position of several automations. Rules sharing a trigger run top to bottom.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "automations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "position": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "position"
+                      ]
+                    },
+                    "maxItems": 500,
+                    "description": "Every automation keeps its new position. Automations from another project are rejected."
+                  }
+                },
+                "required": [
+                  "automations"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Automations in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Automation"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An automation belongs to another project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/project/{projectId}/runs": {
+      "get": {
+        "operationId": "listAutomationRuns",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "List automation runs",
+        "description": "List the project's automation run log, newest first. Page with `before`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Only return runs of this automation."
+            },
+            "required": false,
+            "description": "Only return runs of this automation.",
+            "name": "automationId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "succeeded",
+                "failed",
+                "skipped",
+                "loop_stopped"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Return runs created before this time, for paging."
+            },
+            "required": false,
+            "description": "Return runs created before this time, for paging.",
+            "name": "before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Runs, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationRun"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/{id}": {
+      "get": {
+        "operationId": "getAutomation",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Get automation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The automation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAutomation",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Update automation",
+        "description": "Update an automation. Omitted fields are left unchanged; the merged definition is validated as a whole.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "trigger": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "task.moved"
+                            ]
+                          },
+                          "fromColumnId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "description": "Only fire when the task leaves this column."
+                          },
+                          "toColumnId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "description": "Only fire when the task enters this column."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "integration"
+                            ]
+                          },
+                          "integrationType": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "eventType": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event",
+                          "integrationType",
+                          "eventType"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "task.created",
+                              "task.status_changed",
+                              "task.assignee_changed",
+                              "task.priority_changed",
+                              "task.due_date_changed",
+                              "task.label_assigned",
+                              "task.label_unassigned",
+                              "comment.created",
+                              "task-relation.created"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "manual_card"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "manual_board"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "due_relative"
+                            ]
+                          },
+                          "offset": {
+                            "type": "string",
+                            "pattern": "^([+-])(\\d{1,4})([mhdw])$",
+                            "description": "When to fire relative to the due date: \"-2d\" is two days before, \"+1h\" one hour after."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "offset"
+                        ]
+                      }
+                    ]
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "column_is"
+                              ]
+                            },
+                            "columnIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "columnIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "column_is_not"
+                              ]
+                            },
+                            "columnIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "columnIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "column_is_final"
+                              ]
+                            },
+                            "value": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "false matches tasks in a column that is not final."
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "has_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "lacks_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "assignee_is"
+                              ]
+                            },
+                            "userIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "userIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "is_unassigned"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "priority_is"
+                              ]
+                            },
+                            "priorities": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "no-priority",
+                                  "low",
+                                  "medium",
+                                  "high",
+                                  "urgent"
+                                ]
+                              },
+                              "minItems": 1
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "priorities"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "due_date_is_set"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "due_date_overdue"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "due_date_within"
+                              ]
+                            },
+                            "days": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 365,
+                              "description": "Due between now and this many days from now."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "days"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "custom_field_equals"
+                              ]
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "value": {
+                              "type": "string",
+                              "maxLength": 5000
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "fieldId",
+                            "value"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "custom_field_is_empty"
+                              ]
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "fieldId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "triggered_by_user"
+                              ]
+                            },
+                            "userIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "minItems": 1,
+                              "maxItems": 100
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "userIds"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "not_triggered_by_automation"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        }
+                      ]
+                    },
+                    "maxItems": 20
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "move_to_column"
+                              ]
+                            },
+                            "columnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "columnId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_assignee"
+                              ]
+                            },
+                            "assignee": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "actor"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "kind"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "user"
+                                      ]
+                                    },
+                                    "userId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 128
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "userId"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "assignee"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "unassign"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_priority"
+                              ]
+                            },
+                            "priority": {
+                              "type": "string",
+                              "enum": [
+                                "no-priority",
+                                "low",
+                                "medium",
+                                "high",
+                                "urgent"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "priority"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_due_date"
+                              ]
+                            },
+                            "due": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "absolute"
+                                      ]
+                                    },
+                                    "date": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    }
+                                  },
+                                  "required": [
+                                    "mode",
+                                    "date"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "relative"
+                                      ]
+                                    },
+                                    "offset": {
+                                      "type": "string",
+                                      "pattern": "^([+-])(\\d{1,4})([mhdw])$",
+                                      "description": "Signed offset such as \"+3d\" or \"-2h\". Units: m (minutes), h (hours), d (days), w (weeks)."
+                                    },
+                                    "from": {
+                                      "type": "string",
+                                      "enum": [
+                                        "now",
+                                        "due_date"
+                                      ],
+                                      "default": "now",
+                                      "description": "Base the offset on the run time or the current due date."
+                                    }
+                                  },
+                                  "required": [
+                                    "mode",
+                                    "offset"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "due"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "clear_due_date"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "add_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "remove_label"
+                              ]
+                            },
+                            "labelId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "labelId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "set_custom_field"
+                              ]
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "value": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "maxLength": 5000,
+                              "description": "New value; null clears the field."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "fieldId",
+                            "value"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "create_subtask"
+                              ]
+                            },
+                            "titleTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "titleTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "create_linked_task"
+                              ]
+                            },
+                            "titleTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            },
+                            "relationType": {
+                              "type": "string",
+                              "enum": [
+                                "blocks",
+                                "related"
+                              ]
+                            },
+                            "targetProjectId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Project to create the task in. Defaults to the rule's project."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "titleTemplate",
+                            "relationType"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "add_comment"
+                              ]
+                            },
+                            "template": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "template"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "log_time"
+                              ]
+                            },
+                            "durationMinutes": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1440
+                            },
+                            "description": {
+                              "type": "string",
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "durationMinutes"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "notify_members"
+                              ]
+                            },
+                            "recipients": {
+                              "type": "object",
+                              "properties": {
+                                "assignee": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "watchers": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "userIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "maxItems": 100,
+                                  "default": []
+                                }
+                              }
+                            },
+                            "messageTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "recipients",
+                            "messageTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "send_email"
+                              ]
+                            },
+                            "recipients": {
+                              "type": "object",
+                              "properties": {
+                                "assignee": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "watchers": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "userIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "maxItems": 100,
+                                  "default": []
+                                }
+                              }
+                            },
+                            "subjectTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            },
+                            "bodyTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "recipients",
+                            "subjectTemplate",
+                            "bodyTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "post_to_channel"
+                              ]
+                            },
+                            "integrationId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "A chat integration configured on the rule's project."
+                            },
+                            "messageTemplate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000,
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "integrationId",
+                            "messageTemplate"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "call_webhook"
+                              ]
+                            },
+                            "url": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "url"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "sort_column"
+                              ]
+                            },
+                            "columnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Column to sort. Omit to sort every column."
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "due_date",
+                                "priority",
+                                "created_at",
+                                "custom_field"
+                              ]
+                            },
+                            "direction": {
+                              "type": "string",
+                              "enum": [
+                                "asc",
+                                "desc"
+                              ],
+                              "default": "asc"
+                            },
+                            "fieldId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Number custom field, required when sorting by custom_field."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "by"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "description": "Omitted fields are left unchanged. The merged trigger, conditions and actions are validated together."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated automation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid definition, or a reference outside this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAutomation",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Delete automation",
+        "description": "Delete an automation and its run log. Returns the automation that was removed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted automation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/{id}/enabled": {
+      "put": {
+        "operationId": "setAutomationEnabled",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Enable or disable automation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated automation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
             "content": {
               "application/json": {
                 "schema": {
