@@ -9,6 +9,8 @@ import {
   customFieldDefinitionTable,
   customFieldValueTable,
   externalLinkTable,
+  taskChecklistItemTable,
+  taskChecklistTable,
   githubIntegrationTable,
   integrationTable,
   invitationTable,
@@ -154,6 +156,7 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   assets: many(assetTable),
   labels: many(labelTable),
   externalLinks: many(externalLinkTable),
+  checklists: many(taskChecklistTable),
   sourceRelations: many(taskRelationTable, { relationName: "sourceTask" }),
   targetRelations: many(taskRelationTable, { relationName: "targetTask" }),
   remindersSent: many(taskReminderSentTable),
@@ -416,6 +419,27 @@ export const customFieldValueTableRelations = relations(
     task: one(taskTable, {
       fields: [customFieldValueTable.taskId],
       references: [taskTable.id],
+    }),
+  }),
+);
+
+export const taskChecklistTableRelations = relations(
+  taskChecklistTable,
+  ({ one, many }) => ({
+    task: one(taskTable, {
+      fields: [taskChecklistTable.taskId],
+      references: [taskTable.id],
+    }),
+    items: many(taskChecklistItemTable),
+  }),
+);
+
+export const taskChecklistItemTableRelations = relations(
+  taskChecklistItemTable,
+  ({ one }) => ({
+    checklist: one(taskChecklistTable, {
+      fields: [taskChecklistItemTable.checklistId],
+      references: [taskChecklistTable.id],
     }),
   }),
 );
