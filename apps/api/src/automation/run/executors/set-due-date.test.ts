@@ -21,6 +21,18 @@ describe("alignToDayStart", () => {
     ).toEqual(new Date("2026-11-11T23:00:00.000Z"));
   });
 
+  it("tolerates the hour a daylight saving change moves midnight", () => {
+    // Winter anchor (23:00Z); in summer Berlin midnight is 22:00Z, so
+    // 00:30 local on 13 July is 22:30Z on the 12th.
+    expect(
+      alignToDayStart(new Date("2026-07-12T22:30:00.000Z"), berlinMidnight),
+    ).toEqual(new Date("2026-07-12T23:00:00.000Z"));
+    // Mid-day results still land on the same local day.
+    expect(
+      alignToDayStart(new Date("2026-07-12T12:00:00.000Z"), berlinMidnight),
+    ).toEqual(new Date("2026-07-11T23:00:00.000Z"));
+  });
+
   it("falls back to UTC midnight without a due date", () => {
     expect(alignToDayStart(new Date("2026-11-12T12:00:00.000Z"), null)).toEqual(
       new Date("2026-11-12T00:00:00.000Z"),
