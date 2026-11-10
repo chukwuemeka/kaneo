@@ -1152,6 +1152,10 @@ for (const eventName of taskUpdateEvents) {
       case "task.label_deleted":
         type = "TASK_LABEL_UPDATED";
         break;
+      case "task.checklist_updated":
+        // Only the checklist query changes; board caches stay untouched.
+        type = "TASK_CHECKLIST_UPDATED";
+        break;
       case "comment.created":
       case "comment.deleted":
       case "comment.updated":

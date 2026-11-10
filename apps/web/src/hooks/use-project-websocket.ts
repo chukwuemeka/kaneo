@@ -144,9 +144,6 @@ export function useProjectWebSocket(projectId: string) {
         queryClient.invalidateQueries({
           queryKey: ["external-links", message.taskId],
         });
-        queryClient.invalidateQueries({
-          queryKey: ["checklists", message.taskId],
-        });
       }
 
       if (message.type === "COMMENT_UPDATED") {
@@ -200,6 +197,13 @@ export function useProjectWebSocket(projectId: string) {
         if (disposed || activeSocket !== ws) return;
         try {
           const message = JSON.parse(event.data);
+          if (message.type === "TASK_CHECKLIST_UPDATED") {
+            if (message.taskId)
+              void queryClient.invalidateQueries({
+                queryKey: ["checklists", message.taskId],
+              });
+            return;
+          }
           if (message.type === "PROJECT_MEMBERS_UPDATED") {
             void queryClient.invalidateQueries({
               predicate: (query) =>
