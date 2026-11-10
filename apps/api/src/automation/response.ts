@@ -1,0 +1,51 @@
+import { responseTimestamp, z } from "../openapi";
+import { actionsSchema, conditionsSchema, triggerSchema } from "./definition";
+import { AUTOMATION_KINDS } from "./definition/triggers";
+import { AUTOMATION_RUN_STATUSES } from "./run-status";
+
+export const automationSchema = z
+  .object({
+    id: z.string(),
+    projectId: z.string(),
+    name: z.string(),
+    kind: z.enum(AUTOMATION_KINDS),
+    enabled: z.boolean(),
+    position: z.number(),
+    trigger: triggerSchema,
+    conditions: conditionsSchema,
+    actions: actionsSchema,
+    createdBy: z.string().nullable(),
+    createdAt: responseTimestamp,
+    updatedAt: responseTimestamp,
+  })
+  .openapi("Automation");
+
+export const automationListSchema = z.array(automationSchema);
+
+export const automationRunSchema = z
+  .object({
+    id: z.string(),
+    automationId: z.string(),
+    automationName: z.string(),
+    taskId: z.string().nullable(),
+    taskNumber: z.number().nullable(),
+    triggeredByUserId: z.string().nullable(),
+    triggeredByName: z.string().nullable(),
+    triggerEvent: z.string().nullable(),
+    status: z.enum(AUTOMATION_RUN_STATUSES),
+    stepResults: z.array(
+      z.object({
+        index: z.number(),
+        type: z.string(),
+        status: z.enum(["succeeded", "failed", "skipped"]),
+        error: z.string().optional(),
+      }),
+    ),
+    error: z.string().nullable(),
+    taskCount: z.number().nullable(),
+    createdAt: responseTimestamp,
+    updatedAt: responseTimestamp,
+  })
+  .openapi("AutomationRun");
+
+export const automationRunListSchema = z.array(automationRunSchema);

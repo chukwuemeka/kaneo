@@ -29,6 +29,7 @@ import {
 } from "./backchannel-logout";
 import billing from "./billing";
 import calendarFeed, { publicCalendarFeed } from "./calendar-feed";
+import automation from "./automation";
 import column from "./column";
 import comment from "./comment";
 import config from "./config";
@@ -63,6 +64,7 @@ import label from "./label";
 import mattermostIntegration from "./mattermost-integration";
 import mcpRoutes, { mcpWellKnownRoutes } from "./mcp";
 import { migrateColumns } from "./migrations/column-migration";
+import { migrateWorkflowRules } from "./migrations/workflow-rule-migration";
 import notification from "./notification";
 import notificationPreferences from "./notification-preferences";
 import oauth from "./oauth";
@@ -869,6 +871,7 @@ export function createApp() {
   const taskRelationApi = api.route("/task-relation", taskRelation);
   const externalLinkApi = api.route("/external-link", externalLink);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
+  const automationApi = api.route("/automation", automation);
   const invitationApi = api.route("/invitation", invitation);
   const workspaceApi = api.route("/workspace", workspace);
   const customFieldApi = api.route("/custom-field", customField);
@@ -1012,6 +1015,7 @@ export function createApp() {
     userApi,
     adminApi,
     workflowRuleApi,
+    automationApi,
     workspaceApi,
     customFieldApi,
     importApi,
@@ -1049,6 +1053,8 @@ export async function runStartupTasks() {
   await migrateNotificationPreferencesSchema();
   await migrateGitHubIntegration();
   await migrateColumns();
+  // After migrateColumns, which can still add legacy workflow rules.
+  await migrateWorkflowRules();
   await seedDefaultWorkspaceRoles();
 
   initializePlugins();
@@ -1147,6 +1153,7 @@ const {
   userApi,
   adminApi,
   workflowRuleApi,
+  automationApi,
   workspaceApi,
   customFieldApi,
   importApi,
@@ -1189,6 +1196,7 @@ export type AppType =
   | typeof taskRelationApi
   | typeof externalLinkApi
   | typeof workflowRuleApi
+  | typeof automationApi
   | typeof invitationApi
   | typeof workspaceApi
   | typeof customFieldApi

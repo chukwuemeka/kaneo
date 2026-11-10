@@ -1,0 +1,377 @@
+import { eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
+import db, { schema } from "../../apps/api/src/database";
+import { mockAuthenticatedSession } from "./helpers/auth";
+import { resetTestDatabase } from "./helpers/database";
+import {
+  createProjectFixture,
+  createWorkspaceMember,
+} from "./helpers/fixtures";
+import { projectAccessApi } from "./helpers/project-access/project-access-api";
+
+beforeEach(resetTestDatabase);
+
+type Automation = {
+  id: string;
+  name: string;
+  kind: string;
+  enabled: boolean;
+  position: number;
+  actions: unknown[];
+};
+
+async function ownerProject() {
+  const owner = await createWorkspaceMember({ role: "owner" });
+  const fixture = await createProjectFixture({
+    workspaceId: owner.workspace.id,
+  });
+  mockAuthenticatedSession(owner.user);
+  return { owner, ...fixture };
+}
+
+const api = (path: string, init?: { method?: string; body?: unknown }) =>
+  projectAccessApi()(`/automation${path}`, init);
+
+function createBody(actions: unknown[], trigger?: unknown) {
+  return {
+    name: "Ship it",
+    trigger: trigger ?? { kind: "manual_card" },
+    actions,
+  };
+}
+
+async function storedAutomations(projectId: string) {
+  return db
+    .select()
+    .from(schema.automationTable)
+    .where(eq(schema.automationTable.projectId, projectId));
+}
+
+describe("automation CRUD", () => {
+  it("creates, lists, updates, toggles, reorders and deletes", async () => {
+    const { project, columns } = await ownerProject();
+    const base = `/project/${project.id}`;
+
+    const first = await api(base, {
+      method: "POST",
+      body: {
+        name: "Unassign when done",
+        trigger: {
+          kind: "event",
+          event: "task.moved",
+          toColumnId: columns.done.id,
+        },
+        actions: [{ type: "unassign" }],
+      },
+    });
+    expect(first.status).toBe(200);
+    const rule = (await first.json()) as Automation;
+    expect(rule).toMatchObject({ kind: "event", enabled: true, position: 0 });
+
+    const second = (await (
+      await api(base, {
+        method: "POST",
+        body: createBody([
+          { type: "move_to_column", columnId: columns.done.id },
+        ]),
+      })
+    ).json()) as Automation;
+    expect(second).toMatchObject({ kind: "manual_card", position: 1 });
+
+    const cards = (await (
+      await api(`${base}?kind=manual_card`)
+    ).json()) as Automation[];
+    expect(cards.map((a) => a.id)).toEqual([second.id]);
+
+    const renamed = await api(`/${rule.id}`, {
+      method: "PUT",
+      body: { name: "Renamed" },
+    });
+    expect(((await renamed.json()) as Automation).name).toBe("Renamed");
+
+    const disabled = await api(`/${rule.id}/enabled`, {
+      method: "PUT",
+      body: { enabled: false },
+    });
+    expect(((await disabled.json()) as Automation).enabled).toBe(false);
+
+    const reordered = await api(`${base}/reorder`, {
+      method: "PUT",
+      body: {
+        automations: [
+          { id: rule.id, position: 1 },
+          { id: second.id, position: 0 },
+        ],
+      },
+    });
+    expect(((await reordered.json()) as Automation[]).map((a) => a.id)).toEqual(
+      [second.id, rule.id],
+    );
+
+    expect((await api(`/${second.id}`)).status).toBe(200);
+    expect((await api(`/${second.id}`, { method: "DELETE" })).status).toBe(200);
+    expect((await api(`/${second.id}`)).status).toBe(404);
+    expect(await storedAutomations(project.id)).toHaveLength(1);
+  });
+
+  it("rejects actions not available for the trigger kind", async () => {
+    const { project } = await ownerProject();
+    const response = await api(`/project/${project.id}`, {
+      method: "POST",
+      body: createBody([{ type: "sort_column", by: "due_date" }]),
+    });
+    expect(response.status).toBe(400);
+    expect(await storedAutomations(project.id)).toHaveLength(0);
+  });
+
+  it("revalidates the merged definition when only the trigger changes", async () => {
+    const { project } = await ownerProject();
+    const board = (await (
+      await api(`/project/${project.id}`, {
+        method: "POST",
+        body: createBody([{ type: "sort_column", by: "due_date" }], {
+          kind: "manual_board",
+        }),
+      })
+    ).json()) as Automation;
+
+    const response = await api(`/${board.id}`, {
+      method: "PUT",
+      body: { trigger: { kind: "manual_card" } },
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it("lets a viewer read but not write", async () => {
+    const { owner, project } = await ownerProject();
+    const created = (await (
+      await api(`/project/${project.id}`, {
+        method: "POST",
+        body: createBody([{ type: "unassign" }]),
+      })
+    ).json()) as Automation;
+
+    const viewer = await createWorkspaceMember({ role: "viewer" });
+    await db
+      .update(schema.workspaceUserTable)
+      .set({ workspaceId: owner.workspace.id })
+      .where(eq(schema.workspaceUserTable.userId, viewer.user.id));
+    mockAuthenticatedSession(viewer.user);
+
+    expect((await api(`/project/${project.id}`)).status).toBe(200);
+    expect((await api(`/project/${project.id}/runs`)).status).toBe(200);
+    expect(
+      (
+        await api(`/project/${project.id}`, {
+          method: "POST",
+          body: createBody([{ type: "unassign" }]),
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await api(`/${created.id}/enabled`, {
+          method: "PUT",
+          body: { enabled: false },
+        })
+      ).status,
+    ).toBe(403);
+    expect((await api(`/${created.id}`, { method: "DELETE" })).status).toBe(
+      403,
+    );
+  });
+});
+
+describe("automation workspace boundaries", () => {
+  async function foreignWorkspace() {
+    const other = await createWorkspaceMember({ role: "owner" });
+    const fixture = await createProjectFixture({
+      workspaceId: other.workspace.id,
+    });
+    const [label] = await db
+      .insert(schema.labelTable)
+      .values({
+        name: "Foreign",
+        color: "#fff",
+        workspaceId: other.workspace.id,
+      })
+      .returning();
+    const [field] = await db
+      .insert(schema.customFieldDefinitionTable)
+      .values({ projectId: fixture.project.id, name: "Points", type: "number" })
+      .returning();
+    return { other, ...fixture, label, field };
+  }
+
+  it("rejects IDs from another workspace in every reference slot", async () => {
+    const foreign = await foreignWorkspace();
+    const { project } = await ownerProject();
+
+    const cases: { actions: unknown[]; conditions?: unknown[] }[] = [
+      {
+        actions: [
+          { type: "move_to_column", columnId: foreign.columns.done.id },
+        ],
+      },
+      { actions: [{ type: "add_label", labelId: foreign.label.id }] },
+      {
+        actions: [
+          { type: "set_custom_field", fieldId: foreign.field.id, value: "3" },
+        ],
+      },
+      {
+        actions: [
+          {
+            type: "set_assignee",
+            assignee: { kind: "user", userId: foreign.other.user.id },
+          },
+        ],
+      },
+      {
+        actions: [
+          {
+            type: "create_linked_task",
+            titleTemplate: "Follow up",
+            relationType: "related",
+            targetProjectId: foreign.project.id,
+          },
+        ],
+      },
+      {
+        actions: [{ type: "unassign" }],
+        conditions: [
+          { type: "column_is", columnIds: [foreign.columns.todo.id] },
+        ],
+      },
+    ];
+
+    for (const body of cases) {
+      const response = await api(`/project/${project.id}`, {
+        method: "POST",
+        body: { ...createBody(body.actions), conditions: body.conditions },
+      });
+      expect(response.status, JSON.stringify(body)).toBe(400);
+    }
+    expect(await storedAutomations(project.id)).toHaveLength(0);
+  });
+
+  it("rejects a column from another project in the same workspace", async () => {
+    const { owner, project } = await ownerProject();
+    const sibling = await createProjectFixture({
+      workspaceId: owner.workspace.id,
+    });
+    const response = await api(`/project/${project.id}`, {
+      method: "POST",
+      body: createBody([
+        { type: "move_to_column", columnId: sibling.columns.done.id },
+      ]),
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects a foreign ID added on update", async () => {
+    const foreign = await foreignWorkspace();
+    const { project } = await ownerProject();
+    const created = (await (
+      await api(`/project/${project.id}`, {
+        method: "POST",
+        body: createBody([{ type: "unassign" }]),
+      })
+    ).json()) as Automation;
+
+    const response = await api(`/${created.id}`, {
+      method: "PUT",
+      body: {
+        actions: [
+          { type: "move_to_column", columnId: foreign.columns.done.id },
+        ],
+      },
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it("hides another workspace's automations and runs", async () => {
+    const foreign = await foreignWorkspace();
+    const [theirs] = await db
+      .insert(schema.automationTable)
+      .values({
+        projectId: foreign.project.id,
+        name: "Theirs",
+        kind: "manual_card",
+        trigger: { kind: "manual_card" },
+        actions: [{ type: "unassign" }],
+      })
+      .returning();
+    await db.insert(schema.automationRunTable).values({
+      automationId: theirs.id,
+      status: "succeeded",
+    });
+    const { project } = await ownerProject();
+
+    expect([403, 404]).toContain((await api(`/${theirs.id}`)).status);
+    expect([403, 404]).toContain(
+      (await api(`/${theirs.id}`, { method: "DELETE" })).status,
+    );
+    expect([403, 404]).toContain(
+      (await api(`/project/${foreign.project.id}`)).status,
+    );
+
+    const runs = await api(
+      `/project/${project.id}/runs?automationId=${theirs.id}`,
+    );
+    expect(runs.status).toBe(200);
+    expect(await runs.json()).toEqual([]);
+
+    const reorder = await api(`/project/${project.id}/reorder`, {
+      method: "PUT",
+      body: { automations: [{ id: theirs.id, position: 5 }] },
+    });
+    expect(reorder.status).toBe(400);
+  });
+});
+
+describe("automation runs", () => {
+  it("lists runs newest first with filters", async () => {
+    const { project } = await ownerProject();
+    const [automation] = await db
+      .insert(schema.automationTable)
+      .values({
+        projectId: project.id,
+        name: "Ship it",
+        kind: "manual_card",
+        trigger: { kind: "manual_card" },
+        actions: [{ type: "unassign" }],
+      })
+      .returning();
+    await db.insert(schema.automationRunTable).values([
+      {
+        automationId: automation.id,
+        status: "succeeded",
+        createdAt: new Date("2026-01-01T00:00:00Z"),
+      },
+      {
+        automationId: automation.id,
+        status: "failed",
+        error: "boom",
+        createdAt: new Date("2026-01-02T00:00:00Z"),
+      },
+    ]);
+
+    const all = (await (await api(`/project/${project.id}/runs`)).json()) as {
+      status: string;
+      automationName: string;
+    }[];
+    expect(all.map((r) => r.status)).toEqual(["failed", "succeeded"]);
+    expect(all[0]?.automationName).toBe("Ship it");
+
+    const failed = (await (
+      await api(`/project/${project.id}/runs?status=failed`)
+    ).json()) as unknown[];
+    expect(failed).toHaveLength(1);
+
+    const older = (await (
+      await api(`/project/${project.id}/runs?before=2026-01-02T00:00:00.000Z`)
+    ).json()) as { status: string }[];
+    expect(older.map((r) => r.status)).toEqual(["succeeded"]);
+  });
+});
