@@ -991,6 +991,7 @@ const taskUpdateEvents = [
   "task.label_unassigned",
   "task.label_created",
   "task.labels_updated",
+  "task.checklist_updated",
   "task.label_deleted",
   "task-relation.created",
   "task-relation.deleted",
