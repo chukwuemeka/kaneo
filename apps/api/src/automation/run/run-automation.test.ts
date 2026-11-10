@@ -191,6 +191,26 @@ describe("runAutomation", () => {
     });
   });
 
+  it("fails when the triggering member lost access to the project", async () => {
+    mocks.queries.canActInProject.mockResolvedValue(false);
+    const summary = await runAutomation(
+      automation([priority], { kind: "event" }),
+      {
+        task: { id: "task-1" },
+        actor: { kind: "system", triggeredByUserId: "ada" },
+      },
+    );
+    expect(mocks.queries.canActInProject).toHaveBeenCalledWith(
+      "ada",
+      "ws-1",
+      "project-1",
+    );
+    expect(calls).toEqual([]);
+    expect(summary.error).toBe(
+      "The member who triggered this can no longer access the project",
+    );
+  });
+
   it("stops a loop from an explicit chain", async () => {
     const summary = await runAutomation(automation([priority]), {
       task: { id: "task-1" },

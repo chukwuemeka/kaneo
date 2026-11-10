@@ -12,6 +12,7 @@ import {
   subscribeToEvent,
 } from "../../apps/api/src/events";
 import { resetTestDatabase } from "./helpers/database";
+import { restrictToProjects } from "./helpers/project-access/restrict-to-projects";
 import {
   createProjectFixture,
   createWorkspaceMember,
@@ -319,6 +320,86 @@ describe("runAutomation", () => {
     expect(summary).toMatchObject({
       status: "failed",
       error: "The rule's author is no longer a member of this project",
+    });
+    expect(published).not.toHaveBeenCalled();
+  });
+
+  it("refuses to create a linked task in a project the actor cannot see", async () => {
+    const { user, workspace, project, task } = await seed("member");
+    const { project: hidden } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
+    await restrictToProjects(workspace.id, user.id, [project.id]);
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Follow up",
+      kind: "manual_card",
+      conditions: [],
+      actions: [
+        {
+          type: "create_linked_task",
+          titleTemplate: "Follow up",
+          relationType: "related",
+          targetProjectId: hidden.id,
+        },
+      ],
+    });
+
+    const summary = await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "member", userId: user.id },
+    });
+
+    expect(summary).toMatchObject({
+      status: "failed",
+      error: "Project not found",
+    });
+    expect(
+      await db.query.taskTable.findMany({
+        where: eq(schema.taskTable.projectId, hidden.id),
+      }),
+    ).toEqual([]);
+  });
+
+  it("fails system runs for a member who lost access to the project", async () => {
+    const { user, workspace, project, task } = await seed("member");
+    const { project: other } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
+    await restrictToProjects(workspace.id, user.id, [other.id]);
+    const due = await saveAutomation({
+      projectId: project.id,
+      name: "Remind",
+      kind: "due_relative",
+      conditions: [],
+      actions: [{ type: "set_priority", priority: "urgent" }],
+      createdBy: user.id,
+    });
+    const event = await saveAutomation({
+      projectId: project.id,
+      name: "Escalate",
+      kind: "event",
+      conditions: [],
+      actions: [{ type: "set_priority", priority: "urgent" }],
+    });
+
+    await expect(
+      runAutomation(due, {
+        task: { id: task.id },
+        actor: { kind: "system", triggeredByUserId: null },
+      }),
+    ).resolves.toMatchObject({
+      status: "failed",
+      error: "The rule's author is no longer a member of this project",
+    });
+    await expect(
+      runAutomation(event, {
+        task: { id: task.id },
+        actor: { kind: "system", triggeredByUserId: user.id },
+      }),
+    ).resolves.toMatchObject({
+      status: "failed",
+      error: "The member who triggered this can no longer access the project",
     });
     expect(published).not.toHaveBeenCalled();
   });
