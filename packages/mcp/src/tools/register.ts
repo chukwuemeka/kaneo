@@ -3,6 +3,7 @@ import { z } from "zod";
 import { encodeCustomFieldValue } from "../kaneo/custom-field-value.js";
 import { buildFullTaskUpdateBody } from "../kaneo/task-helpers.js";
 import { errorResult, textResult } from "../utils/mcp-result.js";
+import { registerChecklistTools } from "./checklists.js";
 import { getCurrentUser } from "./get-current-user.js";
 
 export type ToolClient = {
@@ -969,4 +970,6 @@ export function registerTools(
     },
     async () => run(() => client.json("/api/notification")),
   );
+
+  registerChecklistTools(registerTool, client, run);
 }
