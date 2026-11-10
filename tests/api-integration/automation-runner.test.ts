@@ -6,7 +6,11 @@ import {
   runAutomation,
 } from "../../apps/api/src/automation/run";
 import db, { schema } from "../../apps/api/src/database";
-import { eventContext, publishEvent } from "../../apps/api/src/events";
+import {
+  eventContext,
+  publishEvent,
+  subscribeToEvent,
+} from "../../apps/api/src/events";
 import { resetTestDatabase } from "./helpers/database";
 import {
   createProjectFixture,
@@ -208,15 +212,19 @@ describe("runAutomation", () => {
   });
 
   it("stops at the first failing step", async () => {
-    const { user, project, task } = await seed("admin");
+    const { user, workspace, project, task } = await seed("admin");
+    const { columns: elsewhere } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
     const automation = await saveAutomation({
       projectId: project.id,
-      name: "Notify",
+      name: "Move",
       kind: "manual_card",
       conditions: [],
       actions: [
         { type: "set_priority", priority: "high" },
-        { type: "call_webhook", url: "https://example.test/hook" },
+        // A column from another project is refused by the executor.
+        { type: "move_to_column", columnId: elsewhere.done.id },
         { type: "set_priority", priority: "low" },
       ],
     });
@@ -226,8 +234,10 @@ describe("runAutomation", () => {
       actor: { kind: "member", userId: user.id },
     });
 
-    expect(summary.status).toBe("failed");
-    expect(summary.error).toMatch(/not supported yet/);
+    expect(summary).toMatchObject({
+      status: "failed",
+      error: "Column not found",
+    });
     expect(summary.stepResults.map((step) => step.status)).toEqual([
       "succeeded",
       "failed",
@@ -235,7 +245,166 @@ describe("runAutomation", () => {
     const updated = await db.query.taskTable.findFirst({
       where: eq(schema.taskTable.id, task.id),
     });
-    expect(updated?.priority).toBe("high");
+    expect(updated).toMatchObject({ priority: "high", status: "to-do" });
+  });
+
+  it("refuses an unsupported step before changing anything", async () => {
+    const { user, project, task } = await seed("admin");
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Notify",
+      kind: "manual_card",
+      conditions: [],
+      actions: [
+        { type: "set_priority", priority: "high" },
+        { type: "call_webhook", url: "https://example.test/hook" },
+      ],
+    });
+
+    const summary = await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "member", userId: user.id },
+    });
+
+    expect(summary.stepResults).toEqual([
+      expect.objectContaining({ index: 1, status: "failed" }),
+    ]);
+    expect(published).not.toHaveBeenCalled();
+  });
+
+  it("runs an event rule as the triggering member, credited to the rule", async () => {
+    const { user, project, task } = await seed();
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Escalate",
+      kind: "event",
+      conditions: [],
+      actions: [{ type: "set_priority", priority: "urgent" }],
+    });
+
+    const summary = await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "system", triggeredByUserId: user.id },
+      trigger: { event: "task.status_changed" },
+    });
+
+    expect(summary.status).toBe("succeeded");
+    expect(eventsOfType("task.priority_changed")).toEqual([
+      expect.objectContaining({
+        userId: user.id,
+        automationChain: [automation.id],
+      }),
+    ]);
+  });
+
+  it("fails a due rule whose author left the workspace", async () => {
+    const { user, workspace, project, task } = await seed();
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Remind",
+      kind: "due_relative",
+      conditions: [],
+      actions: [{ type: "set_priority", priority: "urgent" }],
+      createdBy: user.id,
+    });
+    await db
+      .delete(schema.workspaceUserTable)
+      .where(eq(schema.workspaceUserTable.workspaceId, workspace.id));
+
+    const summary = await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "system", triggeredByUserId: null },
+    });
+
+    expect(summary).toMatchObject({
+      status: "failed",
+      error: "The rule's author is no longer a member of this project",
+    });
+    expect(published).not.toHaveBeenCalled();
+  });
+
+  it("ignores task ids from another project", async () => {
+    const { user, workspace, project } = await seed("admin");
+    const { project: other, columns } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
+    const [foreign] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: other.id,
+        title: "Not yours",
+        status: "to-do",
+        columnId: columns.todo.id,
+        number: 1,
+      })
+      .returning();
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Bump",
+      kind: "manual_card",
+      conditions: [],
+      actions: [{ type: "set_priority", priority: "urgent" }],
+    });
+
+    const summary = await runAutomation(automation, {
+      task: { id: foreign?.id ?? "" },
+      actor: { kind: "member", userId: user.id },
+    });
+
+    expect(summary).toMatchObject({
+      status: "failed",
+      error: "Task not found",
+    });
+    const untouched = await db.query.taskTable.findFirst({
+      where: eq(schema.taskTable.id, foreign?.id ?? ""),
+    });
+    expect(untouched?.priority).not.toBe("urgent");
+  });
+
+  it("stops a real nested loop started from a published event", async () => {
+    const { user, project, task } = await seed();
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Ping",
+      kind: "event",
+      conditions: [],
+      actions: [{ type: "set_priority", priority: "urgent" }],
+    });
+    const nested: Promise<unknown>[] = [];
+    // The event bus has no unsubscribe, so later tests switch this off.
+    let active = true;
+    await subscribeToEvent<{ taskId: string; automationChain?: string[] }>(
+      "task.priority_changed",
+      async (data) => {
+        if (!active || data.taskId !== task.id) return;
+        // Like WS-4: the run starts from the payload, after a hop.
+        await new Promise((resolve) => setImmediate(resolve));
+        nested.push(
+          runAutomation(automation, {
+            task: { id: data.taskId },
+            actor: { kind: "system", triggeredByUserId: user.id },
+            trigger: {
+              event: "task.priority_changed",
+              automationChain: data.automationChain,
+            },
+          }),
+        );
+      },
+    );
+
+    await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "system", triggeredByUserId: user.id },
+    });
+    await vi.waitFor(() => expect(nested).toHaveLength(1));
+    await expect(nested[0]).resolves.toMatchObject({ status: "loop_stopped" });
+
+    active = false;
+    const runs = await db.select().from(schema.automationRunTable);
+    expect(runs.map((run) => run.status).sort()).toEqual([
+      "loop_stopped",
+      "succeeded",
+    ]);
   });
 
   it("logs loop_stopped when the rule is already in the chain", async () => {
