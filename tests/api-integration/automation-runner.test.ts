@@ -1,0 +1,304 @@
+import { eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import "../../apps/api/src/activity";
+import {
+  type RunnableAutomation,
+  runAutomation,
+} from "../../apps/api/src/automation/run";
+import db, { schema } from "../../apps/api/src/database";
+import { eventContext, publishEvent } from "../../apps/api/src/events";
+import { resetTestDatabase } from "./helpers/database";
+import {
+  createProjectFixture,
+  createWorkspaceMember,
+} from "./helpers/fixtures";
+
+// Record events while still delivering them, so activity subscribers run.
+vi.mock("../../apps/api/src/events", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../apps/api/src/events")>();
+  return { ...actual, publishEvent: vi.fn(actual.publishEvent) };
+});
+
+const published = vi.mocked(publishEvent);
+
+async function seed(role = "member") {
+  const { user, workspace } = await createWorkspaceMember({
+    userName: "Ada",
+    role,
+  });
+  const { project, columns } = await createProjectFixture({
+    workspaceId: workspace.id,
+  });
+  const [task] = await db
+    .insert(schema.taskTable)
+    .values({
+      projectId: project.id,
+      title: "Ship it",
+      status: "to-do",
+      columnId: columns.todo.id,
+      number: 1,
+    })
+    .returning();
+  const [label] = await db
+    .insert(schema.labelTable)
+    .values({ name: "shipped", color: "#00aa00", workspaceId: workspace.id })
+    .returning();
+  if (!task || !label) throw new Error("Failed to seed");
+  return { user, workspace, project, columns, task, label };
+}
+
+async function saveAutomation(
+  values: Omit<RunnableAutomation, "id" | "createdBy"> & {
+    createdBy?: string | null;
+  },
+): Promise<RunnableAutomation> {
+  const [row] = await db
+    .insert(schema.automationTable)
+    .values({
+      ...values,
+      trigger: { kind: values.kind } as never,
+    })
+    .returning();
+  if (!row) throw new Error("Failed to save automation");
+  return row;
+}
+
+function eventsOfType(type: string) {
+  return published.mock.calls
+    .filter(([name]) => name === type)
+    .map(([, data]) => data as Record<string, unknown>);
+}
+
+beforeEach(async () => {
+  await resetTestDatabase();
+  published.mockClear();
+});
+
+describe("runAutomation", () => {
+  it("runs every step through the normal controllers and logs the run", async () => {
+    const { user, project, columns, task, label } = await seed("admin");
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Ship",
+      kind: "manual_card",
+      conditions: [],
+      actions: [
+        { type: "move_to_column", columnId: columns.done.id },
+        { type: "add_label", labelId: label.id },
+        { type: "set_priority", priority: "urgent" },
+        { type: "set_assignee", assignee: { kind: "actor" } },
+        { type: "add_comment", template: "Shipped by {{actor.name}}" },
+      ],
+      createdBy: user.id,
+    });
+
+    const summary = await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "member", userId: user.id },
+    });
+
+    expect(summary).toMatchObject({ status: "succeeded", error: null });
+    expect(summary.stepResults.map((step) => step.status)).toEqual([
+      "succeeded",
+      "succeeded",
+      "succeeded",
+      "succeeded",
+      "succeeded",
+    ]);
+
+    const updated = await db.query.taskTable.findFirst({
+      where: eq(schema.taskTable.id, task.id),
+    });
+    expect(updated).toMatchObject({
+      status: "done",
+      columnId: columns.done.id,
+      priority: "urgent",
+      userId: user.id,
+    });
+
+    // Every event carries the chain the WS-4 loop guard reads.
+    const chain = { automationChain: [automation.id] };
+    expect(eventsOfType("task.status_changed")).toEqual([
+      expect.objectContaining({
+        taskId: task.id,
+        oldStatus: "to-do",
+        newStatus: "done",
+        ...chain,
+      }),
+    ]);
+    expect(eventsOfType("task.label_assigned")).toEqual([
+      expect.objectContaining({ taskId: task.id, ...chain }),
+    ]);
+    expect(eventsOfType("task.priority_changed")).toEqual([
+      expect.objectContaining({ newPriority: "urgent", ...chain }),
+    ]);
+    expect(eventsOfType("task.assignee_changed")).toEqual([
+      expect.objectContaining({ newAssigneeId: user.id, ...chain }),
+    ]);
+    expect(eventsOfType("comment.created")).toEqual([
+      expect.objectContaining({ content: "Shipped by Ada", ...chain }),
+    ]);
+    // Live updates must reach the clicker too: their client changed nothing.
+    expect(
+      published.mock.calls.every(
+        ([, data]) =>
+          (data as { initiatorId?: string }).initiatorId ===
+          `automation:${automation.id}`,
+      ),
+    ).toBe(true);
+
+    const [run] = await db.select().from(schema.automationRunTable);
+    expect(run).toMatchObject({
+      id: summary.runId,
+      automationId: automation.id,
+      taskId: task.id,
+      triggeredByUserId: user.id,
+      status: "succeeded",
+      taskCount: null,
+    });
+    expect(run?.stepResults).toHaveLength(5);
+
+    // Activity credits the rule.
+    await vi.waitFor(async () => {
+      const activities = await db
+        .select()
+        .from(schema.activityTable)
+        .where(eq(schema.activityTable.taskId, task.id));
+      const types = activities.map((activity) => activity.type);
+      expect(types).toEqual(
+        expect.arrayContaining([
+          "status_changed",
+          "priority_changed",
+          "assignee_changed",
+          "comment",
+        ]),
+      );
+      for (const activity of activities)
+        expect(activity.eventData).toMatchObject({
+          automation: { id: automation.id, name: "Ship" },
+        });
+    });
+  });
+
+  it("refuses a member who lacks a step's permission and changes nothing", async () => {
+    const { user, project, task } = await seed("member");
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Escalate",
+      kind: "manual_card",
+      conditions: [],
+      actions: [
+        { type: "set_priority", priority: "urgent" },
+        // Members lack task:assign.
+        { type: "unassign" },
+      ],
+    });
+
+    const summary = await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "member", userId: user.id },
+    });
+
+    expect(summary.status).toBe("failed");
+    expect(summary.stepResults).toEqual([
+      expect.objectContaining({ index: 1, type: "unassign", status: "failed" }),
+    ]);
+    expect(published).not.toHaveBeenCalled();
+  });
+
+  it("stops at the first failing step", async () => {
+    const { user, project, task } = await seed("admin");
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Notify",
+      kind: "manual_card",
+      conditions: [],
+      actions: [
+        { type: "set_priority", priority: "high" },
+        { type: "call_webhook", url: "https://example.test/hook" },
+        { type: "set_priority", priority: "low" },
+      ],
+    });
+
+    const summary = await runAutomation(automation, {
+      task: { id: task.id },
+      actor: { kind: "member", userId: user.id },
+    });
+
+    expect(summary.status).toBe("failed");
+    expect(summary.error).toMatch(/not supported yet/);
+    expect(summary.stepResults.map((step) => step.status)).toEqual([
+      "succeeded",
+      "failed",
+    ]);
+    const updated = await db.query.taskTable.findFirst({
+      where: eq(schema.taskTable.id, task.id),
+    });
+    expect(updated?.priority).toBe("high");
+  });
+
+  it("logs loop_stopped when the rule is already in the chain", async () => {
+    const { user, project, task } = await seed();
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Echo",
+      kind: "event",
+      conditions: [],
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+    const store = {
+      initiatorId: `automation:${automation.id}`,
+      automation: { id: automation.id, name: "Echo", chain: [automation.id] },
+    };
+
+    const summary = await eventContext.run(store, () =>
+      runAutomation(automation, {
+        task: { id: task.id },
+        actor: { kind: "system", triggeredByUserId: user.id },
+        trigger: { event: "task.priority_changed" },
+      }),
+    );
+
+    expect(summary.status).toBe("loop_stopped");
+    expect(published).not.toHaveBeenCalled();
+    const [run] = await db.select().from(schema.automationRunTable);
+    expect(run).toMatchObject({
+      status: "loop_stopped",
+      triggerEvent: "task.priority_changed",
+    });
+  });
+
+  it("runs a board button on the matching tasks and counts them", async () => {
+    const { user, project, columns, task } = await seed("admin");
+    const [other] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: project.id,
+        title: "Already done",
+        status: "done",
+        columnId: columns.done.id,
+        number: 2,
+      })
+      .returning();
+    const automation = await saveAutomation({
+      projectId: project.id,
+      name: "Bump open work",
+      kind: "manual_board",
+      conditions: [{ type: "column_is_final", value: false }],
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+
+    const summary = await runAutomation(automation, {
+      taskIds: [task.id, other?.id ?? ""],
+      actor: { kind: "member", userId: user.id },
+    });
+
+    expect(summary).toMatchObject({ status: "succeeded", taskCount: 1 });
+    expect(eventsOfType("task.priority_changed")).toEqual([
+      expect.objectContaining({ taskId: task.id }),
+    ]);
+    const [run] = await db.select().from(schema.automationRunTable);
+    expect(run).toMatchObject({ taskId: null, taskCount: 1 });
+  });
+});
