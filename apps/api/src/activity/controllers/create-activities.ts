@@ -1,5 +1,6 @@
 import db from "../../database";
 import { activityTable } from "../../database/schema";
+import { withAutomationAttribution } from "../automation-attribution";
 
 type NewActivity = typeof activityTable.$inferInsert;
 
@@ -13,9 +14,14 @@ async function createActivities(
   database: Pick<typeof db, "insert"> = db,
 ) {
   for (let index = 0; index < activities.length; index += INSERT_CHUNK_SIZE) {
-    await database
-      .insert(activityTable)
-      .values(activities.slice(index, index + INSERT_CHUNK_SIZE));
+    await database.insert(activityTable).values(
+      activities.slice(index, index + INSERT_CHUNK_SIZE).map((activity) => ({
+        ...activity,
+        eventData: withAutomationAttribution(
+          activity.eventData as Record<string, unknown> | null,
+        ),
+      })),
+    );
   }
 }
 

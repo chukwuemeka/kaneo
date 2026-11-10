@@ -11,6 +11,7 @@ import createNotification from "../../notification/controllers/create-notificati
 import { deleteOrphanedAssets } from "../../storage/cleanup-assets";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
 import { parseMentionIds } from "../../utils/parse-mentions";
+import { withAutomationAttribution } from "../../activity/automation-attribution";
 
 type Task = typeof taskTable.$inferSelect;
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -37,7 +38,10 @@ export async function recordTaskMutation(
       type: "title_changed",
       userId: userId ?? null,
       content: null,
-      eventData: { oldTitle: before.title, newTitle: changes.title },
+      eventData: withAutomationAttribution({
+        oldTitle: before.title,
+        newTitle: changes.title,
+      }),
     });
   }
   if (

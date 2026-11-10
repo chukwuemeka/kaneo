@@ -3,7 +3,24 @@ import { EventEmitter } from "node:events";
 
 const EVENTS = new EventEmitter();
 EVENTS.setMaxListeners(100);
-export const eventContext = new AsyncLocalStorage<{ initiatorId: string }>();
+
+// Set while an automation runs its actions. `chain` lists the automation ids
+// that led here, outermost first, so nested runs can stop loops.
+export type AutomationEventContext = {
+  id: string;
+  name: string;
+  chain: readonly string[];
+};
+
+export const eventContext = new AsyncLocalStorage<{
+  initiatorId: string;
+  automation?: AutomationEventContext;
+}>();
+
+/** Automation ids that caused the current change, outermost first. */
+export function currentAutomationChain(): readonly string[] {
+  return eventContext.getStore()?.automation?.chain ?? [];
+}
 
 export type EventPayload<T = unknown> = {
   type: string;
@@ -23,7 +40,13 @@ export async function publishEvent(
   let enhancedData = null;
   if (typeof data === "object" && data !== null) {
     const store = eventContext.getStore();
-    enhancedData = { ...data, initiatorId: store?.initiatorId };
+    enhancedData = {
+      ...data,
+      initiatorId: store?.initiatorId,
+      ...(store?.automation
+        ? { automationChain: [...store.automation.chain] }
+        : {}),
+    };
   }
 
   const payload: EventPayload = {

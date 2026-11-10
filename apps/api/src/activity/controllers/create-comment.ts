@@ -10,6 +10,7 @@ import {
 import { publishEvent } from "../../events";
 import createNotification from "../../notification/controllers/create-notification";
 import { parseMentionIds } from "../../utils/parse-mentions";
+import { withAutomationAttribution } from "../automation-attribution";
 
 async function createComment(
   taskId: string,
@@ -24,6 +25,7 @@ async function createComment(
       type: "comment",
       userId,
       content,
+      eventData: withAutomationAttribution(null),
       ...(external
         ? {
             externalUserName: external.userName,
