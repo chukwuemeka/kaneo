@@ -144,6 +144,9 @@ export function useProjectWebSocket(projectId: string) {
         queryClient.invalidateQueries({
           queryKey: ["external-links", message.taskId],
         });
+        queryClient.invalidateQueries({
+          queryKey: ["checklists", message.taskId],
+        });
       }
 
       if (message.type === "COMMENT_UPDATED") {

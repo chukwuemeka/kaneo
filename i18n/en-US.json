@@ -3828,6 +3828,28 @@
 			"startsOn": "Starts {{date}}",
 			"beforeStart": "{{date}} is before the start date",
 			"afterDue": "{{date}} is after the due date"
+		},
+		"checklists": {
+			"title": "Checklists",
+			"add": "Add checklist",
+			"titlePlaceholder": "Checklist name",
+			"rename": "Rename checklist",
+			"delete": "Delete checklist",
+			"deleteConfirm": "Delete the checklist “{{title}}” and all of its items?",
+			"moveUp": "Move checklist up",
+			"moveDown": "Move checklist down",
+			"progress": "{{completed}}/{{total}}",
+			"progressLabel": "{{title}} progress",
+			"addItem": "Add item",
+			"itemPlaceholder": "Item",
+			"renameItem": "Rename item",
+			"completeItem": "Complete {{title}}",
+			"deleteItem": "Delete item",
+			"moveItemUp": "Move item up",
+			"moveItemDown": "Move item down",
+			"editItemHint": "Click to edit. Alt+Up or Alt+Down to move.",
+			"loadError": "Checklists could not be loaded.",
+			"saveError": "Checklist change could not be saved."
 		}
 	},
 	"invitations": {

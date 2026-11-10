@@ -10,6 +10,7 @@ import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-rela
 import { cn } from "@/lib/cn";
 import type { ExternalLink } from "@/types/external-link";
 import { TaskActivity } from "./task-activity";
+import TaskChecklists from "./task-checklists";
 import TaskDescription from "./task-description";
 import TaskRelations from "./task-relations";
 import TaskSubtasks from "./task-subtasks";
@@ -88,6 +89,7 @@ export default function TaskDetailsContent({
             parentStatus={task.status}
           />
         )}
+        <TaskChecklists taskId={taskId} />
         <TaskRelations
           taskId={taskId}
           projectId={projectId}
