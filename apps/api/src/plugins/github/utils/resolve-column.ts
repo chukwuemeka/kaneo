@@ -29,6 +29,7 @@ export async function resolveTargetStatus(
     projectId,
     "github",
     eventType,
+    new Set(projectColumns.map((column) => column.id)),
   );
 
   if (ruleColumnId) {

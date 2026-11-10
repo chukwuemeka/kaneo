@@ -1,6 +1,8 @@
 import { publishEvent } from "../../events";
 import { eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { disableAutomationsUsingColumn } from "../../automation/references/disable-stale-automations";
+import { publishAutomationChanged } from "../../automation/publish-automation-changed";
 import db from "../../database";
 import { columnTable, taskTable } from "../../database/schema";
 
@@ -31,12 +33,20 @@ async function deleteColumn(id: string) {
     }
 
     await tx.delete(columnTable).where(eq(columnTable.id, id));
-    return column;
+    const disabled = await disableAutomationsUsingColumn(
+      tx,
+      column.projectId,
+      id,
+    );
+    return { ...column, automationsDisabled: disabled.length > 0 };
   });
 
   await publishEvent("project.updated", { projectId: existing.projectId });
+  if (existing.automationsDisabled)
+    await publishAutomationChanged(existing.projectId);
 
-  return existing;
+  const { automationsDisabled: _, ...column } = existing;
+  return column;
 }
 
 export default deleteColumn;

@@ -13,6 +13,8 @@ export async function findIntegrationMoveColumnId(
   projectId: string,
   integrationType: string,
   eventType: string,
+  // Columns that still exist; rules pointing at a deleted column are skipped.
+  columnIds: ReadonlySet<string>,
 ): Promise<string | null> {
   const rules = await database
     .select({ actions: automationTable.actions })
@@ -31,7 +33,8 @@ export async function findIntegrationMoveColumnId(
 
   for (const rule of rules) {
     const move = rule.actions.find(
-      (action) => action.type === "move_to_column",
+      (action) =>
+        action.type === "move_to_column" && columnIds.has(action.columnId),
     );
     if (move?.type === "move_to_column") return move.columnId;
   }

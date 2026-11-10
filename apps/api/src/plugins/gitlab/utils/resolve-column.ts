@@ -27,6 +27,7 @@ export async function resolveTargetStatus(
     projectId,
     "gitlab",
     eventType,
+    new Set(projectColumns.map((column) => column.id)),
   );
 
   if (ruleColumnId) {
