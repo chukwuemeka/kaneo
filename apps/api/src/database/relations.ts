@@ -4,6 +4,9 @@ import {
   activityTable,
   apikeyTable,
   assetTable,
+  automationDueFiredTable,
+  automationRunTable,
+  automationTable,
   columnTable,
   commentTable,
   customFieldDefinitionTable,
@@ -106,6 +109,7 @@ export const projectTableRelations = relations(
     assets: many(assetTable),
     columns: many(columnTable),
     workflowRules: many(workflowRuleTable),
+    automations: many(automationTable),
     githubIntegration: many(githubIntegrationTable),
     integrations: many(integrationTable),
     notificationWorkspaceProjects: many(userNotificationWorkspaceProjectTable),
@@ -131,6 +135,54 @@ export const workflowRuleTableRelations = relations(
     column: one(columnTable, {
       fields: [workflowRuleTable.columnId],
       references: [columnTable.id],
+    }),
+  }),
+);
+
+export const automationTableRelations = relations(
+  automationTable,
+  ({ one, many }) => ({
+    project: one(projectTable, {
+      fields: [automationTable.projectId],
+      references: [projectTable.id],
+    }),
+    createdByUser: one(userTable, {
+      fields: [automationTable.createdBy],
+      references: [userTable.id],
+    }),
+    runs: many(automationRunTable),
+    dueFired: many(automationDueFiredTable),
+  }),
+);
+
+export const automationRunTableRelations = relations(
+  automationRunTable,
+  ({ one }) => ({
+    automation: one(automationTable, {
+      fields: [automationRunTable.automationId],
+      references: [automationTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [automationRunTable.taskId],
+      references: [taskTable.id],
+    }),
+    triggeredByUser: one(userTable, {
+      fields: [automationRunTable.triggeredByUserId],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const automationDueFiredTableRelations = relations(
+  automationDueFiredTable,
+  ({ one }) => ({
+    automation: one(automationTable, {
+      fields: [automationDueFiredTable.automationId],
+      references: [automationTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [automationDueFiredTable.taskId],
+      references: [taskTable.id],
     }),
   }),
 );

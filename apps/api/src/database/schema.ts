@@ -15,6 +15,16 @@ import {
 } from "drizzle-orm/pg-core";
 import type { WEBHOOK_CATEGORIES } from "../admin/webhooks/categories";
 import type { AuditWebhookPayload } from "../admin/webhooks/audit-webhook-payload";
+import type { AutomationAction } from "../automation/definition/actions";
+import type { AutomationCondition } from "../automation/definition/conditions";
+import type {
+  AutomationKind,
+  AutomationTrigger,
+} from "../automation/definition/triggers";
+import type {
+  AutomationRunStatus,
+  AutomationStepResult,
+} from "../automation/run-status";
 import type { GitHubImportState } from "../github-integration/import-state";
 import type { ImportRunProject } from "../import/import-run-project";
 import type { TaskRecurrence } from "../task/recurrence/schema";
@@ -731,6 +741,133 @@ export const taskTable = pgTable(
     index("task_assigneeId_idx").on(table.userId),
     index("task_columnId_idx").on(table.columnId),
     unique("task_project_number_unique").on(table.projectId, table.number),
+  ],
+);
+
+export const automationTable = pgTable(
+  "automation",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    kind: text("kind").$type<AutomationKind>().notNull(),
+    enabled: boolean("enabled").default(true).notNull(),
+    position: integer("position").default(0).notNull(),
+    trigger: jsonb("trigger").$type<AutomationTrigger>().notNull(),
+    conditions: jsonb("conditions")
+      .$type<AutomationCondition[]>()
+      .default([])
+      .notNull(),
+    actions: jsonb("actions").$type<AutomationAction[]>().notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("automation_project_kind_enabled_idx").on(
+      table.projectId,
+      table.kind,
+      table.enabled,
+    ),
+  ],
+);
+
+export const automationRunTable = pgTable(
+  "automation_run",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    automationId: text("automation_id")
+      .notNull()
+      .references(() => automationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id").references(() => taskTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    triggeredByUserId: text("triggered_by_user_id").references(
+      () => userTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    triggerEvent: text("trigger_event"),
+    // Tasks a board run touched; null for single-task runs.
+    taskCount: integer("task_count"),
+    status: text("status").$type<AutomationRunStatus>().notNull(),
+    stepResults: jsonb("step_results")
+      .$type<AutomationStepResult[]>()
+      .default([])
+      .notNull(),
+    error: text("error"),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    // Run log listing and per-automation pruning.
+    index("automation_run_automation_created_idx").on(
+      table.automationId,
+      table.createdAt,
+    ),
+    index("automation_run_taskId_idx").on(table.taskId),
+    // Age-based pruning across all automations.
+    index("automation_run_createdAt_idx").on(table.createdAt),
+  ],
+);
+
+// Ledger of due-date commands already fired. A new due date value is a new
+// row, so changing the due date re-arms the rule.
+export const automationDueFiredTable = pgTable(
+  "automation_due_fired",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    automationId: text("automation_id")
+      .notNull()
+      .references(() => automationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    dueDateValue: timestamp("due_date_value", { mode: "date" }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    unique("automation_due_fired_unique").on(
+      table.automationId,
+      table.taskId,
+      table.dueDateValue,
+    ),
+    index("automation_due_fired_taskId_idx").on(table.taskId),
   ],
 );
 
