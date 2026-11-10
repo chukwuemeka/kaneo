@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { findInaccessibleProjectIds } from "../../project-access/find-inaccessible-project-ids";
 import db from "../../database";
 import {
   columnTable,
@@ -12,7 +13,15 @@ import {
 import type { AutomationDefinition } from "../definition";
 import { collectReferences } from "./collect-references";
 
-type Scope = { projectId: string; workspaceId: string };
+type Scope = {
+  projectId: string;
+  workspaceId: string;
+  // The caller; restricted members may only target projects they can see.
+  userId: string;
+  // Only when the trigger is new or changed: migrated rules keep working
+  // after their repository is disconnected (shown with a badge in the UI).
+  checkIntegrationConnected?: boolean;
+};
 
 async function assertAllFound(
   label: string,
@@ -36,7 +45,7 @@ async function assertAllFound(
 // that does not belong to the automation's project or workspace.
 export async function validateReferences(
   definition: AutomationDefinition,
-  { projectId, workspaceId }: Scope,
+  { projectId, workspaceId, userId, checkIntegrationConnected }: Scope,
 ) {
   const refs = collectReferences(definition);
 
@@ -93,6 +102,14 @@ export async function validateReferences(
         ),
       ),
   );
+  // project:update is a workspace-wide permission, already checked on this
+  // workspace; project visibility is per member, so check it per target.
+  const hidden = await findInaccessibleProjectIds(userId, [...refs.projectIds]);
+  if (hidden.length > 0) {
+    throw new HTTPException(400, {
+      message: `Unknown project for this project: ${hidden.join(", ")}`,
+    });
+  }
   await assertAllFound("integration", refs.integrationIds, (ids) =>
     db
       .select({ id: integrationTable.id })
@@ -104,4 +121,27 @@ export async function validateReferences(
         ),
       ),
   );
+
+  const { trigger } = definition;
+  if (
+    checkIntegrationConnected &&
+    trigger.kind === "event" &&
+    trigger.event === "integration"
+  ) {
+    const [connected] = await db
+      .select({ id: integrationTable.id })
+      .from(integrationTable)
+      .where(
+        and(
+          eq(integrationTable.projectId, projectId),
+          eq(integrationTable.type, trigger.integrationType),
+        ),
+      )
+      .limit(1);
+    if (!connected) {
+      throw new HTTPException(400, {
+        message: `${trigger.integrationType} is not connected to this project`,
+      });
+    }
+  }
 }

@@ -358,6 +358,7 @@ describe("automation runs", () => {
     ]);
 
     const all = (await (await api(`/project/${project.id}/runs`)).json()) as {
+      id: string;
       status: string;
       automationName: string;
     }[];
@@ -370,8 +371,44 @@ describe("automation runs", () => {
     expect(failed).toHaveLength(1);
 
     const older = (await (
-      await api(`/project/${project.id}/runs?before=2026-01-02T00:00:00.000Z`)
+      await api(`/project/${project.id}/runs?before=${all[0]?.id}`)
     ).json()) as { status: string }[];
     expect(older.map((r) => r.status)).toEqual(["succeeded"]);
+  });
+
+  it("pages runs that share a timestamp without gaps or repeats", async () => {
+    const { project } = await ownerProject();
+    const [automation] = await db
+      .insert(schema.automationTable)
+      .values({
+        projectId: project.id,
+        name: "Ship it",
+        kind: "manual_card",
+        trigger: { kind: "manual_card" },
+        actions: [{ type: "unassign" }],
+      })
+      .returning();
+    const createdAt = new Date("2026-01-01T00:00:00Z");
+    await db.insert(schema.automationRunTable).values(
+      ["a", "b", "c"].map((suffix) => ({
+        id: `run-${suffix}`,
+        automationId: automation.id,
+        status: "succeeded" as const,
+        createdAt,
+      })),
+    );
+
+    const seen: string[] = [];
+    let cursor = "";
+    for (let page = 0; page < 3; page++) {
+      const rows = (await (
+        await api(
+          `/project/${project.id}/runs?limit=1${cursor ? `&before=${cursor}` : ""}`,
+        )
+      ).json()) as { id: string }[];
+      seen.push(...rows.map((r) => r.id));
+      cursor = rows.at(-1)?.id ?? "";
+    }
+    expect(seen).toEqual(["run-c", "run-b", "run-a"]);
   });
 });

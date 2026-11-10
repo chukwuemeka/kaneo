@@ -1,4 +1,4 @@
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import db from "../../database";
 import {
   automationRunTable,
@@ -55,7 +55,11 @@ async function listAutomationRuns(
           ? eq(automationRunTable.automationId, automationId)
           : undefined,
         status ? eq(automationRunTable.status, status) : undefined,
-        before ? lt(automationRunTable.createdAt, new Date(before)) : undefined,
+        // Compound (createdAt, id) cursor read from the row itself, so runs
+        // sharing a timestamp are neither skipped nor repeated.
+        before
+          ? sql`(${automationRunTable.createdAt}, ${automationRunTable.id}) < (SELECT r.created_at, r.id FROM automation_run r WHERE r.id = ${before})`
+          : undefined,
       ),
     )
     .orderBy(desc(automationRunTable.createdAt), desc(automationRunTable.id))

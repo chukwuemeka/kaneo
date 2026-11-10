@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { automationTable } from "../../database/schema";
 import { parseDefinition } from "../parse-definition";
+import { publishAutomationChanged } from "../publish-automation-changed";
 import { validateReferences } from "../references/validate-references";
 
 async function createAutomation({
@@ -15,13 +16,18 @@ async function createAutomation({
 }: {
   projectId: string;
   workspaceId: string;
-  userId: string | null;
+  userId: string;
   name: string;
   enabled?: boolean;
   definition: { trigger: unknown; conditions?: unknown; actions: unknown };
 }) {
   const definition = parseDefinition(input);
-  await validateReferences(definition, { projectId, workspaceId });
+  await validateReferences(definition, {
+    projectId,
+    workspaceId,
+    userId,
+    checkIntegrationConnected: true,
+  });
 
   const [row] = await db
     .select({
@@ -48,6 +54,7 @@ async function createAutomation({
   if (!created) {
     throw new HTTPException(500, { message: "Failed to create automation" });
   }
+  await publishAutomationChanged(projectId);
   return created;
 }
 

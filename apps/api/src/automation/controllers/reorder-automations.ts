@@ -2,12 +2,13 @@ import { and, asc, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { automationTable } from "../../database/schema";
+import { publishAutomationChanged } from "../publish-automation-changed";
 
 async function reorderAutomations(
   projectId: string,
   automations: Array<{ id: string; position: number }>,
 ) {
-  return db.transaction(async (tx) => {
+  const reordered = await db.transaction(async (tx) => {
     // Sorted by id so concurrent reorders lock rows in the same order.
     for (const item of [...automations].sort((a, b) =>
       a.id.localeCompare(b.id),
@@ -36,6 +37,8 @@ async function reorderAutomations(
       .where(eq(automationTable.projectId, projectId))
       .orderBy(asc(automationTable.position), asc(automationTable.createdAt));
   });
+  await publishAutomationChanged(projectId);
+  return reordered;
 }
 
 export default reorderAutomations;

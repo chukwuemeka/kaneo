@@ -275,7 +275,7 @@ const automation = apiRouter<BaseVariables & { workspaceId: string }>()
     c.json(
       await updateAutomation(
         c.req.valid("param").id,
-        c.get("workspaceId"),
+        { workspaceId: c.get("workspaceId"), userId: c.get("userId") },
         c.req.valid("json"),
       ),
       200,
@@ -283,9 +283,11 @@ const automation = apiRouter<BaseVariables & { workspaceId: string }>()
   )
   .openapi(setAutomationEnabledRoute, async (c) =>
     c.json(
-      await updateAutomation(c.req.valid("param").id, c.get("workspaceId"), {
-        enabled: c.req.valid("json").enabled,
-      }),
+      await updateAutomation(
+        c.req.valid("param").id,
+        { workspaceId: c.get("workspaceId"), userId: c.get("userId") },
+        { enabled: c.req.valid("json").enabled },
+      ),
       200,
     ),
   )

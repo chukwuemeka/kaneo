@@ -4331,6 +4331,10 @@
             "type": "string",
             "description": "The column tasks are moved to when the event fires."
           },
+          "enabled": {
+            "type": "boolean",
+            "description": "Disabled rules do not move tasks. Saving the rule re-enables it."
+          },
           "columnName": {
             "type": [
               "string",
@@ -4358,6 +4362,7 @@
           "integrationType",
           "eventType",
           "columnId",
+          "enabled",
           "columnName",
           "columnSlug",
           "createdAt",
@@ -4382,6 +4387,9 @@
           "columnId": {
             "type": "string"
           },
+          "enabled": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -4397,6 +4405,7 @@
           "integrationType",
           "eventType",
           "columnId",
+          "enabled",
           "createdAt",
           "updatedAt"
         ]
@@ -26130,11 +26139,10 @@
           {
             "schema": {
               "type": "string",
-              "format": "date-time",
-              "description": "Return runs created before this time, for paging."
+              "description": "Run id cursor: return runs older than this run. Pass the last id of the previous page."
             },
             "required": false,
-            "description": "Return runs created before this time, for paging.",
+            "description": "Run id cursor: return runs older than this run. Pass the last id of the previous page.",
             "name": "before",
             "in": "query"
           }

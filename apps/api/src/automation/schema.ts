@@ -54,7 +54,8 @@ export const listRunsQuery = z.object({
   }),
   status: z.enum(AUTOMATION_RUN_STATUSES).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
-  before: z.string().datetime().optional().openapi({
-    description: "Return runs created before this time, for paging.",
+  before: z.string().optional().openapi({
+    description:
+      "Run id cursor: return runs older than this run. Pass the last id of the previous page.",
   }),
 });
