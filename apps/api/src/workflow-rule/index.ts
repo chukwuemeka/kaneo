@@ -1,5 +1,6 @@
 import {
   apiRouter,
+  type BaseVariables,
   createRoute,
   errorResponse,
   jsonResponse,
@@ -89,7 +90,7 @@ const deleteWorkflowRuleRoute = createRoute({
   },
 });
 
-const workflowRule = apiRouter()
+const workflowRule = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(getWorkflowRulesRoute, async (c) =>
     c.json(await getWorkflowRules(c.req.valid("param").projectId), 200),
   )
@@ -102,7 +103,8 @@ const workflowRule = apiRouter()
         integrationType,
         eventType,
         columnId,
-        userId: c.get("userId") ?? null,
+        userId: c.get("userId"),
+        workspaceId: c.get("workspaceId"),
       }),
       200,
     );

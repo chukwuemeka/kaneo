@@ -1,4 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
   automationRunTable,
@@ -22,6 +23,28 @@ async function listAutomationRuns(
     before?: string;
   },
 ) {
+  if (before) {
+    const [cursor] = await db
+      .select({ id: automationRunTable.id })
+      .from(automationRunTable)
+      .innerJoin(
+        automationTable,
+        eq(automationRunTable.automationId, automationTable.id),
+      )
+      .where(
+        and(
+          eq(automationRunTable.id, before),
+          eq(automationTable.projectId, projectId),
+        ),
+      )
+      .limit(1);
+    if (!cursor) {
+      throw new HTTPException(400, {
+        message: "Unknown run cursor: pass a run id from a previous page.",
+      });
+    }
+  }
+
   return db
     .select({
       id: automationRunTable.id,

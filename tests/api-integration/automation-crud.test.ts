@@ -410,5 +410,8 @@ describe("automation runs", () => {
       cursor = rows.at(-1)?.id ?? "";
     }
     expect(seen).toEqual(["run-c", "run-b", "run-a"]);
+
+    const unknown = await api(`/project/${project.id}/runs?before=missing`);
+    expect(unknown.status).toBe(400);
   });
 });

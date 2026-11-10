@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { publishAutomationChanged } from "../../automation/publish-automation-changed";
 import db from "../../database";
 import { automationTable } from "../../database/schema";
 import { toWorkflowRuleRow } from "./workflow-rule-automations";
@@ -17,6 +18,7 @@ async function deleteWorkflowRule(id: string) {
 
   await db.delete(automationTable).where(eq(automationTable.id, id));
 
+  await publishAutomationChanged(row.projectId);
   return row;
 }
 

@@ -129,6 +129,7 @@ const listRunsRoute = createRoute({
   request: { params: projectIdParam, query: listRunsQuery },
   responses: {
     200: jsonResponse("Runs, newest first", automationRunListSchema),
+    400: errorResponse("`before` is not a run id in this project"),
     403: forbiddenRead,
     404: errorResponse("Project not found"),
   },

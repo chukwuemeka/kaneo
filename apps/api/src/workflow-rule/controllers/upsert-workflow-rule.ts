@@ -1,5 +1,8 @@
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { publishAutomationChanged } from "../../automation/publish-automation-changed";
+import { parseDefinition } from "../../automation/parse-definition";
+import { validateReferences } from "../../automation/references/validate-references";
 import { workflowRuleName } from "../../automation/workflow-rule-name";
 import db from "../../database";
 import { automationTable, columnTable } from "../../database/schema";
@@ -14,12 +17,14 @@ async function upsertWorkflowRule({
   eventType,
   columnId,
   userId,
+  workspaceId,
 }: {
   projectId: string;
   integrationType: string;
   eventType: string;
   columnId: string;
-  userId: string | null;
+  userId: string;
+  workspaceId: string;
 }) {
   const targetColumn = await db.query.columnTable.findFirst({
     where: and(
@@ -44,9 +49,17 @@ async function upsertWorkflowRule({
     const actions = existing.actions.map((action) =>
       action.type === "move_to_column" ? { ...action, columnId } : action,
     );
+    // Re-enabling must not revive stale references (e.g. after a project
+    // move), so the saved rule is revalidated like an enable via the new API.
+    const definition = parseDefinition({
+      trigger: existing.trigger,
+      conditions: existing.conditions,
+      actions,
+    });
+    await validateReferences(definition, { projectId, workspaceId, userId });
     const [updated] = await db
       .update(automationTable)
-      .set({ actions, enabled: true })
+      .set({ actions: definition.actions, enabled: true })
       .where(eq(automationTable.id, existing.id))
       .returning();
     const row = updated && toWorkflowRuleRow(updated);
@@ -55,6 +68,7 @@ async function upsertWorkflowRule({
         message: "Failed to update workflow rule",
       });
     }
+    await publishAutomationChanged(projectId);
     return row;
   }
 
@@ -90,6 +104,7 @@ async function upsertWorkflowRule({
       message: "Failed to create workflow rule",
     });
   }
+  await publishAutomationChanged(projectId);
   return row;
 }
 

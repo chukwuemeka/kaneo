@@ -26161,6 +26161,16 @@
               }
             }
           },
+          "400": {
+            "description": "`before` is not a run id in this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Missing or invalid credentials",
             "content": {
