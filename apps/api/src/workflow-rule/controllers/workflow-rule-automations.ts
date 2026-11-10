@@ -52,6 +52,7 @@ export function toWorkflowRuleRow(automation: AutomationRow) {
     integrationType: trigger.integrationType,
     eventType: trigger.eventType,
     columnId: move.columnId,
+    enabled: automation.enabled,
     createdAt: automation.createdAt,
     updatedAt: automation.updatedAt,
   };

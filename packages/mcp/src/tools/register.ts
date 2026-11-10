@@ -719,6 +719,7 @@ export function registerTools(
       ),
   );
 
+  // A tool to run a card button waits for POST /automation/{id}/run (WS-5).
   registerTool(
     "list_project_automations",
     {

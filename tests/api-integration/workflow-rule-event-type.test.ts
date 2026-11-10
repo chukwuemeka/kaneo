@@ -42,10 +42,11 @@ describe("workflow rule event types", () => {
     );
 
     expect(response.status).toBe(400);
+    // Workflow rules are stored as automations now.
     const rows = await db
       .select()
-      .from(schema.workflowRuleTable)
-      .where(eq(schema.workflowRuleTable.projectId, project.id));
+      .from(schema.automationTable)
+      .where(eq(schema.automationTable.projectId, project.id));
     expect(rows).toHaveLength(0);
   });
 

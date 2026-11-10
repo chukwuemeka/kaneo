@@ -39,13 +39,14 @@ async function upsertWorkflowRule({
   ).filter((automation) => toWorkflowRuleRow(automation));
 
   if (existing) {
-    // Retarget only the move; other actions added in the new editor stay.
+    // Retarget the move and re-enable: forge sync ignores disabled rules,
+    // and the old UI has no toggle.
     const actions = existing.actions.map((action) =>
       action.type === "move_to_column" ? { ...action, columnId } : action,
     );
     const [updated] = await db
       .update(automationTable)
-      .set({ actions })
+      .set({ actions, enabled: true })
       .where(eq(automationTable.id, existing.id))
       .returning();
     const row = updated && toWorkflowRuleRow(updated);
