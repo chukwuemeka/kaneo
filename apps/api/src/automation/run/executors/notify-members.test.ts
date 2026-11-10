@@ -5,6 +5,12 @@ import { executorContext } from "./test-context";
 const { createNotification } = vi.hoisted(() => ({
   createNotification: vi.fn(),
 }));
+const { members } = vi.hoisted(() => ({ members: vi.fn() }));
+vi.mock("../../../database", () => ({
+  default: {
+    select: () => ({ from: () => ({ where: members }) }),
+  },
+}));
 vi.mock("../../../notification/controllers/create-notification", () => ({
   default: createNotification,
 }));
@@ -20,7 +26,8 @@ describe("notificationRecipients", () => {
 describe("notifyMembers", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("notifies each recipient through the notification controller", async () => {
+  it("notifies each workspace member through the notification controller", async () => {
+    members.mockResolvedValue([{ userId: "user-2" }, { userId: "user-3" }]);
     await notifyMembers.execute(
       {
         type: "notify_members",
@@ -39,6 +46,20 @@ describe("notifyMembers", () => {
         resourceType: "task",
       }),
     );
+  });
+
+  it("skips recipients outside the workspace", async () => {
+    members.mockResolvedValue([]);
+    const result = await notifyMembers.execute(
+      {
+        type: "notify_members",
+        recipients: { assignee: false, watchers: false, userIds: ["outsider"] },
+        messageTemplate: "Hi",
+      },
+      executorContext(),
+    );
+    expect(result.status).toBe("skipped");
+    expect(createNotification).not.toHaveBeenCalled();
   });
 
   it("skips when nobody qualifies", async () => {

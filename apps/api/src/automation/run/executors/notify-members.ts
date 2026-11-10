@@ -1,3 +1,6 @@
+import { and, eq, inArray } from "drizzle-orm";
+import db from "../../../database";
+import { workspaceUserTable } from "../../../database/schema";
 import createNotification from "../../../notification/controllers/create-notification";
 import type { AutomationAction } from "../../definition/actions";
 import { renderTemplate } from "../../render-template";
@@ -9,7 +12,6 @@ export function notificationRecipients(
   recipients: Action["recipients"],
   assigneeId: string | null,
 ): string[] {
-  // Kaneo has no watchers yet, so `watchers` adds nobody for now.
   const ids = new Set(recipients.userIds);
   if (recipients.assignee && assigneeId) ids.add(assigneeId);
   return [...ids];
@@ -18,7 +20,21 @@ export function notificationRecipients(
 export const notifyMembers: ActionExecutor<Action> = {
   permissions: () => ({ task: ["update"] }),
   async execute(action, { task, automation, workspaceId, vars }) {
-    const userIds = notificationRecipients(action.recipients, task.userId);
+    const candidates = notificationRecipients(action.recipients, task.userId);
+    // Recipients are always members of the rule's workspace.
+    const userIds = candidates.length
+      ? (
+          await db
+            .select({ userId: workspaceUserTable.userId })
+            .from(workspaceUserTable)
+            .where(
+              and(
+                eq(workspaceUserTable.workspaceId, workspaceId),
+                inArray(workspaceUserTable.userId, candidates),
+              ),
+            )
+        ).map((row) => row.userId)
+      : [];
     if (userIds.length === 0)
       return { status: "skipped", reason: "No one to notify" };
 

@@ -19,7 +19,14 @@ describe("resolveDueDate", () => {
         null,
         now,
       ),
-    ).toEqual(new Date("2026-11-12T12:00:00.000Z"));
+    ).toEqual(new Date("2026-11-12T00:00:00.000Z"));
+    expect(
+      resolveDueDate(
+        { mode: "relative", offset: "+2h", from: "now" },
+        null,
+        now,
+      ),
+    ).toEqual(new Date("2026-11-10T14:00:00.000Z"));
     expect(
       resolveDueDate(
         { mode: "relative", offset: "-1d", from: "due_date" },
