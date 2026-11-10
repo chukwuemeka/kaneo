@@ -1,15 +1,19 @@
-import { and, eq, inArray } from "drizzle-orm";
-import db from "../../database";
-import { projectTable, taskTable, userTable } from "../../database/schema";
 import { currentAutomationChain, eventContext } from "../../events";
 import { evaluateConditions } from "../evaluate-conditions";
 import type { AutomationRunStatus, AutomationStepResult } from "../run-status";
-import { firstDeniedAction } from "./denied-action";
+import { firstDeniedAction, firstUnsupportedAction } from "./denied-action";
 import { executorFor } from "./executors";
 import { loadConditionTask } from "./load-condition-task";
 import { loopStopReason } from "./loop-guard";
 import { memberPermissionChecker } from "./member-permissions";
 import { recordRun } from "./record-run";
+import {
+  canActInProject,
+  loadProjectTasks,
+  loadUserName,
+  loadWorkspaceId,
+  reloadTask,
+} from "./run-queries";
 import { stepErrorMessage } from "./step-error-message";
 import { taskVariables } from "./task-variables";
 import type {
@@ -27,8 +31,13 @@ export type RunAutomationInput = (
   | { taskIds: readonly string[]; task?: never }
 ) & {
   actor: AutomationActor;
-  // What started the run, such as "task.status_changed"; omit for buttons.
-  trigger?: { event?: string | null };
+  trigger?: {
+    // What started the run, such as "task.status_changed"; omit for buttons.
+    event?: string | null;
+    // Automations that led here, from the event payload. Subscribers pass it
+    // when the run starts outside the publishing async context.
+    automationChain?: readonly string[];
+  };
   now?: Date;
 };
 
@@ -36,6 +45,7 @@ export type RunSummary = {
   // Null when nothing was logged: event and due rules that matched no task.
   runId: string | null;
   status: AutomationRunStatus;
+  // Tasks the run processed (started steps on).
   taskCount: number;
   stepResults: AutomationStepResult[];
   error: string | null;
@@ -60,13 +70,13 @@ export async function runAutomation(
   const { actor } = input;
   const triggeredByUserId =
     actor.kind === "member" ? actor.userId : actor.triggeredByUserId;
-  const chain = currentAutomationChain();
+  const chain = input.trigger?.automationChain ?? currentAutomationChain();
 
   const finish = async (
     status: AutomationRunStatus,
     stepResults: AutomationStepResult[],
     error: string | null,
-    taskCount: number,
+    taskCount = 0,
   ): Promise<RunSummary> => {
     const runId = await recordRun({
       automationId: automation.id,
@@ -80,32 +90,42 @@ export async function runAutomation(
     });
     return { runId, status, taskCount, stepResults, error };
   };
+  const failAt = (index: number, error: string) =>
+    finish(
+      "failed",
+      [
+        {
+          index,
+          type: automation.actions[index]?.type ?? "unknown",
+          status: "failed",
+          error,
+        },
+      ],
+      error,
+    );
 
   const loopReason = loopStopReason(chain, automation.id);
-  if (loopReason) return finish("loop_stopped", [], loopReason, 0);
+  if (loopReason) return finish("loop_stopped", [], loopReason);
+
+  // Nothing may change before we know every step can run.
+  const unsupported = firstUnsupportedAction(automation.actions);
+  if (unsupported !== -1)
+    return failAt(
+      unsupported,
+      `${automation.actions[unsupported]?.type} is not supported yet`,
+    );
 
   if (requestedIds.length > MAX_BOARD_RUN_TASKS)
     return finish(
       "failed",
       [],
       `Board runs are limited to ${MAX_BOARD_RUN_TASKS} tasks`,
-      0,
     );
 
-  const project = await db.query.projectTable.findFirst({
-    columns: { workspaceId: true },
-    where: eq(projectTable.id, automation.projectId),
-  });
-  if (!project) return finish("failed", [], "Project not found", 0);
-  const { workspaceId } = project;
+  const workspaceId = await loadWorkspaceId(automation.projectId);
+  if (!workspaceId) return finish("failed", [], "Project not found");
 
-  const actingUserId =
-    actor.kind === "member"
-      ? actor.userId
-      : (actor.triggeredByUserId ?? automation.createdBy);
-  if (!actingUserId)
-    return finish("failed", [], "There is no member to run this as", 0);
-
+  let actingUserId: string;
   if (actor.kind === "member") {
     const can = await memberPermissionChecker(
       workspaceId,
@@ -113,32 +133,27 @@ export async function runAutomation(
       actor.apiKeyPermissions,
     );
     const denied = firstDeniedAction(automation.actions, can);
-    if (denied !== -1) {
-      const type = automation.actions[denied]?.type ?? "unknown";
+    if (denied !== -1) return failAt(denied, NO_PERMISSION);
+    actingUserId = actor.userId;
+  } else {
+    const candidate = actor.triggeredByUserId ?? automation.createdBy;
+    if (!candidate)
+      return finish("failed", [], "There is no member to run this as");
+    // The author may have left since saving the rule.
+    if (!(await canActInProject(candidate, workspaceId, automation.projectId)))
       return finish(
         "failed",
-        [{ index: denied, type, status: "failed", error: NO_PERMISSION }],
-        NO_PERMISSION,
-        0,
+        [],
+        actor.triggeredByUserId
+          ? "The member who triggered this can no longer access the project"
+          : "The rule's author is no longer a member of this project",
       );
-    }
+    actingUserId = candidate;
   }
 
-  // Only tasks in the rule's own project, so ids from elsewhere do nothing.
-  const tasks =
-    requestedIds.length === 0
-      ? []
-      : await db
-          .select()
-          .from(taskTable)
-          .where(
-            and(
-              inArray(taskTable.id, requestedIds),
-              eq(taskTable.projectId, automation.projectId),
-            ),
-          );
+  const tasks = await loadProjectTasks(requestedIds, automation.projectId);
   if (!isBoard && tasks.length === 0)
-    return finish("failed", [], "Task not found", 0);
+    return finish("failed", [], "Task not found");
 
   const matching: TaskRow[] = [];
   for (const task of tasks) {
@@ -155,8 +170,7 @@ export async function runAutomation(
     // Only buttons log a non-match, so the clicker can see why nothing ran.
     const manual =
       automation.kind === "manual_card" || automation.kind === "manual_board";
-    if (manual)
-      return finish("skipped", [], "No task matched the conditions", 0);
+    if (manual) return finish("skipped", [], "No task matched the conditions");
     return {
       runId: null,
       status: "skipped",
@@ -166,13 +180,9 @@ export async function runAutomation(
     };
   }
 
-  const actorUser = triggeredByUserId
-    ? await db.query.userTable.findFirst({
-        columns: { name: true },
-        where: eq(userTable.id, triggeredByUserId),
-      })
-    : undefined;
-  const actorName = actorUser?.name ?? automation.name;
+  const actorName =
+    (triggeredByUserId ? await loadUserName(triggeredByUserId) : null) ??
+    automation.name;
   const runnerUserId = actor.kind === "member" ? actor.userId : null;
 
   const store = {
@@ -187,8 +197,10 @@ export async function runAutomation(
   };
 
   const stepResults: AutomationStepResult[] = [];
+  let processed = 0;
   const failure = await eventContext.run(store, async () => {
     for (const initial of matching) {
+      processed += 1;
       let task = initial;
       for (const [index, action] of automation.actions.entries()) {
         const step = {
@@ -196,12 +208,9 @@ export async function runAutomation(
           type: action.type,
           ...(isBoard ? { taskId: task.id } : {}),
         };
+        // Checked before the run started.
         const executor = executorFor(action);
-        if (!executor) {
-          const error = `${action.type} is not supported yet`;
-          stepResults.push({ ...step, status: "failed", error });
-          return error;
-        }
+        if (!executor) throw new Error(`No executor for ${action.type}`);
         const context: ExecutorContext = {
           task,
           automation,
@@ -223,12 +232,22 @@ export async function runAutomation(
           stepResults.push({ ...step, status: "failed", error });
           return error;
         }
+
+        const next = automation.actions[index + 1];
+        if (!next) break;
         // The next step sees this step's change.
-        const [fresh] = await db
-          .select()
-          .from(taskTable)
-          .where(eq(taskTable.id, task.id));
-        if (!fresh) return "The task was deleted during the run";
+        const fresh = await reloadTask(task.id);
+        if (!fresh) {
+          const error = "The task was deleted during the run";
+          stepResults.push({
+            ...step,
+            index: index + 1,
+            type: next.type,
+            status: "failed",
+            error,
+          });
+          return error;
+        }
         task = fresh;
       }
     }
@@ -239,6 +258,6 @@ export async function runAutomation(
     failure ? "failed" : "succeeded",
     stepResults,
     failure,
-    matching.length,
+    processed,
   );
 }

@@ -1,0 +1,66 @@
+import { and, eq, inArray } from "drizzle-orm";
+import db from "../../database";
+import {
+  projectTable,
+  taskTable,
+  userTable,
+  workspaceUserTable,
+} from "../../database/schema";
+import { canAccessProject } from "../../project-access/can-access-project";
+import type { TaskRow } from "./types";
+
+// The reads the runner makes, kept apart so its control flow is testable.
+
+export async function loadWorkspaceId(
+  projectId: string,
+): Promise<string | null> {
+  const project = await db.query.projectTable.findFirst({
+    columns: { workspaceId: true },
+    where: eq(projectTable.id, projectId),
+  });
+  return project?.workspaceId ?? null;
+}
+
+/** Tasks among `ids` that belong to `projectId`; ids from elsewhere drop out. */
+export async function loadProjectTasks(
+  ids: readonly string[],
+  projectId: string,
+): Promise<TaskRow[]> {
+  if (ids.length === 0) return [];
+  return db
+    .select()
+    .from(taskTable)
+    .where(and(inArray(taskTable.id, ids), eq(taskTable.projectId, projectId)));
+}
+
+export async function reloadTask(id: string): Promise<TaskRow | undefined> {
+  const [task] = await db.select().from(taskTable).where(eq(taskTable.id, id));
+  return task;
+}
+
+export async function loadUserName(id: string): Promise<string | null> {
+  const user = await db.query.userTable.findFirst({
+    columns: { name: true },
+    where: eq(userTable.id, id),
+  });
+  return user?.name ?? null;
+}
+
+/** True while the user is a workspace member who can see the project. */
+export async function canActInProject(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+): Promise<boolean> {
+  const [member] = await db
+    .select({ userId: workspaceUserTable.userId })
+    .from(workspaceUserTable)
+    .where(
+      and(
+        eq(workspaceUserTable.workspaceId, workspaceId),
+        eq(workspaceUserTable.userId, userId),
+      ),
+    )
+    .limit(1);
+  return member !== undefined && (await canAccessProject(userId, projectId));
+}
