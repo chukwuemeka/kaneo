@@ -1,7 +1,6 @@
 import type { ConditionContext, ConditionTask } from "./condition-subject";
+import { DUE_DATE_DURATION_MS } from "../scheduler/reminder-timing";
 import type { AutomationCondition } from "./definition/conditions";
-
-const DAY_MS = 86_400_000;
 
 function matches(
   task: ConditionTask,
@@ -36,11 +35,20 @@ function matches(
     case "due_date_is_set":
       return task.dueDate !== null;
     case "due_date_overdue":
-      return task.dueDate !== null && task.dueDate < context.now;
+      // Due dates are day starts; a task stays due until that day ends.
+      return (
+        task.dueDate !== null &&
+        context.now.getTime() > task.dueDate.getTime() + DUE_DATE_DURATION_MS
+      );
     case "due_date_within": {
       if (task.dueDate === null) return false;
-      const until = context.now.getTime() + condition.days * DAY_MS;
-      return task.dueDate >= context.now && task.dueDate.getTime() <= until;
+      // Not yet overdue, and the due day starts within N days (0 = today).
+      const dueStart = task.dueDate.getTime();
+      const now = context.now.getTime();
+      return (
+        now <= dueStart + DUE_DATE_DURATION_MS &&
+        dueStart <= now + condition.days * DUE_DATE_DURATION_MS
+      );
     }
     case "custom_field_equals":
       return task.customFieldValues[condition.fieldId] === condition.value;

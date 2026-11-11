@@ -81,18 +81,51 @@ describe("evaluateConditions", () => {
   it("checks due dates", () => {
     expect(check({ type: "due_date_is_set" })).toBe(true);
     expect(check({ type: "due_date_is_set" }, { dueDate: null })).toBe(false);
-    expect(check({ type: "due_date_overdue" })).toBe(false);
-    expect(check({ type: "due_date_overdue" }, { dueDate: days(-1) })).toBe(
-      true,
-    );
-    expect(check({ type: "due_date_within", days: 2 })).toBe(true);
-    expect(check({ type: "due_date_within", days: 1 })).toBe(false);
-    expect(
-      check({ type: "due_date_within", days: 7 }, { dueDate: days(-1) }),
-    ).toBe(false);
     expect(check({ type: "due_date_within", days: 7 }, { dueDate: null })).toBe(
       false,
     );
+  });
+
+  describe("due dates are day starts, due until the day ends", () => {
+    const today = new Date("2026-03-10T00:00:00.000Z");
+    const tomorrow = new Date("2026-03-11T00:00:00.000Z");
+    const yesterday = new Date("2026-03-09T00:00:00.000Z");
+    const endOfToday = new Date("2026-03-11T00:00:00.000Z");
+    const justAfterToday = new Date("2026-03-11T00:00:00.001Z");
+    const at = (
+      condition: AutomationCondition,
+      dueDate: Date,
+      when: Date = now,
+    ) => check(condition, { dueDate }, { now: when });
+    const overdue: AutomationCondition = { type: "due_date_overdue" };
+    const within = (n: number): AutomationCondition => ({
+      type: "due_date_within",
+      days: n,
+    });
+
+    it("is not overdue during the due day", () => {
+      expect(at(overdue, today, today)).toBe(false);
+      expect(at(overdue, today)).toBe(false);
+      expect(at(overdue, today, endOfToday)).toBe(false);
+    });
+
+    it("is overdue once the due day ends", () => {
+      expect(at(overdue, today, justAfterToday)).toBe(true);
+      expect(at(overdue, yesterday)).toBe(true);
+      expect(at(overdue, tomorrow)).toBe(false);
+    });
+
+    it("counts a task due today as within 0 days until the day ends", () => {
+      expect(at(within(0), today)).toBe(true);
+      expect(at(within(0), today, endOfToday)).toBe(true);
+      expect(at(within(0), today, justAfterToday)).toBe(false);
+    });
+
+    it("counts tomorrow from 1 day", () => {
+      expect(at(within(0), tomorrow)).toBe(false);
+      expect(at(within(1), tomorrow)).toBe(true);
+      expect(at(within(7), yesterday)).toBe(false);
+    });
   });
 
   it("checks custom fields", () => {
