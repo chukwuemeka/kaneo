@@ -1,5 +1,8 @@
 import { and, asc, eq, gt, isNotNull, isNull, lte, ne } from "drizzle-orm";
+import { evaluateConditions } from "../automation/evaluate-conditions";
 import { runAutomation } from "../automation/run";
+import { loadConditionTask } from "../automation/run/load-condition-task";
+import type { TaskRow } from "../automation/run/types";
 import db from "../database";
 import {
   automationDueFiredTable,
@@ -16,41 +19,55 @@ export const AUTOMATION_DUE_TRIGGERS_LEASE = "automation-due-triggers";
 // Runs (rules that executed actions) per tick. Leftovers stay in the
 // lookback window and carry over to the next tick.
 export const AUTOMATION_DUE_BATCH_LIMIT = 200;
-// Tasks each rule claims per round, so one busy project can't starve others.
+// Tasks each rule checks per round, so one busy project can't starve others.
 export const AUTOMATION_DUE_ROUND_SIZE = 20;
-// Claims that ran nothing (conditions didn't match) are cheap but not free.
-const CLAIM_LIMIT = AUTOMATION_DUE_BATCH_LIMIT * 5;
+// Tasks whose conditions don't match are checked again on later ticks, so
+// they are cheap but not free.
+const CHECK_LIMIT = AUTOMATION_DUE_BATCH_LIMIT * 5;
 
-type DueAutomation = typeof automationTable.$inferSelect;
+type DueAutomation = typeof automationTable.$inferSelect & {
+  workspaceId: string;
+};
 
 async function loadDueAutomations(): Promise<DueAutomation[]> {
   const rows = await db
-    .select({ automation: automationTable })
+    .select({
+      automation: automationTable,
+      workspaceId: projectTable.workspaceId,
+    })
     .from(automationTable)
     .innerJoin(projectTable, eq(projectTable.id, automationTable.projectId))
     .where(
       and(
         eq(automationTable.kind, "due_relative"),
         eq(automationTable.enabled, true),
+        isNull(projectTable.archivedAt),
         workspaceIsActive(projectTable.workspaceId),
       ),
     )
     .orderBy(asc(automationTable.projectId), asc(automationTable.position));
-  return rows.map((row) => row.automation);
+  return rows.map((row) => ({
+    ...row.automation,
+    workspaceId: row.workspaceId,
+  }));
 }
 
 async function loadDueTasks(
   automation: DueAutomation,
   now: Date,
-  limit: number,
-) {
+  skip: number,
+): Promise<TaskRow[]> {
   if (automation.trigger.kind !== "due_relative") return [];
+  // Any save (create, edit, enable) arms the rule from then on, so it never
+  // bursts through fire times that passed before it existed in this form.
   const { start, end } = dueTriggerWindow({
     offset: automation.trigger.offset,
     now,
+    armedAt: automation.updatedAt,
   });
-  return db
-    .select({ id: taskTable.id, dueDate: taskTable.dueDate })
+  if (start.getTime() >= end.getTime()) return [];
+  const rows = await db
+    .select({ task: taskTable })
     .from(taskTable)
     .leftJoin(
       automationDueFiredTable,
@@ -70,8 +87,10 @@ async function loadDueTasks(
         isNull(automationDueFiredTable.id),
       ),
     )
-    .orderBy(asc(taskTable.dueDate))
-    .limit(limit);
+    .orderBy(asc(taskTable.dueDate), asc(taskTable.id))
+    .offset(skip)
+    .limit(AUTOMATION_DUE_ROUND_SIZE);
+  return rows.map((row) => row.task);
 }
 
 // Claims the (rule, task, due date) slot. The unique key makes this the
@@ -91,13 +110,22 @@ async function claim(automationId: string, taskId: string, dueDate: Date) {
   return Boolean(claimed);
 }
 
+async function matchesNow(automation: DueAutomation, task: TaskRow, now: Date) {
+  const subject = await loadConditionTask(task, automation.workspaceId);
+  return evaluateConditions(subject, automation.conditions, {
+    now,
+    triggeredByUserId: null,
+    triggeredByAutomation: false,
+  });
+}
+
 /** Fires due-date rules whose offset time has arrived. */
 export async function fireAutomationDueTriggers(
   now: Date = new Date(),
 ): Promise<{ degraded: boolean; fired: number }> {
   let degraded = false;
   let fired = 0;
-  let claims = 0;
+  let checks = 0;
 
   let pending: DueAutomation[];
   try {
@@ -106,9 +134,12 @@ export async function fireAutomationDueTriggers(
     console.error("Failed to load due-date automations", error);
     return { degraded: true, fired };
   }
+  // Unclaimed tasks stay in the query, so each rule pages past the ones it
+  // passed over this tick.
+  const skipped = new Map<string, number>();
 
   const hasBudget = () =>
-    fired < AUTOMATION_DUE_BATCH_LIMIT && claims < CLAIM_LIMIT;
+    fired < AUTOMATION_DUE_BATCH_LIMIT && checks < CHECK_LIMIT;
 
   // Round-robin: each rule takes up to a round's worth of tasks in turn.
   while (pending.length > 0 && hasBudget()) {
@@ -122,28 +153,34 @@ export async function fireAutomationDueTriggers(
         const tasks = await loadDueTasks(
           automation,
           now,
-          AUTOMATION_DUE_ROUND_SIZE,
+          skipped.get(automation.id) ?? 0,
         );
         let processed = 0;
-        let claimedHere = 0;
         for (const task of tasks) {
           if (!hasBudget()) break;
           processed += 1;
-          if (!task.dueDate) continue;
+          checks += 1;
+          let ran = false;
           try {
-            // At most once: the claim commits before the run, so a crash or
-            // a throw mid-run is not retried rather than repeating steps.
-            if (!(await claim(automation.id, task.id, task.dueDate))) continue;
-            claims += 1;
-            claimedHere += 1;
-            const summary = await runAutomation(automation, {
-              task: { id: task.id },
-              actor: { kind: "system", triggeredByUserId: null },
-              trigger: { event: "task.due_relative" },
-              now,
-            });
-            // Non-matching tasks log nothing and don't use the run budget.
-            if (summary.runId !== null) fired += 1;
+            // Only matching tasks are claimed, so one that starts matching
+            // later in the window still fires. At most once: the claim
+            // commits before the run, so a crash or a throw mid-run is not
+            // retried rather than repeating steps.
+            if (
+              task.dueDate &&
+              (await matchesNow(automation, task, now)) &&
+              (await claim(automation.id, task.id, task.dueDate))
+            ) {
+              ran = true;
+              const summary = await runAutomation(automation, {
+                task: { id: task.id },
+                actor: { kind: "system", triggeredByUserId: null },
+                trigger: { event: "task.due_relative" },
+                now,
+              });
+              // Changed between the check and the run: nothing executed.
+              if (summary.runId !== null) fired += 1;
+            }
           } catch (error) {
             degraded = true;
             console.error("Failed to run due-date automation", {
@@ -152,14 +189,13 @@ export async function fireAutomationDueTriggers(
               error,
             });
           }
+          if (!ran)
+            skipped.set(automation.id, (skipped.get(automation.id) ?? 0) + 1);
         }
         const mayHaveMore =
           tasks.length === AUTOMATION_DUE_ROUND_SIZE ||
           processed < tasks.length;
-        // A round that claimed nothing (all taken or failing) ends this
-        // rule's turn for the tick, so the loop always makes progress.
-        if (mayHaveMore && (claimedHere > 0 || !hasBudget()))
-          next.push(automation);
+        if (mayHaveMore) next.push(automation);
       } catch (error) {
         degraded = true;
         console.error("Failed to query tasks for due-date automation", {
@@ -175,7 +211,7 @@ export async function fireAutomationDueTriggers(
     degraded = true;
     console.warn("Due-date automation budget ran out; the rest carry over", {
       fired,
-      claims,
+      checks,
       automationsWithBacklog: pending.length,
     });
   }
