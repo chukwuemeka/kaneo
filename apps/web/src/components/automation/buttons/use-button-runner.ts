@@ -5,6 +5,7 @@ import type { RunAutomationTarget } from "@/fetchers/automation/types";
 import { useRunAutomation } from "@/hooks/mutations/automation/use-run-automation";
 import { toast } from "@/lib/toast";
 import type { AutomationButton } from "./merge-button-states";
+import { useRunningButtons } from "./running-buttons-store";
 import { runErrorMessage, runFeedback } from "./run-feedback";
 
 export type PendingRun = {
@@ -20,17 +21,20 @@ export type PendingRun = {
  */
 export function useButtonRunner(
   projectId: string,
+  // One run at a time per scope: the task id, or `board:<projectId>`.
+  scope: string,
   shouldConfirm: (run: PendingRun) => boolean,
 ) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { mutateAsync } = useRunAutomation(projectId);
   const [confirming, setConfirming] = useState<PendingRun | null>(null);
-  const [runningId, setRunningId] = useState<string | null>(null);
+  const runningId = useRunningButtons((state) => state.running[scope] ?? null);
 
   const run = useCallback(
     async ({ button, target, count }: PendingRun) => {
-      setRunningId(button.id);
+      const { start, finish } = useRunningButtons.getState();
+      if (!start(scope, button.id)) return;
       const tr = (key: string, options?: Record<string, unknown>) =>
         t(key, options) as string;
       try {
@@ -52,10 +56,10 @@ export function useButtonRunner(
       } catch (error) {
         toast.error(runErrorMessage(error, tr));
       } finally {
-        setRunningId(null);
+        finish(scope);
       }
     },
-    [mutateAsync, navigate, projectId, t],
+    [mutateAsync, navigate, projectId, scope, t],
   );
 
   const request = useCallback(

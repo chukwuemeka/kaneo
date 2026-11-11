@@ -40,12 +40,13 @@ export function useCardButtonCommands({
       hasDestructiveStep(button.actions, columns ?? []),
     [columns],
   );
-  const runner = useButtonRunner(projectId, shouldConfirm);
-  const { request } = runner;
+  const runner = useButtonRunner(projectId, taskId ?? "", shouldConfirm);
+  const { request, runningId } = runner;
 
   const items = useMemo<CardButtonCommand[]>(
     () =>
-      taskId
+      // Nothing to offer while a button is already running on this task.
+      taskId && !runningId
         ? (buttons ?? [])
             .filter((button) => button.state.canRun)
             .map((button) => ({
@@ -56,7 +57,7 @@ export function useCardButtonCommands({
               onRun: () => request({ button, target: { taskId } }),
             }))
         : [],
-    [buttons, request, t, taskId],
+    [buttons, request, runningId, t, taskId],
   );
 
   const dialog = projectId ? (
