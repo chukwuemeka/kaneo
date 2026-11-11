@@ -8,14 +8,13 @@ import { ConfirmDialog } from "@/components/sheet";
 import { Txt } from "@/components/text";
 import { useToast } from "@/components/toast";
 import { Touch } from "@/components/ui";
-import { userMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import type { Column } from "@/lib/api/types";
 import { radius, useColors } from "@/theme";
 
 import { SectionTitle } from "../sections";
 import { needsConfirm } from "./needs-confirm";
-import { runResultToast } from "./run-result";
+import { runCardButton, runInvalidationKeys } from "./run-card-button";
 import { useCardButtons, type CardButton } from "./use-card-buttons";
 
 /** Horizontal strip of the project's card buttons in task detail. */
@@ -40,16 +39,11 @@ export function CardButtons({
 
   const run = async (button: CardButton) => {
     setRunning(button.id);
-    try {
-      const summary = await api.runCardButton(button.id, taskId);
-      const result = runResultToast(button.name, summary);
-      toast.show(result.message, result.kind);
-    } catch (e) {
-      toast.show(userMessage(e), "error");
-    } finally {
-      setRunning(null);
-      void client.invalidateQueries();
-    }
+    const result = await runCardButton(button, taskId, api.runCardButton);
+    toast.show(result.message, result.kind);
+    setRunning(null);
+    for (const queryKey of runInvalidationKeys(taskId, projectId))
+      void client.invalidateQueries({ queryKey });
   };
 
   const press = (button: CardButton) => {
@@ -72,6 +66,7 @@ export function CardButtons({
       >
         {buttons.data.map((button) => {
           const blocked = !button.state.canRun;
+          const busyElsewhere = running !== null && running !== button.id;
           return (
             <Touch
               key={button.id}
@@ -83,7 +78,7 @@ export function CardButtons({
                 { name: button.name },
               )}
               accessibilityState={{
-                disabled: blocked,
+                disabled: blocked || busyElsewhere,
                 busy: running === button.id,
               }}
               accessibilityHint={

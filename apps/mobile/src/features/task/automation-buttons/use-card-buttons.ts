@@ -17,18 +17,22 @@ export function useCardButtons(projectId: string | undefined) {
         api.buttonStates(id),
       ]);
       const byId = new Map(states.map((s) => [s.automationId, s]));
-      return buttons
-        .filter((b) => b.kind === "manual_card")
-        .sort((a, b) => a.position - b.position)
-        .map((b) => ({
-          ...b,
-          state: byId.get(b.id) ?? {
-            automationId: b.id,
-            canRun: false,
-            reason: "permission",
-            blockedActionIndex: null,
-          },
-        }));
+      return (
+        buttons
+          .filter((b) => b.kind === "manual_card" && b.enabled)
+          .sort((a, b) => a.position - b.position)
+          .map((b) => ({
+            ...b,
+            state: byId.get(b.id) ?? {
+              automationId: b.id,
+              canRun: false,
+              reason: "permission",
+              blockedActionIndex: null,
+            },
+          }))
+          // Turned-off buttons are hidden; the others show why they can't run.
+          .filter((b) => b.state.reason !== "disabled")
+      );
     },
   });
 }
