@@ -42,7 +42,11 @@ export const postToChannel: ActionExecutor<Action> = {
         integrationId: action.integrationId,
         integrationType: integration.type,
         text: renderTemplate(
-          action.messageTemplate,
+          // Telegram parses HTML: escape the template too, so stray markup
+          // can't make every post fail.
+          integration.type === "telegram"
+            ? CHANNEL_ESCAPE.telegram(action.messageTemplate)
+            : action.messageTemplate,
           vars,
           CHANNEL_ESCAPE[integration.type],
         ),

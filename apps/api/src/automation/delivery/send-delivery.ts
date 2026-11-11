@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import db from "../../database";
 import { automationDeliveryTable } from "../../database/schema";
-import { claimDelivery } from "./claim-delivery";
+import { claimDelivery, type DeliveryLane } from "./claim-delivery";
 import { deliverChannel } from "./deliver-channel";
 import { deliverEmail } from "./deliver-email";
 import { deliverWebhook } from "./deliver-webhook";
@@ -40,8 +40,8 @@ async function attempt({ delivery, projectId }: Claimed) {
 }
 
 /** Sends one due delivery. Returns false when nothing is due. */
-export async function sendDelivery() {
-  const job = await claimDelivery();
+export async function sendDelivery(lane: DeliveryLane) {
+  const job = await claimDelivery(lane);
   if (!job) return false;
   if (job.skipped) return true;
   const { delivery } = job;

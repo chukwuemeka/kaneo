@@ -47,10 +47,14 @@ describe("sendEmail", () => {
       executorContext({ task: { userId: "assignee-1" } }),
     );
     expect(result).toEqual({ status: "succeeded" });
+    // One row per recipient, so retries never re-send to someone else.
+    expect(enqueue.mock.calls.map(([, d]) => d.payload.userId)).toEqual([
+      "user-2",
+      "assignee-1",
+    ]);
     const [automationId, delivery] = enqueue.mock.calls[0]!;
     expect(automationId).toBe("automation-1");
     expect(delivery.kind).toBe("email");
-    expect(delivery.payload.userIds).toEqual(["user-2", "assignee-1"]);
     expect(delivery.payload.subject).toBe("Done: Ship it");
     expect(delivery.payload.body).toBe("Ada closed http://kaneo.test/task-1");
     expect(JSON.stringify(delivery.payload)).not.toContain("@");

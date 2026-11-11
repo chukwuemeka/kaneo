@@ -2,7 +2,12 @@ export const MAX_DELIVERY_ATTEMPTS = 3;
 
 /** Network failures, timeouts, 408, 429 and 5xx are worth another attempt. */
 export function isRetryable(errorCode: string, statusCode: number | null) {
-  if (errorCode === "network" || errorCode === "timeout") return true;
+  if (
+    errorCode === "network" ||
+    errorCode === "timeout" ||
+    errorCode === "smtp_transient"
+  )
+    return true;
   if (errorCode !== "http") return false;
   return statusCode === 408 || statusCode === 429 || (statusCode ?? 0) >= 500;
 }

@@ -1,4 +1,4 @@
-import { and, asc, eq, lte, sql } from "drizzle-orm";
+import { and, asc, eq, lte, ne, sql } from "drizzle-orm";
 import db from "../../database";
 import {
   automationDeliveryTable,
@@ -6,12 +6,16 @@ import {
 } from "../../database/schema";
 import { MAX_DELIVERY_ATTEMPTS } from "./retry-policy";
 
+// Email has its own lane so a slow SMTP server never holds up chat posts
+// and webhooks.
+export type DeliveryLane = "email" | "http";
+
 /**
  * Leases the next due delivery for a minute, so API instances never send the
  * same job twice. Deleting an automation cascades its queue away; disabling
  * one fails what it had queued.
  */
-export async function claimDelivery() {
+export async function claimDelivery(lane: DeliveryLane) {
   const delivery = automationDeliveryTable;
   return db.transaction(async (tx) => {
     const [job] = await tx
@@ -25,6 +29,9 @@ export async function claimDelivery() {
       .where(
         and(
           eq(delivery.state, "pending"),
+          lane === "email"
+            ? eq(delivery.kind, "email")
+            : ne(delivery.kind, "email"),
           lte(
             delivery.nextAttemptAt,
             sql`(clock_timestamp() AT TIME ZONE 'utc')`,

@@ -48,6 +48,18 @@ describe("postToChannel", () => {
     });
   });
 
+  it("escapes the Telegram template text as well as values", async () => {
+    integration.mockResolvedValue([{ type: "telegram" }]);
+    await postToChannel.execute(
+      { ...action, messageTemplate: "<b>Done</b> <oops {{task.title}}" },
+      executorContext(),
+    );
+    const [, delivery] = enqueue.mock.calls[0]!;
+    expect(delivery.payload.text).toBe(
+      "&lt;b&gt;Done&lt;/b&gt; &lt;oops Ship it",
+    );
+  });
+
   it("fails when the integration is gone or not a chat integration", async () => {
     integration.mockResolvedValue([]);
     await expect(

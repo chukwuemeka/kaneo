@@ -1,9 +1,10 @@
 import type { ChatIntegrationType } from "./channel-escape";
 
-// Recipients are re-checked at delivery; addresses are looked up then, so the
-// queue never stores an email address.
+// One row per recipient, so a retry or a second worker never re-sends to
+// someone already emailed. Membership is re-checked and the address looked
+// up at delivery, so the queue never stores an email address.
 export type EmailDeliveryPayload = {
-  userIds: string[];
+  userId: string;
   workspaceId: string;
   projectId: string;
   subject: string;
@@ -28,6 +29,8 @@ export type WebhookDeliveryPayload = {
 // custom fields or member emails.
 export type WebhookBody = {
   event: "automation.call_webhook";
+  // When the run queued the call, not when this attempt was sent; retries
+  // repeat it. Receivers dedupe on the x-kaneo-delivery header.
   sentAt: string;
   automation: { id: string; name: string };
   workspaceId: string;

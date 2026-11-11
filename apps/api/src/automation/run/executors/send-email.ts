@@ -24,18 +24,21 @@ export const sendEmail: ActionExecutor<Action> = {
     );
     if (userIds.length === 0)
       return { status: "skipped", reason: "No one to email" };
-    await enqueueDelivery(automation.id, {
-      kind: "email",
-      payload: {
-        userIds,
-        workspaceId,
-        projectId: task.projectId,
-        subject: renderTemplate(action.subjectTemplate, vars),
-        body: renderTemplate(action.bodyTemplate, vars),
-        taskTitle: task.title,
-        taskUrl: vars.task.url,
-      },
-    });
+    const subject = renderTemplate(action.subjectTemplate, vars);
+    const body = renderTemplate(action.bodyTemplate, vars);
+    for (const userId of userIds)
+      await enqueueDelivery(automation.id, {
+        kind: "email",
+        payload: {
+          userId,
+          workspaceId,
+          projectId: task.projectId,
+          subject,
+          body,
+          taskTitle: task.title,
+          taskUrl: vars.task.url,
+        },
+      });
     return SUCCEEDED;
   },
 };
