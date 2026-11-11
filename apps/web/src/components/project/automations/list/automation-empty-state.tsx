@@ -7,7 +7,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import type { AutomationKind } from "@/fetchers/automation/types";
-import type { AutomationDraft } from "../model/automation-draft";
+import type { AutomationDraft } from "@/components/automation/model/automation-draft";
 import { AutomationCreateActions } from "./automation-create-actions";
 
 type AutomationEmptyStateProps = {

@@ -13,10 +13,9 @@ import { AutomationsSkeleton } from "./automations-skeleton";
 import { AutomationBuilderSheet } from "./builder/automation-builder-sheet";
 import { AutomationDeleteDialog } from "./list/automation-delete-dialog";
 import { AutomationTabPanel } from "./list/automation-tab-panel";
-import { AUTOMATION_KINDS } from "./model/catalog";
-import type { AutomationDraft } from "./model/automation-draft";
-import { AutomationReferencesContext } from "./references/automation-references";
-import { useAutomationReferences } from "./references/use-automation-references";
+import { AUTOMATION_KINDS } from "@/components/automation/model/catalog";
+import type { AutomationDraft } from "@/components/automation/model/automation-draft";
+import { AutomationScopeContext } from "@/components/automation/references/automation-references";
 import { RunLogSheet } from "./run-log/run-log-sheet";
 
 type AutomationsSectionProps = {
@@ -38,7 +37,6 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
   const { data: project } = useGetProject({ id: projectId, workspaceId });
-  const references = useAutomationReferences(projectId, workspaceId);
   const automations = useGetAutomations(projectId);
   const { canUpdateProjects } = useWorkspacePermission();
   const canEdit = canUpdateProjects();
@@ -59,7 +57,7 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
     setRunLogOpen(true);
   };
 
-  if (automations.isLoading || references.isLoading) {
+  if (automations.isLoading) {
     return <AutomationsSkeleton />;
   }
 
@@ -83,7 +81,7 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
     list.filter((automation) => automation.kind === kind);
 
   return (
-    <AutomationReferencesContext.Provider value={references}>
+    <AutomationScopeContext.Provider value={{ projectId, workspaceId }}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {canEdit ? (
@@ -148,6 +146,6 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
         automation={deleting}
         onClose={() => setDeleting(null)}
       />
-    </AutomationReferencesContext.Provider>
+    </AutomationScopeContext.Provider>
   );
 }

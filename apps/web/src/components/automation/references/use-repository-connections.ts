@@ -17,10 +17,11 @@ export type RepositoryConnection = RepositoryProvider & {
 
 export function useRepositoryConnections(
   projectId: string,
+  { enabled = true }: { enabled?: boolean } = {},
 ): RepositoryConnection[] {
-  const github = useGetGithubIntegration(projectId);
-  const gitea = useGetGiteaIntegration(projectId);
-  const gitlab = useGetGitlabIntegration(projectId);
+  const github = useGetGithubIntegration(projectId, { enabled });
+  const gitea = useGetGiteaIntegration(projectId, { enabled });
+  const gitlab = useGetGitlabIntegration(projectId, { enabled });
 
   const statuses = {
     github: getIntegrationStatus({

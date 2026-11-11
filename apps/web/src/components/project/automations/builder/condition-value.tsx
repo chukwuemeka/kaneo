@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import type { AutomationCondition } from "@/fetchers/automation/types";
-import { type Priority } from "../model/catalog";
-import { ColumnPicker } from "../pickers/column-picker";
-import { CustomFieldPicker } from "../pickers/custom-field-picker";
-import { LabelPicker } from "../pickers/label-picker";
-import { MemberPicker } from "../pickers/member-picker";
-import { OptionPicker } from "../pickers/option-picker";
-import { PriorityPicker } from "../pickers/priority-picker";
+import { type Priority } from "@/components/automation/model/catalog";
+import { ColumnPicker } from "@/components/automation/pickers/column-picker";
+import { CustomFieldPicker } from "@/components/automation/pickers/custom-field-picker";
+import { LabelPicker } from "@/components/automation/pickers/label-picker";
+import { MemberPicker } from "@/components/automation/pickers/member-picker";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
+import { PriorityPicker } from "@/components/automation/pickers/priority-picker";
 
 type ConditionValueProps = {
   condition: AutomationCondition;

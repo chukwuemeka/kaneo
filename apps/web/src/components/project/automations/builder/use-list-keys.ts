@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { moveItem } from "../model/move-item";
+import { moveItem } from "@/components/automation/model/move-item";
 
 // Conditions and steps have no ids, so the clause that edits a list keeps a
 // parallel list of React keys and updates it with every remove or move; added items get a fresh key.

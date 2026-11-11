@@ -1,5 +1,5 @@
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import type { AutomationDraft } from "../model/automation-draft";
+import type { AutomationDraft } from "@/components/automation/model/automation-draft";
 import { AutomationBuilderForm } from "./automation-builder-form";
 
 type AutomationBuilderSheetProps = {

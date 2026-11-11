@@ -4,6 +4,7 @@ import type {
   AutomationTrigger,
 } from "@/fetchers/automation/types";
 import { type AutomationDraft, isButtonKind } from "./automation-draft";
+import { isIntegrationTrigger } from "./catalog";
 import { parseOffset } from "./relative-offset";
 
 // Values are keys under settings:automations.builder.validation.
@@ -123,10 +124,18 @@ export function validateDraft(draft: AutomationDraft): DraftErrors {
     const error = conditionError(condition);
     if (error) errors[`conditions.${index}`] = error;
   });
+  if (isIntegrationTrigger(draft.trigger)) {
+    if (draft.conditions.length) errors.conditions = "integrationNoConditions";
+    draft.actions.forEach((action, index) => {
+      if (action.type !== "move_to_column") {
+        errors[`actions.${index}`] = "integrationMoveOnly";
+      }
+    });
+  }
   if (draft.actions.length === 0) errors.actions = "noActions";
   draft.actions.forEach((action, index) => {
     const error = actionError(action);
-    if (error) errors[`actions.${index}`] = error;
+    if (error) errors[`actions.${index}`] ??= error;
   });
   return errors;
 }

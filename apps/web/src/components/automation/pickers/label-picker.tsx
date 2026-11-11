@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { resolveLabelColor } from "@/lib/label-color";
-import { useReferences } from "../references/automation-references";
+import { useReferenceLabels } from "../references/use-reference-labels";
 import { OptionPicker, type OptionPickerProps } from "./option-picker";
 
 type LabelPickerProps = Omit<OptionPickerProps, "options" | "label">;
 
 export function LabelPicker(props: LabelPickerProps) {
   const { t } = useTranslation();
-  const { labels } = useReferences();
+  const { items: labels } = useReferenceLabels();
   return (
     <OptionPicker
       label={t("settings:automations.references.label")}

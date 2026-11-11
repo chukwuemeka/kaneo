@@ -92,13 +92,23 @@ export const ACTION_TYPES: ActionType[] = [
   "sort_column",
 ];
 
-export function conditionTypesFor(kind: AutomationKind) {
+// Forge sync applies only an integration rule's column move, so the API
+// rejects conditions and other actions on those rules.
+export function isIntegrationTrigger(trigger: AutomationTrigger) {
+  return trigger.kind === "event" && trigger.event === "integration";
+}
+
+export function conditionTypesFor(trigger: AutomationTrigger) {
+  if (isIntegrationTrigger(trigger)) return [];
+  const kind = trigger.kind;
   return CONDITION_TYPES.filter(
     (type) => kind === "event" || !EVENT_ONLY_CONDITIONS.has(type),
   );
 }
 
-export function actionTypesFor(kind: AutomationKind) {
+export function actionTypesFor(trigger: AutomationTrigger) {
+  if (isIntegrationTrigger(trigger)) return ["move_to_column"] as ActionType[];
+  const kind = trigger.kind;
   return ACTION_TYPES.filter(
     (type) => type !== "sort_column" || kind === "manual_board",
   );
@@ -115,6 +125,24 @@ export function emptyTrigger(kind: AutomationKind): AutomationTrigger {
     case "due_relative":
       return { kind: "due_relative", offset: "-1d" };
   }
+}
+
+// Drops what the new trigger cannot hold, e.g. conditions on an
+// integration rule.
+export function pruneForTrigger<
+  T extends {
+    trigger: AutomationTrigger;
+    conditions: AutomationCondition[];
+    actions: AutomationAction[];
+  },
+>(draft: T): T {
+  const conditions = new Set(conditionTypesFor(draft.trigger));
+  const actions = new Set(actionTypesFor(draft.trigger));
+  return {
+    ...draft,
+    conditions: draft.conditions.filter((item) => conditions.has(item.type)),
+    actions: draft.actions.filter((item) => actions.has(item.type)),
+  };
 }
 
 // Values the user must still pick start empty; validation points at them.

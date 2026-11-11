@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { getColumnIcon } from "@/lib/column";
-import { useReferences } from "../references/automation-references";
+import { useReferenceColumns } from "../references/use-reference-columns";
 import { OptionPicker, type OptionPickerProps } from "./option-picker";
 
 type ColumnPickerProps = Omit<OptionPickerProps, "options" | "label"> & {
@@ -15,7 +15,7 @@ export function ColumnPicker({
   ...props
 }: ColumnPickerProps) {
   const { t } = useTranslation();
-  const { columns } = useReferences();
+  const { items: columns } = useReferenceColumns();
   const options = [
     ...(emptyOption ? [{ value: "", label: emptyOption, pinned: true }] : []),
     ...columns.map((column) => ({

@@ -4,11 +4,11 @@ import {
   INTEGRATION_EVENTS,
   TRIGGER_EVENTS,
   type TriggerEvent,
-} from "../model/catalog";
-import { TRIGGER_KEYS } from "../model/label-keys";
-import { ColumnPicker } from "../pickers/column-picker";
-import { OptionPicker } from "../pickers/option-picker";
-import { useReferences } from "../references/automation-references";
+} from "@/components/automation/model/catalog";
+import { TRIGGER_KEYS } from "@/components/automation/model/label-keys";
+import { ColumnPicker } from "@/components/automation/pickers/column-picker";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
+import { useReferenceProviders } from "@/components/automation/references/use-reference-providers";
 
 type EventTrigger = Extract<AutomationTrigger, { kind: "event" }>;
 
@@ -41,7 +41,7 @@ export function EventTriggerFields({
   describedBy,
 }: EventTriggerFieldsProps) {
   const { t } = useTranslation();
-  const { providers } = useReferences();
+  const { items: providers } = useReferenceProviders();
   // Repository events need a connected repository, but a migrated rule keeps
   // showing its provider after a disconnect.
   const providerOptions =

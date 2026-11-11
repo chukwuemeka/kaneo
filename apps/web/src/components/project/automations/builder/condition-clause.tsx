@@ -2,23 +2,23 @@ import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type {
+  AutomationTrigger,
   AutomationCondition,
-  AutomationKind,
 } from "@/fetchers/automation/types";
 import {
   type ConditionType,
   conditionTypesFor,
   defaultCondition,
-} from "../model/catalog";
-import { CONDITION_KEYS } from "../model/label-keys";
-import { OptionPicker } from "../pickers/option-picker";
+} from "@/components/automation/model/catalog";
+import { CONDITION_KEYS } from "@/components/automation/model/label-keys";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { BuilderClause } from "./builder-clause";
 import { ConditionValue } from "./condition-value";
 import { FieldError } from "./field-error";
 import { useListKeys } from "./use-list-keys";
 
 type ConditionClauseProps = {
-  kind: AutomationKind;
+  trigger: AutomationTrigger;
   conditions: AutomationCondition[];
   onChange: (conditions: AutomationCondition[]) => void;
   errors: Record<string, string>;
@@ -29,7 +29,7 @@ const NS = "settings:automations";
 
 // "If … and …": every condition must hold (no OR in v1).
 export function ConditionClause({
-  kind,
+  trigger,
   conditions,
   onChange,
   errors,
@@ -37,7 +37,7 @@ export function ConditionClause({
 }: ConditionClauseProps) {
   const { t } = useTranslation();
   const listKeys = useListKeys(conditions.length);
-  const typeOptions = conditionTypesFor(kind).map((type) => ({
+  const typeOptions = conditionTypesFor(trigger).map((type) => ({
     value: type,
     label: t(CONDITION_KEYS[type]),
   }));

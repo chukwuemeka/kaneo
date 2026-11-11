@@ -1,5 +1,5 @@
 import type { AutomationRun } from "@/fetchers/automation/types";
-import type { Translate } from "../model/describe-automation";
+import type { Translate } from "@/components/automation/model/describe-automation";
 
 const NS = "settings:automations.runLog";
 

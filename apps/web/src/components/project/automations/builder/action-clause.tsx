@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type {
+  AutomationTrigger,
   AutomationAction,
   AutomationKind,
 } from "@/fetchers/automation/types";
@@ -7,10 +8,10 @@ import {
   type ActionType,
   actionTypesFor,
   defaultAction,
-} from "../model/catalog";
-import { ACTION_KEYS } from "../model/label-keys";
-import { moveItem } from "../model/move-item";
-import { OptionPicker } from "../pickers/option-picker";
+} from "@/components/automation/model/catalog";
+import { ACTION_KEYS } from "@/components/automation/model/label-keys";
+import { moveItem } from "@/components/automation/model/move-item";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { ActionStep } from "./action-step";
 import { BuilderClause } from "./builder-clause";
 import { FieldError } from "./field-error";
@@ -19,6 +20,7 @@ import { useListKeys } from "./use-list-keys";
 type ActionClauseProps = {
   automationId?: string;
   kind: AutomationKind;
+  trigger: AutomationTrigger;
   actions: AutomationAction[];
   onChange: (actions: AutomationAction[]) => void;
   errors: Record<string, string>;
@@ -31,6 +33,7 @@ const NS = "settings:automations.builder";
 export function ActionClause({
   automationId,
   kind,
+  trigger,
   actions,
   onChange,
   errors,
@@ -38,7 +41,7 @@ export function ActionClause({
 }: ActionClauseProps) {
   const { t } = useTranslation();
   const listKeys = useListKeys(actions.length);
-  const typeOptions = actionTypesFor(kind).map((type) => ({
+  const typeOptions = actionTypesFor(trigger).map((type) => ({
     value: type,
     label: t(ACTION_KEYS[type]),
   }));

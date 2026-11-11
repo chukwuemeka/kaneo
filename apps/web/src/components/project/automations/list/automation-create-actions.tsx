@@ -2,7 +2,10 @@ import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { AutomationKind } from "@/fetchers/automation/types";
-import { type AutomationDraft, newDraft } from "../model/automation-draft";
+import {
+  type AutomationDraft,
+  newDraft,
+} from "@/components/automation/model/automation-draft";
 import { TemplateMenu } from "./template-menu";
 
 type AutomationCreateActionsProps = {

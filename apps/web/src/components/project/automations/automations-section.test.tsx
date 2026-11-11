@@ -45,21 +45,12 @@ vi.mock("@/hooks/queries/project/use-get-project", () => ({
 vi.mock("@/hooks/queries/config/use-get-config", () => ({
   default: () => ({ data: { hasSmtp: true } }),
 }));
-vi.mock(
-  "@/components/project/automations/references/use-automation-references",
-  () => ({
-    useAutomationReferences: () => ({
-      columns: [],
-      labels: [],
-      members: [],
-      fields: [],
-      channels: [],
-      providers: [],
-      lookup: () => undefined,
-      isLoading: false,
-    }),
-  }),
-);
+vi.mock("@/components/automation/references/use-reference-lookup", () => ({
+  useReferenceLookup: () => () => undefined,
+}));
+vi.mock("@/components/automation/references/use-reference-providers", () => ({
+  useReferenceProviders: () => ({ items: [], isLoading: false }),
+}));
 vi.mock("@/hooks/queries/automation/use-get-automations", () => ({
   useGetAutomations: () => ({
     isLoading: false,
@@ -156,6 +147,36 @@ describe("AutomationsSection", () => {
       ],
       expect.anything(),
     );
+  });
+
+  it("shows an error toast when a reorder fails", async () => {
+    const { toast } = await import("@/lib/toast");
+    m.reorder.mockImplementation(
+      (_positions, options: { onError: (error: Error) => void }) =>
+        options.onError(new Error("Reorder failed")),
+    );
+    render(<AutomationsSection projectId="p1" />);
+    const [handle] = screen.getAllByRole("button", {
+      name: "settings:automations.row.dragHandle",
+    });
+    fireEvent.keyDown(handle as HTMLElement, {
+      key: "ArrowDown",
+      altKey: true,
+    });
+    expect(toast.error).toHaveBeenCalledWith("Reorder failed");
+  });
+
+  it("keeps keyboard focus on the moved row's handle", () => {
+    render(<AutomationsSection projectId="p1" />);
+    const [handle] = screen.getAllByRole("button", {
+      name: "settings:automations.row.dragHandle",
+    }) as HTMLElement[];
+    (handle as HTMLElement).focus();
+    fireEvent.keyDown(handle as HTMLElement, {
+      key: "ArrowDown",
+      altKey: true,
+    });
+    expect(document.activeElement).toBe(handle);
   });
 
   it("shows an empty state per tab", () => {

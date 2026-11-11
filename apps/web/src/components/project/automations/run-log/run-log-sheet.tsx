@@ -16,7 +16,7 @@ import type {
   AutomationRunStatus,
 } from "@/fetchers/automation/types";
 import { useGetAutomationRuns } from "@/hooks/queries/automation/use-get-automation-runs";
-import { OptionPicker } from "../pickers/option-picker";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { RunLogRow } from "./run-log-row";
 
 type RunLogSheetProps = {

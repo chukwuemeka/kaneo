@@ -2937,7 +2937,9 @@
 					"offsetRequired": "Enter how long before or after",
 					"textRequired": "Enter the text",
 					"recipientsRequired": "Choose at least one recipient",
-					"urlInvalid": "Enter an http or https URL"
+					"urlInvalid": "Enter an http or https URL",
+					"integrationNoConditions": "Repository rules can't have conditions yet",
+					"integrationMoveOnly": "Repository rules can only move the task to a column"
 				}
 			},
 			"variables": {
@@ -3130,7 +3132,8 @@
 				"copy": "Copy secret",
 				"copied": "Secret copied",
 				"done": "Done",
-				"error": "Couldn't create the signing secret"
+				"error": "Couldn't create the signing secret",
+				"copyFailed": "Couldn't copy. Select the secret and copy it manually."
 			},
 			"runLog": {
 				"title": "Run log",

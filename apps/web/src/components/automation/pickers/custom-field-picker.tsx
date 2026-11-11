@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useReferences } from "../references/automation-references";
+import { useReferenceFields } from "../references/use-reference-fields";
 import { OptionPicker, type OptionPickerProps } from "./option-picker";
 
 type CustomFieldPickerProps = Omit<OptionPickerProps, "options" | "label"> & {
@@ -9,7 +9,7 @@ type CustomFieldPickerProps = Omit<OptionPickerProps, "options" | "label"> & {
 
 export function CustomFieldPicker({ types, ...props }: CustomFieldPickerProps) {
   const { t } = useTranslation();
-  const { fields } = useReferences();
+  const { items: fields } = useReferenceFields();
   return (
     <OptionPicker
       label={t("settings:automations.fields.field")}

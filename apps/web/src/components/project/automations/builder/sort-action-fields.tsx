@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { AutomationAction } from "@/fetchers/automation/types";
-import { ColumnPicker } from "../pickers/column-picker";
-import { CustomFieldPicker } from "../pickers/custom-field-picker";
-import { OptionPicker } from "../pickers/option-picker";
+import { ColumnPicker } from "@/components/automation/pickers/column-picker";
+import { CustomFieldPicker } from "@/components/automation/pickers/custom-field-picker";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
 
 type SortColumnAction = Extract<AutomationAction, { type: "sort_column" }>;
 

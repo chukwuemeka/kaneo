@@ -16,9 +16,13 @@ import {
   type AutomationDraft,
   isButtonKind,
   toSaveInput,
-} from "../model/automation-draft";
-import { validateDraft } from "../model/validate-draft";
-import { useDescribeAutomation } from "../references/use-describe-automation";
+} from "@/components/automation/model/automation-draft";
+import {
+  isIntegrationTrigger,
+  pruneForTrigger,
+} from "@/components/automation/model/catalog";
+import { validateDraft } from "@/components/automation/model/validate-draft";
+import { useDescribeAutomation } from "@/components/automation/references/use-describe-automation";
 import { ActionClause } from "./action-clause";
 import { ConditionClause } from "./condition-clause";
 import { FieldError } from "./field-error";
@@ -49,12 +53,11 @@ export function AutomationBuilderForm({
   const { t } = useTranslation();
   const [draft, setDraft] = useState(initial);
   const [server, setServer] = useState<ServerIssues>(noIssues);
-  const describe = useDescribeAutomation();
   const { mutateAsync: save, isPending } = useSaveAutomation(projectId);
 
   const kind = draft.trigger.kind;
   const isButton = isButtonKind(kind);
-  const sentence = describe(draft);
+  const sentence = useDescribeAutomation(draft);
   const errors = validateDraft(draft);
   const valid = Object.keys(errors).length === 0;
 
@@ -117,18 +120,23 @@ export function AutomationBuilderForm({
         <TriggerClause
           trigger={draft.trigger}
           error={errors.trigger}
-          onChange={(trigger) => update({ trigger })}
+          onChange={(trigger) =>
+            setDraft((current) => pruneForTrigger({ ...current, trigger }))
+          }
         />
-        <ConditionClause
-          kind={kind}
-          conditions={draft.conditions}
-          errors={errors}
-          serverErrors={server.fields}
-          onChange={(conditions) => update({ conditions })}
-        />
+        {isIntegrationTrigger(draft.trigger) ? null : (
+          <ConditionClause
+            trigger={draft.trigger}
+            conditions={draft.conditions}
+            errors={errors}
+            serverErrors={server.fields}
+            onChange={(conditions) => update({ conditions })}
+          />
+        )}
         <ActionClause
           automationId={draft.id}
           kind={kind}
+          trigger={draft.trigger}
           actions={draft.actions}
           errors={errors}
           serverErrors={server.fields}

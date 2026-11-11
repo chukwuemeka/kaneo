@@ -7,7 +7,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { AutomationAction } from "@/fetchers/automation/types";
-import { OptionPicker } from "../pickers/option-picker";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { OffsetFields } from "./offset-fields";
 
 type SetDueDateAction = Extract<AutomationAction, { type: "set_due_date" }>;

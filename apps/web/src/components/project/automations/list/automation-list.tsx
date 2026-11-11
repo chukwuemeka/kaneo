@@ -8,8 +8,8 @@ import { toast } from "@/lib/toast";
 import {
   type AutomationDraft,
   draftFromAutomation,
-} from "../model/automation-draft";
-import { reorderPositions } from "../model/reorder-positions";
+} from "@/components/automation/model/automation-draft";
+import { reorderPositions } from "@/components/automation/model/reorder-positions";
 import { AutomationRow } from "./automation-row";
 
 type AutomationListProps = {

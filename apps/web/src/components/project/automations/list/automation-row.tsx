@@ -5,9 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import type { Automation } from "@/fetchers/automation/types";
 import { cn } from "@/lib/cn";
-import { isButtonKind } from "../model/automation-draft";
-import { useReferences } from "../references/automation-references";
-import { useDescribeAutomation } from "../references/use-describe-automation";
+import { isButtonKind } from "@/components/automation/model/automation-draft";
+import { useReferenceProviders } from "@/components/automation/references/use-reference-providers";
+import { useDescribeAutomation } from "@/components/automation/references/use-describe-automation";
 import { AutomationRowMenu } from "./automation-row-menu";
 
 type AutomationRowProps = {
@@ -42,15 +42,16 @@ export function AutomationRow({
   onDelete,
 }: AutomationRowProps) {
   const { t } = useTranslation();
-  const { providers } = useReferences();
-  const describe = useDescribeAutomation();
-  const sentence = describe(automation);
+  const sentence = useDescribeAutomation(automation);
   const isButton = isButtonKind(automation.kind);
   const { trigger } = automation;
+  const isIntegration =
+    trigger.kind === "event" && trigger.event === "integration";
+  const providers = useReferenceProviders(isIntegration);
   const repositoryDisconnected =
-    trigger.kind === "event" &&
-    trigger.event === "integration" &&
-    !providers.includes(trigger.integrationType);
+    isIntegration &&
+    !providers.isLoading &&
+    !providers.items.includes(trigger.integrationType);
 
   // Alt+↑/↓ per the design; plain arrows also work while the handle has focus.
   const handleKey = (event: KeyboardEvent) => {

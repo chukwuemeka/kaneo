@@ -11930,6 +11930,12 @@
 										},
 										"urlInvalid": {
 											"type": "string"
+										},
+										"integrationNoConditions": {
+											"type": "string"
+										},
+										"integrationMoveOnly": {
+											"type": "string"
 										}
 									},
 									"required": [
@@ -11940,7 +11946,9 @@
 										"offsetRequired",
 										"textRequired",
 										"recipientsRequired",
-										"urlInvalid"
+										"urlInvalid",
+										"integrationNoConditions",
+										"integrationMoveOnly"
 									]
 								}
 							},
@@ -12757,6 +12765,9 @@
 								},
 								"error": {
 									"type": "string"
+								},
+								"copyFailed": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -12771,7 +12782,8 @@
 								"copy",
 								"copied",
 								"done",
-								"error"
+								"error",
+								"copyFailed"
 							]
 						},
 						"runLog": {

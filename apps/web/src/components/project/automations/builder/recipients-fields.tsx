@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MemberPicker } from "../pickers/member-picker";
+import { MemberPicker } from "@/components/automation/pickers/member-picker";
 
 type Recipients = { assignee: boolean; watchers: boolean; userIds: string[] };
 

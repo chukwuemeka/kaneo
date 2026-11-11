@@ -6,8 +6,11 @@ import type {
   AutomationKind,
 } from "@/fetchers/automation/types";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
-import { type ActionType, defaultAction } from "../model/catalog";
-import { OptionPicker } from "../pickers/option-picker";
+import {
+  type ActionType,
+  defaultAction,
+} from "@/components/automation/model/catalog";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { ActionDetailFields } from "./action-detail-fields";
 import { ActionInlineValue } from "./action-inline-value";
 import { FieldError } from "./field-error";

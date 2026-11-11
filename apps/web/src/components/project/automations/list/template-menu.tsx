@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import type { AutomationKind } from "@/fetchers/automation/types";
-import type { AutomationDraft } from "../model/automation-draft";
-import { templatesFor } from "../model/starter-templates";
-import { useReferences } from "../references/automation-references";
+import type { AutomationDraft } from "@/components/automation/model/automation-draft";
+import { templatesFor } from "@/components/automation/model/starter-templates";
+import { useReferenceProviders } from "@/components/automation/references/use-reference-providers";
 
 type TemplateMenuProps = {
   kind: AutomationKind;
@@ -17,7 +17,8 @@ const NS = "settings:automations.templates";
 // Opens the builder prefilled from a static starter template.
 export function TemplateMenu({ kind, onPick }: TemplateMenuProps) {
   const { t } = useTranslation();
-  const { providers } = useReferences();
+  // Only rule templates depend on a connected repository.
+  const { items: providers } = useReferenceProviders(kind === "event");
   const templates = templatesFor(kind, providers);
   if (templates.length === 0) return null;
 

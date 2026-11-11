@@ -4,14 +4,14 @@ import type {
   AutomationAction,
   AutomationKind,
 } from "@/fetchers/automation/types";
-import type { Priority } from "../model/catalog";
-import { ChannelPicker } from "../pickers/channel-picker";
-import { ColumnPicker } from "../pickers/column-picker";
-import { CustomFieldPicker } from "../pickers/custom-field-picker";
-import { LabelPicker } from "../pickers/label-picker";
-import { MemberPicker } from "../pickers/member-picker";
-import { OptionPicker } from "../pickers/option-picker";
-import { PriorityPicker } from "../pickers/priority-picker";
+import type { Priority } from "@/components/automation/model/catalog";
+import { ChannelPicker } from "@/components/automation/pickers/channel-picker";
+import { ColumnPicker } from "@/components/automation/pickers/column-picker";
+import { CustomFieldPicker } from "@/components/automation/pickers/custom-field-picker";
+import { LabelPicker } from "@/components/automation/pickers/label-picker";
+import { MemberPicker } from "@/components/automation/pickers/member-picker";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
+import { PriorityPicker } from "@/components/automation/pickers/priority-picker";
 import { DueDateActionFields } from "./due-date-action-fields";
 import { RecipientsFields } from "./recipients-fields";
 import { SortActionFields } from "./sort-action-fields";

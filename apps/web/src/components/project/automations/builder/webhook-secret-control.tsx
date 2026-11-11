@@ -50,8 +50,13 @@ export function WebhookSecretControl({
 
   const copy = async () => {
     if (!secret) return;
-    await navigator.clipboard.writeText(secret);
-    toast.success(t(`${NS}.copied`));
+    try {
+      await navigator.clipboard.writeText(secret);
+      toast.success(t(`${NS}.copied`));
+    } catch {
+      // Clipboard access can be denied; the secret stays selectable.
+      toast.error(t(`${NS}.copyFailed`));
+    }
   };
 
   const close = (next: boolean) => {

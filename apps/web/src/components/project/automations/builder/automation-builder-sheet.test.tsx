@@ -14,7 +14,7 @@ import {
   vi,
 } from "vite-plus/test";
 import { HttpError } from "@/lib/http-error";
-import type { AutomationDraft } from "../model/automation-draft";
+import type { AutomationDraft } from "@/components/automation/model/automation-draft";
 import { AutomationBuilderSheet } from "./automation-builder-sheet";
 
 const m = vi.hoisted(() => ({ save: vi.fn() }));
@@ -29,6 +29,15 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/hooks/queries/config/use-get-config", () => ({
   default: () => ({ data: { hasSmtp: true } }),
+}));
+vi.mock("@/components/automation/references/use-reference-lookup", () => ({
+  useReferenceLookup: () => () => undefined,
+}));
+vi.mock("@/components/automation/references/use-reference-providers", () => ({
+  useReferenceProviders: () => ({ items: ["github"], isLoading: false }),
+}));
+vi.mock("@/components/automation/references/use-reference-columns", () => ({
+  useReferenceColumns: () => ({ items: [], isLoading: false }),
 }));
 vi.mock("@/hooks/mutations/automation/use-save-automation", () => ({
   useSaveAutomation: () => ({ mutateAsync: m.save, isPending: false }),
@@ -127,6 +136,35 @@ describe("AutomationBuilderSheet", () => {
     fireEvent.click(saveButton());
     expect(await screen.findByText("Unknown column")).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("hides conditions for repository rules", () => {
+    open({
+      name: "",
+      trigger: {
+        kind: "event",
+        event: "integration",
+        integrationType: "github",
+        eventType: "pr_merged",
+      },
+      conditions: [],
+      actions: [{ type: "move_to_column", columnId: "c1" }],
+    });
+    expect(screen.queryByText("settings:automations.builder.if")).toBeNull();
+    expect(screen.getByText("settings:automations.builder.then")).toBeTruthy();
+  });
+
+  it("moves focus into the sheet when it opens", async () => {
+    open({
+      name: "",
+      trigger: { kind: "event", event: "task.created" },
+      conditions: [],
+      actions: [{ type: "unassign" }],
+    });
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() =>
+      expect(dialog.contains(document.activeElement)).toBe(true),
+    );
   });
 
   it("reorders and removes steps", () => {

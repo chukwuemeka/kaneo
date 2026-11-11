@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import { newDraft } from "./automation-draft";
-import { defaultAction, defaultCondition } from "./catalog";
+import {
+  actionTypesFor,
+  conditionTypesFor,
+  defaultAction,
+  defaultCondition,
+  pruneForTrigger,
+} from "./catalog";
 import { validateDraft } from "./validate-draft";
 
 describe("validateDraft", () => {
@@ -46,5 +52,50 @@ describe("validateDraft", () => {
     draft.trigger = { kind: "due_relative", offset: "soon" };
     draft.actions = [defaultAction("unassign")];
     expect(validateDraft(draft)).toEqual({ trigger: "offsetRequired" });
+  });
+
+  it("limits repository rules to a column move", () => {
+    const draft = newDraft("event");
+    draft.trigger = {
+      kind: "event",
+      event: "integration",
+      integrationType: "github",
+      eventType: "pr_merged",
+    };
+    draft.conditions = [defaultCondition("is_unassigned")];
+    draft.actions = [
+      { type: "move_to_column", columnId: "c1" },
+      defaultAction("unassign"),
+    ];
+    expect(validateDraft(draft)).toEqual({
+      conditions: "integrationNoConditions",
+      "actions.1": "integrationMoveOnly",
+    });
+  });
+});
+
+describe("pruneForTrigger", () => {
+  it("drops what an integration trigger cannot hold", () => {
+    const draft = newDraft("event");
+    draft.conditions = [defaultCondition("is_unassigned")];
+    draft.actions = [
+      { type: "move_to_column", columnId: "c1" },
+      defaultAction("unassign"),
+    ];
+    const pruned = pruneForTrigger({
+      ...draft,
+      trigger: {
+        kind: "event",
+        event: "integration",
+        integrationType: "github",
+        eventType: "pr_merged",
+      },
+    });
+    expect(pruned.conditions).toEqual([]);
+    expect(pruned.actions).toEqual([
+      { type: "move_to_column", columnId: "c1" },
+    ]);
+    expect(conditionTypesFor(pruned.trigger)).toEqual([]);
+    expect(actionTypesFor(pruned.trigger)).toEqual(["move_to_column"]);
   });
 });

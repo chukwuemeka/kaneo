@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { AutomationRun } from "@/fetchers/automation/types";
 import { cn } from "@/lib/cn";
 import { formatRelativeTime } from "@/lib/format";
-import { ACTION_KEYS } from "../model/label-keys";
+import { ACTION_KEYS } from "@/components/automation/model/label-keys";
 import { runSummary } from "./run-summary";
 
 type RunLogRowProps = {

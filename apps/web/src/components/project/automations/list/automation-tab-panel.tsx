@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Automation, AutomationKind } from "@/fetchers/automation/types";
-import type { AutomationDraft } from "../model/automation-draft";
+import type { AutomationDraft } from "@/components/automation/model/automation-draft";
 import { AutomationCreateActions } from "./automation-create-actions";
 import { AutomationEmptyState } from "./automation-empty-state";
 import { AutomationList } from "./automation-list";

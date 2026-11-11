@@ -4,8 +4,8 @@ import {
   formatOffset,
   type OffsetUnit,
   parseOffset,
-} from "../model/relative-offset";
-import { OptionPicker } from "../pickers/option-picker";
+} from "@/components/automation/model/relative-offset";
+import { OptionPicker } from "@/components/automation/pickers/option-picker";
 
 type OffsetFieldsProps = {
   offset: string;
