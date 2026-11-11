@@ -130,6 +130,8 @@ export async function writeInboundTaskField(
           userId: null,
           oldStatus: result.before.status,
           newStatus: result.after.status,
+          oldColumnId: result.before.columnId,
+          newColumnId: result.after.columnId,
           title: result.after.title,
           assigneeId: result.after.userId,
           type: "status_changed",
