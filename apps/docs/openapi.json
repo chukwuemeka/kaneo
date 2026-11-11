@@ -4410,6 +4410,40 @@
           "updatedAt"
         ]
       },
+      "AutomationListItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Automation"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "lastRunStatus": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "succeeded",
+                  "failed",
+                  "skipped",
+                  "loop_stopped",
+                  null
+                ],
+                "description": "Status of the newest run, or null if it never ran."
+              },
+              "lastRunAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "lastRunStatus",
+              "lastRunAt"
+            ]
+          }
+        ]
+      },
       "Automation": {
         "type": "object",
         "properties": {
@@ -24936,13 +24970,13 @@
         ],
         "responses": {
           "200": {
-            "description": "Automations in position order",
+            "description": "Automations in position order, each with its newest run status",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Automation"
+                    "$ref": "#/components/schemas/AutomationListItem"
                   }
                 }
               }

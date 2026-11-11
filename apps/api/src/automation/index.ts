@@ -17,6 +17,7 @@ import reorderAutomations from "./controllers/reorder-automations";
 import updateAutomation from "./controllers/update-automation";
 import { rotateAutomationWebhookSecret } from "./delivery/webhook-secret";
 import {
+  automationListItemSchema,
   automationListSchema,
   automationRunListSchema,
   automationRunSummarySchema,
@@ -62,7 +63,10 @@ const listAutomationsRoute = createRoute({
   ] as const,
   request: { params: projectIdParam, query: listAutomationsQuery },
   responses: {
-    200: jsonResponse("Automations in position order", automationListSchema),
+    200: jsonResponse(
+      "Automations in position order, each with its newest run status",
+      z.array(automationListItemSchema),
+    ),
     403: forbiddenRead,
     404: errorResponse("Project not found"),
   },
