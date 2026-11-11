@@ -89,3 +89,15 @@ export const buttonStateListSchema = z.array(
     })
     .openapi("AutomationButtonState"),
 );
+
+export const boardMatchCountSchema = z
+  .object({
+    taskCount: z.number().openapi({
+      description: "Board tasks the run would look at.",
+    }),
+    matchingCount: z.number().openapi({
+      description:
+        "Of those, tasks whose conditions match: the run changes these.",
+    }),
+  })
+  .openapi("AutomationBoardMatchCount");

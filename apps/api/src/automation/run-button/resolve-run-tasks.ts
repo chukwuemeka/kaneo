@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { ApiError } from "../../errors/api-error";
 import db from "../../database";
 import { columnTable, labelTable, taskTable } from "../../database/schema";
 import { MAX_BOARD_RUN_TASKS } from "../run";
@@ -16,8 +17,11 @@ export type RunTarget = {
   filter?: BoardFilter;
 };
 
+export const BOARD_RUN_TOO_MANY_TASKS = "BOARD_RUN_TOO_MANY_TASKS";
+
 const tooMany = () =>
-  new HTTPException(400, {
+  new ApiError(400, {
+    code: BOARD_RUN_TOO_MANY_TASKS,
     message: `Board runs are limited to ${MAX_BOARD_RUN_TASKS} tasks; narrow the filter`,
   });
 
