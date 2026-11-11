@@ -75,6 +75,7 @@ import project from "./project";
 import { assertProjectAccess } from "./project-access/assert-project-access";
 import { getPublicProject } from "./project/controllers/get-public-project";
 import { initializeScheduler, shutdownScheduler } from "./scheduler";
+import { stopAutomationRuns } from "./automation/subscribe";
 import search from "./search";
 import slackIntegration from "./slack-integration";
 import { getPrivateObject } from "./storage/s3";
@@ -1099,6 +1100,7 @@ export async function startServer(
     await stopWebhookWorker();
     await shutdownWebSocketAdapter();
     server.close();
+    await stopAutomationRuns();
     const [, signInEmailsDrained] = await Promise.all([
       drainPasswordResetDeliveries(),
       drainSignInEmails(),

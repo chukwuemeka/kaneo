@@ -19,8 +19,8 @@ export function parseDefinition(input: unknown): AutomationDefinition {
   return result.data;
 }
 
-// Until the event subscriber (WS-4) runs integration rules in full, forge
-// sync only applies their column move. Reject anything it would ignore.
+// Forge sync only applies an integration rule's column move (the event
+// subscriber skips them). Reject anything it would ignore.
 function assertIntegrationRuleSupported(definition: AutomationDefinition) {
   const { trigger } = definition;
   if (trigger.kind !== "event" || trigger.event !== "integration") return;

@@ -29,6 +29,9 @@ import {
   setAutomationEnabledBody,
   updateAutomationBody,
 } from "./schema";
+import { registerAutomationSubscriber } from "./subscribe";
+
+registerAutomationSubscriber();
 
 const TAGS = ["Automations"];
 const forbiddenRead = errorResponse(

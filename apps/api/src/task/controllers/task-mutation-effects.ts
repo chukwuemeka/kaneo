@@ -83,6 +83,11 @@ export async function publishTaskMutation(
       ...common,
       oldStatus: before.status,
       newStatus: after.status,
+      // Event rules filter column moves on these; absent when unknown.
+      ...(before.columnId !== undefined
+        ? { oldColumnId: before.columnId }
+        : {}),
+      ...(after.columnId !== undefined ? { newColumnId: after.columnId } : {}),
       assigneeId: after.userId,
       type: "status_changed",
       ...(options.skipSubtaskParentRefresh

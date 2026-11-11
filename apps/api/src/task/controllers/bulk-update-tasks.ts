@@ -122,7 +122,11 @@ async function bulkUpdateTasks({
       }
       const { updatedTasks, beforeById } = await db.transaction(async (tx) => {
         const before = await tx
-          .select({ id: taskTable.id, status: taskTable.status })
+          .select({
+            id: taskTable.id,
+            status: taskTable.status,
+            columnId: taskTable.columnId,
+          })
           .from(taskTable)
           .where(inArray(taskTable.id, foundIds))
           .orderBy(asc(taskTable.id))
@@ -132,6 +136,7 @@ async function bulkUpdateTasks({
           id: string;
           projectId: string;
           status: string;
+          columnId: string | null;
           title: string;
           userId: string | null;
         }> = [];
@@ -155,6 +160,7 @@ async function bulkUpdateTasks({
               id: taskTable.id,
               projectId: taskTable.projectId,
               status: taskTable.status,
+              columnId: taskTable.columnId,
               title: taskTable.title,
               userId: taskTable.userId,
             });

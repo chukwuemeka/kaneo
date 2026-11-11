@@ -314,6 +314,8 @@ export async function handleGitlabIssueUpdated(
                   userId: null,
                   oldStatus: statusResult.before.status,
                   newStatus: statusResult.after.status,
+                  oldColumnId: statusResult.before.columnId,
+                  newColumnId: statusResult.after.columnId,
                   title: statusResult.after.title,
                   assigneeId: statusResult.after.userId,
                   type: "status_changed",

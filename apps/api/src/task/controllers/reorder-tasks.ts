@@ -48,6 +48,7 @@ export default async function reorderTasks(
       .select({
         id: taskTable.id,
         status: taskTable.status,
+        columnId: taskTable.columnId,
         position: taskTable.position,
       })
       .from(taskTable)
@@ -120,6 +121,7 @@ export default async function reorderTasks(
         id: taskTable.id,
         position: taskTable.position,
         status: taskTable.status,
+        columnId: taskTable.columnId,
         projectId: taskTable.projectId,
         title: taskTable.title,
         userId: taskTable.userId,

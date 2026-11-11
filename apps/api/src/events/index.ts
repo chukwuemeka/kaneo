@@ -32,6 +32,12 @@ export async function shutdownEventBus(): Promise<void> {
   EVENTS.removeAllListeners();
 }
 
+/**
+ * Publish after the change's transaction commits: subscribers, including
+ * event automations, read the database and must see the change. Event
+ * automations also reload the task before acting, so a run never relies on
+ * the payload's copy of it.
+ */
 export async function publishEvent(
   eventType: string,
   data: unknown,
