@@ -5,6 +5,7 @@ import { replayDeferredLabelFields } from "../plugins/sync/replay-deferred-label
 import * as Sentry from "@sentry/node";
 import { Cron } from "croner";
 import { checkAutomationDueTriggers } from "./automation-due-triggers";
+import { checkAutomationRunPruning } from "./automation-run-pruning";
 import { checkDueDateReminders } from "./due-date-reminders";
 import { checkProjectWebhookReminders } from "./project-webhook-reminders";
 import { reconcileWorkspaceSeats } from "./seat-reconciliation";
@@ -103,10 +104,17 @@ export function initializeScheduler(): void {
     ),
   );
   jobs.push(
+    new Cron(
+      "41 * * * *",
+      { protect: true },
+      withCheckIn("automation-run-pruning", checkAutomationRunPruning),
+    ),
+  );
+  jobs.push(
     new Cron("23 * * * *", withCheckIn("trial-reminders", checkTrialReminders)),
   );
   console.log(
-    "⏰ Scheduler started (deferred integration edits every minute, reminders and due-date automations every 5 minutes, seat reconciliation and trial reminders hourly)",
+    "⏰ Scheduler started (deferred integration edits every minute, reminders and due-date automations every 5 minutes, seat reconciliation, trial reminders and automation run pruning hourly)",
   );
 }
 
