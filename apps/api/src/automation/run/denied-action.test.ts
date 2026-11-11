@@ -19,12 +19,13 @@ describe("firstDeniedAction", () => {
   });
 
   it("treats a step without an executor as denied", () => {
-    const withSort: AutomationAction[] = [
+    // Every v1 action has an executor, so use an unknown type.
+    const withUnknown = [
       ...actions,
-      { type: "sort_column", by: "priority", direction: "asc" },
-    ];
-    expect(firstDeniedAction(withSort, () => true)).toBe(2);
-    expect(firstUnsupportedAction(withSort)).toBe(2);
+      { type: "not_an_action" },
+    ] as unknown as AutomationAction[];
+    expect(firstDeniedAction(withUnknown, () => true)).toBe(2);
+    expect(firstUnsupportedAction(withUnknown)).toBe(2);
     expect(firstUnsupportedAction(actions)).toBe(-1);
   });
 });

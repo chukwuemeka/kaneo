@@ -29,10 +29,11 @@ describe("buttonState", () => {
         {
           id: "a",
           enabled: true,
+          // Every v1 action has an executor, so use an unknown type.
           actions: [
             { type: "unassign" },
-            { type: "call_webhook", url: "https://example.test/hook" },
-          ],
+            { type: "not_an_action" },
+          ] as unknown as AutomationAction[],
         },
         allow,
         supported,
