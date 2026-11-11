@@ -43,7 +43,8 @@ services:
       - POSTGRES_DB=kaneo
       - POSTGRES_USER=kaneo
       - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
-      # Optional: SMTP_*, SSO providers, GitHub integration, Sentry, Redis...
+      # Optional: SMTP_*, SSO providers, GitHub integration, Sentry, Redis,
+      # NOTIFICATION_SECRET_ENCRYPTION_KEY (needed for automation webhook steps)...
       # add them here or in the Coolify UI for the kaneo service.
     depends_on:
       postgres:
