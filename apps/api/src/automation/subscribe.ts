@@ -1,10 +1,16 @@
 import { eventContext, subscribeToEvent } from "../events";
 import { createEventRuleCache } from "./event-rules/event-rule-cache";
 import {
+  EVENT_ALIASES,
   type EventSubject,
   readEventSubject,
   SUBSCRIBED_EVENTS,
+  type SubscribedEvent,
 } from "./event-rules/event-subject";
+import {
+  fanOutInvalidation,
+  listenForInvalidations,
+} from "./event-rules/invalidation-fanout";
 import { loadEventRules } from "./event-rules/load-event-rules";
 import { createRunQueue } from "./event-rules/run-queue";
 import { triggerMatches } from "./event-rules/trigger-matches";
@@ -22,7 +28,8 @@ async function runMatchingRules(subject: EventSubject) {
   const rules = await cache.get(subject.projectId);
   for (const rule of rules) {
     if (!triggerMatches(rule.trigger, subject)) continue;
-    // The runner checks conditions and the loop guard, and logs the outcome.
+    // The runner reloads the task, checks conditions and the loop guard,
+    // and logs the outcome.
     await runAutomation(rule, {
       task: { id: subject.taskId },
       actor: { kind: "system", triggeredByUserId: subject.actorId },
@@ -34,28 +41,39 @@ async function runMatchingRules(subject: EventSubject) {
   }
 }
 
+function listen(published: string, event: SubscribedEvent) {
+  void subscribeToEvent(published, async (payload: unknown) => {
+    const subject = readEventSubject(event, payload);
+    if (!subject) return;
+    // Leave the publisher's context: the chain travels in the payload.
+    eventContext.exit(() =>
+      queue.enqueue(subject.projectId, () => runMatchingRules(subject)),
+    );
+  });
+}
+
 let registered = false;
 
 /**
  * Runs event rules for changes published on this instance. The local event
  * bus never carries Redis fan-out (that goes straight to WebSockets), so a
- * change runs its rules once, on the instance that made it.
+ * change runs its rules once, on the instance that made it. Only cache
+ * invalidations cross instances.
  */
 export function registerAutomationSubscriber() {
   if (registered) return;
   registered = true;
-  for (const event of SUBSCRIBED_EVENTS) {
-    void subscribeToEvent(event, async (payload: unknown) => {
-      const subject = readEventSubject(event, payload);
-      if (!subject) return;
-      // Leave the publisher's context: the chain travels in the payload.
-      eventContext.exit(() =>
-        queue.enqueue(subject.projectId, () => runMatchingRules(subject)),
-      );
-    });
-  }
+  for (const event of SUBSCRIBED_EVENTS) listen(event, event);
+  for (const [published, event] of Object.entries(EVENT_ALIASES))
+    listen(published, event);
+
   void subscribeToEvent("automation.changed", async (payload: unknown) => {
     const projectId = (payload as { projectId?: unknown } | null)?.projectId;
-    if (typeof projectId === "string") cache.invalidate(projectId);
+    if (typeof projectId !== "string") return;
+    cache.invalidate(projectId);
+    await fanOutInvalidation(projectId);
   });
+  listenForInvalidations(cache.invalidate).catch((error) =>
+    console.error("Failed to listen for automation changes:", error),
+  );
 }

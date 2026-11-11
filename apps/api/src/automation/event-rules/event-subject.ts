@@ -9,6 +9,12 @@ export const SUBSCRIBED_EVENTS = SIMPLE_TRIGGER_EVENTS;
 
 export type SubscribedEvent = SimpleTriggerEvent;
 
+// Published events that reach rules under another trigger name: removing
+// the assignee is an assignee change too.
+export const EVENT_ALIASES: Record<string, SubscribedEvent> = {
+  "task.unassigned": "task.assignee_changed",
+};
+
 /** What a published event tells the subscriber, read from its payload. */
 export type EventSubject = {
   event: SubscribedEvent;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { readEventSubject } from "./event-subject";
+import { EVENT_ALIASES, readEventSubject } from "./event-subject";
 
 describe("readEventSubject", () => {
   it("reads project, task, actor and chain", () => {
@@ -49,5 +49,11 @@ describe("readEventSubject", () => {
     expect(readEventSubject("comment.created", { taskId: "t" })).toBeNull();
     expect(readEventSubject("comment.created", { projectId: "p" })).toBeNull();
     expect(readEventSubject("comment.created", null)).toBeNull();
+  });
+});
+
+describe("EVENT_ALIASES", () => {
+  it("treats unassigning as an assignee change", () => {
+    expect(EVENT_ALIASES["task.unassigned"]).toBe("task.assignee_changed");
   });
 });
