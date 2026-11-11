@@ -1,5 +1,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { validateWebhookUrl } from "../../admin/webhooks/validate-webhook-url";
+import { CHAT_INTEGRATION_TYPES } from "../delivery/channel-escape";
 import { findInaccessibleProjectIds } from "../../project-access/find-inaccessible-project-ids";
 import db from "../../database";
 import {
@@ -118,9 +120,16 @@ export async function validateReferences(
         and(
           inArray(integrationTable.id, ids),
           eq(integrationTable.projectId, projectId),
+          // Only chat integrations can take a posted message.
+          inArray(integrationTable.type, [...CHAT_INTEGRATION_TYPES]),
         ),
       ),
   );
+
+  // SSRF: a webhook must resolve to a public address. Checked again, with
+  // the socket's DNS answers, on every delivery.
+  for (const action of definition.actions)
+    if (action.type === "call_webhook") await validateWebhookUrl(action.url);
 
   const { trigger } = definition;
   if (
