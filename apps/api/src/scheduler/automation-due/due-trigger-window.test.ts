@@ -8,6 +8,7 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 const dueDate = new Date("2026-11-20T00:00:00.000Z");
+const fireAt = (offset: string) => dueTriggerFireAt(offset, dueDate);
 
 function inWindow(offset: string, due: Date, now: Date) {
   const { start, end } = dueTriggerWindow({ offset, now });
@@ -55,6 +56,27 @@ describe("dueTriggerWindow", () => {
     expect(fireAt.toISOString()).toBe("2026-11-19T23:00:00.000Z");
     expect(inWindow("-1d", local, fireAt)).toBe(true);
     expect(inWindow("-1d", dueDate, fireAt)).toBe(false);
+  });
+
+  it("ignores fire times before the rule was armed", () => {
+    const armedAt = new Date(fireAt("-1d").getTime() + 1);
+    const window = (now: Date, armed: Date) =>
+      dueTriggerWindow({ offset: "-1d", now, armedAt: armed });
+    const inArmed = (now: Date, armed: Date) => {
+      const { start, end } = window(now, armed);
+      return (
+        dueDate.getTime() > start.getTime() &&
+        dueDate.getTime() <= end.getTime()
+      );
+    };
+    const later = new Date(armedAt.getTime() + 60_000);
+    expect(inArmed(later, armedAt)).toBe(false);
+    // Armed exactly at the fire time still fires.
+    expect(inArmed(later, fireAt("-1d"))).toBe(true);
+    // Armed long ago: only the lookback applies.
+    expect(window(later, new Date(0)).start).toEqual(
+      dueTriggerWindow({ offset: "-1d", now: later }).start,
+    );
   });
 
   it("works for weeks and minutes", () => {

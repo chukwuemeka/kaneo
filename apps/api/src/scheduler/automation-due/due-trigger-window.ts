@@ -18,19 +18,28 @@ export function dueTriggerFireAt(offset: string, dueDate: Date): Date {
 }
 
 /**
- * The stored due dates whose fire time falls in (now - lookback, now],
- * expressed on the `task.due_date` column so the query can use its index.
+ * The stored due dates whose fire time falls in (now - lookback, now] and is
+ * no earlier than `armedAt`, expressed on the `task.due_date` column so the
+ * query can use its index. Empty when start >= end.
  */
 export function dueTriggerWindow({
   offset,
   now,
+  armedAt,
   lookbackMs = DUE_TRIGGER_LOOKBACK_MS,
 }: {
   offset: string;
   now: Date;
+  armedAt?: Date;
   lookbackMs?: number;
 }): { start: Date; end: Date } {
   const shift = dueTriggerFireAt(offset, new Date(0)).getTime();
   const end = now.getTime() - shift;
-  return { start: new Date(end - lookbackMs), end: new Date(end) };
+  const lookbackStart = end - lookbackMs;
+  // The window's start is exclusive, so step back 1ms to keep armedAt itself.
+  const armedStart = armedAt ? armedAt.getTime() - shift - 1 : -Infinity;
+  return {
+    start: new Date(Math.max(lookbackStart, armedStart)),
+    end: new Date(end),
+  };
 }
