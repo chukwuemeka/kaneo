@@ -27,7 +27,11 @@ export function AutomationCreateActions({
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" onClick={() => onCreate(newDraft(kind))}>
+      <Button
+        size="sm"
+        data-automation-create
+        onClick={() => onCreate(newDraft(kind))}
+      >
         <Plus aria-hidden />
         {t(`settings:automations.create.${CREATE_KEYS[kind]}`)}
       </Button>

@@ -2867,7 +2867,8 @@
 				"viewRuns": "View runs",
 				"delete": "Delete",
 				"repositoryDisconnected": "Repository disconnected",
-				"missingReference": "Missing {{thing}}"
+				"missingReference": "Missing {{thing}}",
+				"lastRunFailed": "Last run failed {{time}}"
 			},
 			"references": {
 				"column": "column",

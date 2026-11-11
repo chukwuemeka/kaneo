@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/components/project/error-message";
 import {
@@ -18,6 +19,9 @@ type AutomationDeleteDialogProps = {
   projectId: string;
   automation: Automation | null;
   onClose: () => void;
+  // Focus target once the dialog closes after a delete (the row and its
+  // menu trigger are gone by then).
+  focusAfterDelete: () => HTMLElement | null;
 };
 
 const NS = "settings:automations";
@@ -26,7 +30,9 @@ export function AutomationDeleteDialog({
   projectId,
   automation,
   onClose,
+  focusAfterDelete,
 }: AutomationDeleteDialogProps) {
+  const deleted = useRef(false);
   const { t } = useTranslation();
   const { mutateAsync: remove, isPending } = useDeleteAutomation(projectId);
 
@@ -34,6 +40,7 @@ export function AutomationDeleteDialog({
     if (!automation) return;
     try {
       await remove(automation.id);
+      deleted.current = true;
       toast.success(t(`${NS}.toast.deleted`));
       onClose();
     } catch (error) {
@@ -46,7 +53,14 @@ export function AutomationDeleteDialog({
       open={!!automation}
       onOpenChange={(open) => !open && onClose()}
     >
-      <AlertDialogContent>
+      <AlertDialogContent
+        finalFocus={() => {
+          if (!deleted.current) return true;
+          deleted.current = false;
+          // Resolved now: an emptied tab has swapped in its empty state.
+          return focusAfterDelete() ?? true;
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>
             {t(`${NS}.deleteDialog.title`, { name: automation?.name ?? "" })}

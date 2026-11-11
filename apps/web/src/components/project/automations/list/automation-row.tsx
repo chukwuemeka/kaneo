@@ -1,33 +1,36 @@
-import { GripVertical, Play } from "lucide-react";
-import type { DragEvent, KeyboardEvent } from "react";
+import { AlertTriangle, GripVertical, Play } from "lucide-react";
+import { type DragEvent, type KeyboardEvent, memo } from "react";
 import { useTranslation } from "react-i18next";
+import { isButtonKind } from "@/components/automation/model/automation-draft";
+import { useDescribeAutomation } from "@/components/automation/references/use-describe-automation";
+import { useReferenceProviders } from "@/components/automation/references/use-reference-providers";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import type { Automation } from "@/fetchers/automation/types";
 import { cn } from "@/lib/cn";
-import { isButtonKind } from "@/components/automation/model/automation-draft";
-import { useReferenceProviders } from "@/components/automation/references/use-reference-providers";
-import { useDescribeAutomation } from "@/components/automation/references/use-describe-automation";
+import { formatRelativeTime } from "@/lib/format";
 import { AutomationRowMenu } from "./automation-row-menu";
 
+// Callbacks take the automation, so the list can pass the same functions to
+// every row and unchanged rows skip re-rendering.
 type AutomationRowProps = {
   automation: Automation;
   canEdit: boolean;
   hintId: string;
   dragging: boolean;
-  onMove: (direction: -1 | 1) => void;
-  onDragStart: () => void;
-  onDrop: () => void;
-  onToggle: (enabled: boolean) => void;
-  onEdit: () => void;
-  onDuplicate: () => void;
-  onViewRuns: () => void;
-  onDelete: () => void;
+  onMove: (automation: Automation, direction: -1 | 1) => void;
+  onDragStart: (automation: Automation) => void;
+  onDrop: (automation: Automation) => void;
+  onToggle: (automation: Automation, enabled: boolean) => void;
+  onEdit: (automation: Automation) => void;
+  onDuplicate: (automation: Automation) => void;
+  onViewRuns: (automation: Automation) => void;
+  onDelete: (automation: Automation) => void;
 };
 
 const NS = "settings:automations.row";
 
-export function AutomationRow({
+export const AutomationRow = memo(function AutomationRow({
   automation,
   canEdit,
   hintId,
@@ -41,7 +44,7 @@ export function AutomationRow({
   onViewRuns,
   onDelete,
 }: AutomationRowProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const sentence = useDescribeAutomation(automation);
   const isButton = isButtonKind(automation.kind);
   const { trigger } = automation;
@@ -52,12 +55,15 @@ export function AutomationRow({
     isIntegration &&
     !providers.isLoading &&
     !providers.items.includes(trigger.integrationType);
+  const lastRunFailed =
+    automation.lastRunStatus === "failed" && automation.lastRunAt;
 
-  // Alt+↑/↓ per the design; plain arrows also work while the handle has focus.
+  // Alt+↑/↓ moves the automation, per the design.
   const handleKey = (event: KeyboardEvent) => {
+    if (!event.altKey) return;
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      onMove(event.key === "ArrowUp" ? -1 : 1);
+      onMove(automation, event.key === "ArrowUp" ? -1 : 1);
     }
   };
 
@@ -80,11 +86,20 @@ export function AutomationRow({
           {t(`${NS}.repositoryDisconnected`)}
         </Badge>
       ) : null}
+      {lastRunFailed ? (
+        <Badge variant="warning" className="mt-1 gap-1">
+          <AlertTriangle aria-hidden className="size-3" />
+          {t(`${NS}.lastRunFailed`, {
+            time: formatRelativeTime(automation.lastRunAt ?? "", i18n.language),
+          })}
+        </Badge>
+      ) : null}
     </>
   );
 
   return (
     <li
+      data-automation-row={automation.id}
       className={cn(
         "flex items-center gap-2 px-3 py-2.5",
         dragging && "opacity-50",
@@ -92,7 +107,7 @@ export function AutomationRow({
       onDragOver={(event: DragEvent) => canEdit && event.preventDefault()}
       onDrop={(event: DragEvent) => {
         event.preventDefault();
-        onDrop();
+        onDrop(automation);
       }}
     >
       {canEdit ? (
@@ -105,7 +120,7 @@ export function AutomationRow({
           onKeyDown={handleKey}
           onDragStart={(event) => {
             event.dataTransfer.effectAllowed = "move";
-            onDragStart();
+            onDragStart(automation);
           }}
         >
           <GripVertical aria-hidden className="size-4" />
@@ -121,8 +136,9 @@ export function AutomationRow({
       {canEdit ? (
         <button
           type="button"
+          data-row-main
           className="min-w-0 flex-1 rounded text-start text-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={onEdit}
+          onClick={() => onEdit(automation)}
         >
           {content}
         </button>
@@ -134,17 +150,17 @@ export function AutomationRow({
           <Switch
             checked={automation.enabled}
             aria-label={t(`${NS}.enable`, { name: automation.name })}
-            onCheckedChange={(checked) => onToggle(checked)}
+            onCheckedChange={(checked) => onToggle(automation, checked)}
           />
           <AutomationRowMenu
             name={automation.name}
-            onEdit={onEdit}
-            onDuplicate={onDuplicate}
-            onViewRuns={onViewRuns}
-            onDelete={onDelete}
+            onEdit={() => onEdit(automation)}
+            onDuplicate={() => onDuplicate(automation)}
+            onViewRuns={() => onViewRuns(automation)}
+            onDelete={() => onDelete(automation)}
           />
         </>
       ) : null}
     </li>
   );
-}
+});

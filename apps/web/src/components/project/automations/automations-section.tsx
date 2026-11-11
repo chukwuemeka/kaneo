@@ -1,5 +1,5 @@
 import { History } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
@@ -13,6 +13,7 @@ import { AutomationsSkeleton } from "./automations-skeleton";
 import { AutomationBuilderSheet } from "./builder/automation-builder-sheet";
 import { AutomationDeleteDialog } from "./list/automation-delete-dialog";
 import { AutomationTabPanel } from "./list/automation-tab-panel";
+import { focusTargetAfterDelete } from "./list/focus-after-delete";
 import { AUTOMATION_KINDS } from "@/components/automation/model/catalog";
 import type { AutomationDraft } from "@/components/automation/model/automation-draft";
 import { AutomationScopeContext } from "@/components/automation/references/automation-references";
@@ -48,14 +49,41 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
   const [runLogOpen, setRunLogOpen] = useState(false);
   const [runFilters, setRunFilters] = useState<AutomationRunFilters>({});
 
-  const openDraft = (next: AutomationDraft) => {
+  // Rows the deleted automation sat among, kept for placing focus after.
+  const deletingRef = useRef<{ id: string; siblings: Automation[] } | null>(
+    null,
+  );
+
+  const openDraft = useCallback((next: AutomationDraft) => {
     setDraftKey((key) => key + 1);
     setDraft(next);
-  };
-  const openRunLog = (filters: AutomationRunFilters) => {
+  }, []);
+  const openRunLog = useCallback((filters: AutomationRunFilters) => {
     setRunFilters(filters);
     setRunLogOpen(true);
-  };
+  }, []);
+  const viewRuns = useCallback(
+    (automationId: string) => openRunLog({ automationId }),
+    [openRunLog],
+  );
+  const list = automations.data;
+  const startDelete = useCallback(
+    (automation: Automation) => {
+      deletingRef.current = {
+        id: automation.id,
+        siblings: (list ?? []).filter((item) => item.kind === automation.kind),
+      };
+      setDeleting(automation);
+    },
+    [list],
+  );
+  // Read when the dialog closes, after `deleting` is already cleared.
+  const focusAfterDelete = useCallback(() => {
+    const deleted = deletingRef.current;
+    return deleted
+      ? focusTargetAfterDelete(deleted.id, deleted.siblings)
+      : null;
+  }, []);
 
   if (automations.isLoading) {
     return <AutomationsSkeleton />;
@@ -76,9 +104,9 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
     );
   }
 
-  const list = automations.data ?? [];
+  const items = list ?? [];
   const byKind = (kind: AutomationKind) =>
-    list.filter((automation) => automation.kind === kind);
+    items.filter((automation) => automation.kind === kind);
 
   return (
     <AutomationScopeContext.Provider value={{ projectId, workspaceId }}>
@@ -118,8 +146,8 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
                 automations={byKind(kind)}
                 canEdit={canEdit}
                 onEdit={openDraft}
-                onViewRuns={(automationId) => openRunLog({ automationId })}
-                onDelete={setDeleting}
+                onViewRuns={viewRuns}
+                onDelete={startDelete}
               />
             </TabsPanel>
           ))}
@@ -136,7 +164,7 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
         onOpenChange={setRunLogOpen}
         filters={runFilters}
         onFiltersChange={setRunFilters}
-        automations={list}
+        automations={items}
         workspaceId={workspaceId}
         projectId={projectId}
         projectSlug={project?.slug ?? ""}
@@ -145,6 +173,7 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
         projectId={projectId}
         automation={deleting}
         onClose={() => setDeleting(null)}
+        focusAfterDelete={focusAfterDelete}
       />
     </AutomationScopeContext.Provider>
   );

@@ -3,6 +3,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import {
@@ -22,6 +23,7 @@ const m = vi.hoisted(() => ({
   isError: false,
   setEnabled: vi.fn(),
   reorder: vi.fn(),
+  remove: vi.fn(),
 }));
 
 vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
@@ -72,7 +74,7 @@ vi.mock("@/hooks/mutations/automation/use-save-automation", () => ({
   useSaveAutomation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock("@/hooks/mutations/automation/use-delete-automation", () => ({
-  useDeleteAutomation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteAutomation: () => ({ mutateAsync: m.remove, isPending: false }),
 }));
 
 function automation(patch: Partial<Automation>): Automation {
@@ -89,11 +91,16 @@ function automation(patch: Partial<Automation>): Automation {
     createdBy: null,
     createdAt: "2026-11-11T00:00:00.000Z",
     updatedAt: "2026-11-11T00:00:00.000Z",
+    lastRunStatus: null,
+    lastRunAt: null,
     ...patch,
   } as Automation;
 }
 
-describe("AutomationsSection", () => {
+// The first render in a fresh worker mounts Base UI tabs, menus and
+// switches for the first time and took over 5s on a loaded machine, so this
+// file gets a roomier timeout than the default.
+describe("AutomationsSection", { timeout: 20_000 }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m.canUpdate = true;
@@ -226,5 +233,122 @@ describe("AutomationsSection", () => {
     expect(screen.getByRole("alert").textContent).toContain(
       "settings:automations.loadError",
     );
+  });
+
+  it("flags a rule whose last run failed", () => {
+    m.automations = [
+      automation({
+        id: "a1",
+        name: "First",
+        lastRunStatus: "failed",
+        lastRunAt: "2026-11-11T00:00:00.000Z",
+      }),
+      automation({ id: "a2", name: "Second", lastRunStatus: "succeeded" }),
+    ];
+    render(<AutomationsSection projectId="p1" />);
+    expect(
+      screen.getAllByText("settings:automations.row.lastRunFailed"),
+    ).toHaveLength(1);
+  });
+
+  it("ignores plain arrows on the handle", () => {
+    render(<AutomationsSection projectId="p1" />);
+    const [handle] = screen.getAllByRole("button", {
+      name: "settings:automations.row.dragHandle",
+    });
+    fireEvent.keyDown(handle as HTMLElement, { key: "ArrowDown" });
+    expect(m.reorder).not.toHaveBeenCalled();
+  });
+
+  async function openRowMenuItem(name: string, item: string) {
+    const [trigger] = screen.getAllByRole("button", {
+      name: "settings:automations.row.menu",
+    });
+    fireEvent.click(trigger as HTMLElement);
+    const entries = await screen.findAllByRole("menuitem");
+    const entry = entries.find((element) => element.textContent === item);
+    fireEvent.click(entry as HTMLElement);
+    return name;
+  }
+
+  it("deletes after confirming and moves focus to the next row", async () => {
+    m.remove.mockResolvedValue({});
+    render(<AutomationsSection projectId="p1" />);
+    await openRowMenuItem("First", "settings:automations.row.delete");
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "settings:automations.deleteDialog.confirm",
+      }),
+    );
+    await waitFor(() => expect(m.remove).toHaveBeenCalledWith("a1"));
+    const next = document.querySelector(
+      '[data-automation-row="a2"] [data-row-main]',
+    );
+    await waitFor(() => expect(document.activeElement).toBe(next));
+  });
+
+  it("moves focus to New rule when the last rule is deleted", async () => {
+    m.remove.mockResolvedValue({});
+    m.automations = [automation({ id: "a1", name: "First" })];
+    const view = render(<AutomationsSection projectId="p1" />);
+    await openRowMenuItem("First", "settings:automations.row.delete");
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "settings:automations.deleteDialog.confirm",
+      }),
+    );
+    await waitFor(() => expect(m.remove).toHaveBeenCalledWith("a1"));
+    // The list refetches without the rule and shows the empty state.
+    m.automations = [];
+    view.rerender(<AutomationsSection projectId="p1" />);
+    await waitFor(() => {
+      const active = document.activeElement as HTMLElement;
+      expect(active.hasAttribute("data-automation-create")).toBe(true);
+      expect(active.isConnected).toBe(true);
+    });
+  });
+
+  it("duplicates into a new unsaved draft", async () => {
+    render(<AutomationsSection projectId="p1" />);
+    await openRowMenuItem("First", "settings:automations.row.duplicate");
+    expect(
+      await screen.findByText("settings:automations.builder.newTitle.event"),
+    ).toBeTruthy();
+    expect(
+      (
+        screen.getByLabelText(
+          "settings:automations.builder.name",
+        ) as HTMLInputElement
+      ).value,
+    ).toBe("settings:automations.row.duplicateName");
+  });
+
+  it("returns focus to the row after closing the builder", async () => {
+    render(<AutomationsSection projectId="p1" />);
+    const row = document.querySelector(
+      '[data-automation-row="a1"] [data-row-main]',
+    ) as HTMLElement;
+    row.focus();
+    fireEvent.click(row);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "settings:automations.builder.cancel",
+      }),
+    );
+    await waitFor(() => expect(document.activeElement).toBe(row));
+  });
+
+  it("returns focus to View run log after closing the run log", async () => {
+    render(<AutomationsSection projectId="p1" />);
+    const button = screen.getByRole("button", {
+      name: "settings:automations.viewRunLog",
+    });
+    button.focus();
+    fireEvent.click(button);
+    await screen.findByText("settings:automations.runLog.title");
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Escape",
+    });
+    await waitFor(() => expect(document.activeElement).toBe(button));
   });
 });

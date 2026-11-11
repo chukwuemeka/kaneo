@@ -3130,7 +3130,8 @@
 				"moved": "{{name}} moved to position {{position}}",
 				"reorderHint": "Use Alt and the arrow keys to move this automation.",
 				"repositoryDisconnected": "Repository disconnected",
-				"viewRuns": "View runs"
+				"viewRuns": "View runs",
+				"lastRunFailed": "Last run failed {{time}}"
 			},
 			"runLog": {
 				"allAutomations": "All automations",

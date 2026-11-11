@@ -11696,6 +11696,9 @@
 								},
 								"missingReference": {
 									"type": "string"
+								},
+								"lastRunFailed": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -11710,7 +11713,8 @@
 								"viewRuns",
 								"delete",
 								"repositoryDisconnected",
-								"missingReference"
+								"missingReference",
+								"lastRunFailed"
 							]
 						},
 						"references": {

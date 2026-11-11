@@ -154,6 +154,37 @@ describe("AutomationBuilderSheet", () => {
     expect(screen.getByText("settings:automations.builder.then")).toBeTruthy();
   });
 
+  it("prunes conditions and steps when switching to a repository trigger", async () => {
+    open({
+      name: "",
+      trigger: { kind: "event", event: "task.created" },
+      conditions: [{ type: "is_unassigned" }],
+      actions: [
+        { type: "move_to_column", columnId: "c1" },
+        { type: "unassign" },
+      ],
+    });
+    expect(screen.getByText("settings:automations.builder.if")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^settings:automations.builder.triggerType/,
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("option", {
+        name: /settings:automations.triggers.repositoryEvent/,
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("settings:automations.builder.if")).toBeNull(),
+    );
+    expect(
+      screen.getAllByRole("button", {
+        name: "settings:automations.builder.removeAction",
+      }),
+    ).toHaveLength(1);
+  });
+
   it("moves focus into the sheet when it opens", async () => {
     open({
       name: "",
