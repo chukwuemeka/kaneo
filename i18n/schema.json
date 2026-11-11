@@ -17510,6 +17510,12 @@
 						},
 						"noVisibleTasks": {
 							"type": "string"
+						},
+						"runButtonMenu": {
+							"type": "string"
+						},
+						"alreadyRunning": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -17526,7 +17532,9 @@
 						"confirm",
 						"toast",
 						"boardLoading",
-						"noVisibleTasks"
+						"noVisibleTasks",
+						"runButtonMenu",
+						"alreadyRunning"
 					]
 				}
 			},

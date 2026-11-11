@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useState } from "react";
+import { CardButtonRunHost } from "@/components/automation/buttons/card-button-run-host";
 import CommandPalette from "@/components/command-palette";
 import SearchCommandMenu from "@/components/search-command-menu";
 
@@ -14,6 +15,7 @@ function RouteComponent() {
     <>
       <Outlet />
       <CommandPalette />
+      <CardButtonRunHost />
       <SearchCommandMenu open={searchOpen} setOpen={setSearchOpen} />
     </>
   );

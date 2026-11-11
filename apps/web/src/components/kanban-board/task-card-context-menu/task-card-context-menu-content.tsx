@@ -41,6 +41,7 @@ import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
 import type Task from "@/types/task";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
+import { RunButtonSubmenu } from "@/components/automation/buttons/run-button-submenu";
 import { DueDateSubmenu } from "./due-date-submenu";
 
 type TaskCardContext = {
@@ -173,6 +174,12 @@ export default function TaskCardContextMenuContent({
         <LinkIcon className="size-3.5 text-muted-foreground" />
         <span>{t("tasks:contextMenu.copyLink")}</span>
       </ContextMenuItem>
+
+      <RunButtonSubmenu
+        taskId={task.id}
+        projectId={taskCardContext.projectId}
+        workspaceId={taskCardContext.worskpaceId}
+      />
 
       {(canEdit || canAssign) && <ContextMenuSeparator />}
 
