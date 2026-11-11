@@ -1,0 +1,86 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { RunAutomationTarget } from "@/fetchers/automation/types";
+import { useRunAutomation } from "@/hooks/mutations/automation/use-run-automation";
+import { toast } from "@/lib/toast";
+import type { AutomationButton } from "./merge-button-states";
+import { runErrorMessage, runFeedback } from "./run-feedback";
+
+export type PendingRun = {
+  button: AutomationButton;
+  target: RunAutomationTarget;
+  // Tasks the run will change; set for board runs.
+  count?: number;
+};
+
+/**
+ * Runs card and board buttons with the design's feedback: a confirm step when
+ * `shouldConfirm` says so, one run at a time, and a toast with the summary.
+ */
+export function useButtonRunner(
+  projectId: string,
+  shouldConfirm: (run: PendingRun) => boolean,
+) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { mutateAsync } = useRunAutomation(projectId);
+  const [confirming, setConfirming] = useState<PendingRun | null>(null);
+  const [runningId, setRunningId] = useState<string | null>(null);
+
+  const run = useCallback(
+    async ({ button, target, count }: PendingRun) => {
+      setRunningId(button.id);
+      const tr = (key: string, options?: Record<string, unknown>) =>
+        t(key, options) as string;
+      try {
+        const summary = await mutateAsync({ id: button.id, target });
+        const feedback = runFeedback(button.name, summary, tr, count != null);
+        toast[feedback.variant](feedback.message, {
+          action: feedback.showRun
+            ? {
+                label: t("tasks:automationButtons.toast.viewRun"),
+                onClick: () =>
+                  navigate({
+                    to: "/dashboard/settings/projects/$projectId/workflow",
+                    params: { projectId },
+                    search: { runs: button.id },
+                  }),
+              }
+            : undefined,
+        });
+      } catch (error) {
+        toast.error(runErrorMessage(error, tr));
+      } finally {
+        setRunningId(null);
+      }
+    },
+    [mutateAsync, navigate, projectId, t],
+  );
+
+  const request = useCallback(
+    (pending: PendingRun) => {
+      // The API is authoritative; this only spares a request we know fails.
+      if (!pending.button.state.canRun || runningId) return;
+      if (shouldConfirm(pending)) setConfirming(pending);
+      else void run(pending);
+    },
+    [run, runningId, shouldConfirm],
+  );
+
+  const confirm = useCallback(() => {
+    const pending = confirming;
+    setConfirming(null);
+    if (pending) void run(pending);
+  }, [confirming, run]);
+
+  const cancel = useCallback(() => setConfirming(null), []);
+
+  return {
+    request,
+    confirming,
+    confirm,
+    cancel,
+    runningId,
+  };
+}

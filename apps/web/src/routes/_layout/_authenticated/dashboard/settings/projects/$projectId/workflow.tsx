@@ -11,11 +11,16 @@ export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow",
 )({
   component: RouteComponent,
+  // `runs` opens the run log: "all", or one automation's id.
+  validateSearch: (search: Record<string, unknown>): { runs?: string } => ({
+    runs: typeof search.runs === "string" ? search.runs : undefined,
+  }),
 });
 
 function RouteComponent() {
   const { t } = useTranslation();
   const { projectId } = Route.useParams();
+  const { runs } = Route.useSearch();
 
   return (
     <>
@@ -35,7 +40,11 @@ function RouteComponent() {
           title={t("settings:projectWorkflow.automationTitle")}
           description={t("settings:projectWorkflow.automationDescription")}
         >
-          <AutomationsSection projectId={projectId} />
+          <AutomationsSection
+            key={runs}
+            projectId={projectId}
+            initialRunLog={runs}
+          />
         </SettingsSection>
       </SettingsPage>
     </>

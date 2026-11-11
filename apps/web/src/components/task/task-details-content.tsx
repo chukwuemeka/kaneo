@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { CardButtonStrip } from "@/components/automation/buttons/card-button-strip";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
 import useExternalLinks from "@/hooks/queries/external-link/use-external-links";
 import useGetProject from "@/hooks/queries/project/use-get-project";
@@ -73,6 +74,11 @@ export default function TaskDetailsContent({
           </button>
         )}
         <TaskTitle taskId={taskId} size={variant === "page" ? "lg" : "md"} />
+        <CardButtonStrip
+          taskId={taskId}
+          projectId={projectId}
+          workspaceId={workspaceId}
+        />
       </div>
 
       {properties}

@@ -21,6 +21,8 @@ import { RunLogSheet } from "./run-log/run-log-sheet";
 
 type AutomationsSectionProps = {
   projectId: string;
+  // Opens the run log on mount: "all", or one automation's id.
+  initialRunLog?: string;
 };
 
 const NS = "settings:automations";
@@ -33,7 +35,10 @@ const TAB_KEYS = {
 
 // Project settings → Automations: tabs per kind, the builder sheet, the
 // run log sheet and the delete confirmation.
-export function AutomationsSection({ projectId }: AutomationsSectionProps) {
+export function AutomationsSection({
+  projectId,
+  initialRunLog,
+}: AutomationsSectionProps) {
   const { t } = useTranslation();
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
@@ -46,8 +51,12 @@ export function AutomationsSection({ projectId }: AutomationsSectionProps) {
   const [draft, setDraft] = useState<AutomationDraft | null>(null);
   const [draftKey, setDraftKey] = useState(0);
   const [deleting, setDeleting] = useState<Automation | null>(null);
-  const [runLogOpen, setRunLogOpen] = useState(false);
-  const [runFilters, setRunFilters] = useState<AutomationRunFilters>({});
+  const [runLogOpen, setRunLogOpen] = useState(!!initialRunLog);
+  const [runFilters, setRunFilters] = useState<AutomationRunFilters>(
+    initialRunLog && initialRunLog !== "all"
+      ? { automationId: initialRunLog }
+      : {},
+  );
 
   // Rows the deleted automation sat among, kept for placing focus after.
   const deletingRef = useRef<{ id: string; siblings: Automation[] } | null>(
