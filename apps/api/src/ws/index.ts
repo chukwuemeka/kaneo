@@ -943,6 +943,7 @@ export function broadcastToProject(
 
 type TaskEvent = {
   titleChanged?: boolean;
+  batched?: boolean;
   skipSubtaskParentRefresh?: boolean;
   id: string | undefined;
   projectId: string;
@@ -1048,6 +1049,19 @@ subscribeToEvent<{
   );
 });
 
+// One refresh for a board automation run instead of a message per task.
+subscribeToEvent<{ projectId: string }>(
+  "tasks.batch_updated",
+  async ({ projectId }) => {
+    if (!projectId) return;
+    broadcastToProject(projectId, {
+      type: "TASK_UPDATED",
+      projectId,
+      taskId: "",
+    });
+  },
+);
+
 // Project-scoped rather than per task: a project move can unassign every task
 // in the project at once, so clients refetch the board once instead of
 // receiving one message per task.
@@ -1132,6 +1146,8 @@ for (const eventName of taskUpdateEvents) {
     const taskId = data.taskId;
 
     if (!projectId || !taskId) return;
+    // The batch sends one tasks.batch_updated refresh instead.
+    if (data.batched) return;
     let type: string;
     switch (eventName) {
       case "task.created":
