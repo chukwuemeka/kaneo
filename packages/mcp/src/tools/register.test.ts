@@ -366,6 +366,24 @@ describe("registerTools", () => {
     );
   });
 
+  it("runs a card button on a task", async () => {
+    const { server, tools } = createServerMock();
+    const client = {
+      json: vi.fn().mockResolvedValue({ status: "succeeded", taskCount: 1 }),
+    };
+
+    registerTools(server as never, { client: client as never });
+
+    await tools
+      .get("run_card_button")
+      ?.handler({ automationId: "auto 1", taskId: "task-1" });
+
+    expect(client.json).toHaveBeenCalledWith("/api/automation/auto%201/run", {
+      method: "POST",
+      body: JSON.stringify({ taskId: "task-1" }),
+    });
+  });
+
   it("reads a task's custom field values", async () => {
     const { server, tools } = createServerMock();
     const client = { json: vi.fn().mockResolvedValue([]) };

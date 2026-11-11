@@ -719,7 +719,6 @@ export function registerTools(
       ),
   );
 
-  // A tool to run a card button waits for POST /automation/{id}/run (WS-5).
   registerTool(
     "list_project_automations",
     {
@@ -741,6 +740,28 @@ export function registerTools(
         ),
       );
     },
+  );
+
+  registerTool(
+    "run_card_button",
+    {
+      description:
+        "Run a card button (a manual_card automation) on one task, as the signed-in user. Every step must be one the user may perform. Returns the run summary: status, taskCount, per-step results and any error. Find buttons with list_project_automations (kind manual_card).",
+      inputSchema: z.object({
+        automationId: nonEmptyString,
+        taskId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/automation/${encodeURIComponent(args.automationId)}/run`,
+          {
+            method: "POST",
+            body: JSON.stringify({ taskId: args.taskId }),
+          },
+        ),
+      ),
   );
 
   registerTool(
