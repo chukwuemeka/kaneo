@@ -350,6 +350,26 @@ describe("event-triggered automations", () => {
     expect(await runsOf(rule.id)).toHaveLength(0);
   });
 
+  it("does not run rules in an archived project", async () => {
+    const { user, project, columns, task } = await seed();
+    const rule = await createRule(project.id, {
+      trigger: { kind: "event", event: "task.moved" },
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+    await db
+      .update(schema.projectTable)
+      .set({ archivedAt: new Date() })
+      .where(eq(schema.projectTable.id, project.id));
+
+    await updateTaskStatus({
+      id: task.id,
+      status: columns.done.slug,
+      currentUserId: user.id,
+    });
+    await drainAutomationRuns();
+    expect(await runsOf(rule.id)).toHaveLength(0);
+  });
+
   it("uses a rule's new filter right after it is edited", async () => {
     const { user, project, columns, task } = await seed();
     const rule = await createRule(project.id, {
