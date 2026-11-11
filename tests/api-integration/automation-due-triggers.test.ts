@@ -21,17 +21,21 @@ import {
 const OFFSET = "-1d";
 const dueDate = new Date("2026-11-20T00:00:00.000Z");
 const fireAt = dueTriggerFireAt(OFFSET, dueDate);
+// Saved long before every fire time used here.
+const ARMED_AT = new Date("2026-01-01T00:00:00.000Z");
 
 async function seed({
   conditions = [],
   enabled = true,
   offset = OFFSET,
   due = dueDate,
+  armedAt = ARMED_AT,
 }: {
   conditions?: (typeof schema.automationTable.$inferInsert)["conditions"];
   enabled?: boolean;
   offset?: string;
   due?: Date;
+  armedAt?: Date;
 } = {}) {
   const { user, workspace } = await createWorkspaceMember({ role: "admin" });
   const { project, columns } = await createProjectFixture({
@@ -60,6 +64,8 @@ async function seed({
       conditions,
       actions: [{ type: "set_priority", priority: "urgent" }],
       createdBy: user.id,
+      createdAt: armedAt,
+      updatedAt: armedAt,
     })
     .returning();
   if (!task || !automation) throw new Error("Failed to seed");
@@ -150,6 +156,11 @@ describe("automation due triggers", () => {
       { workspaceId: workspace.id, userId: user.id },
       { trigger: { kind: "due_relative", offset: "-2d" } },
     );
+    // Pretend the edit happened before the new fire time.
+    await db
+      .update(schema.automationTable)
+      .set({ updatedAt: ARMED_AT })
+      .where(eq(schema.automationTable.id, automation.id));
     // The new fire time passed a day ago, still inside the lookback.
     const earlier = dueTriggerFireAt("-2d", dueDate);
     const result = await fireAutomationDueTriggers(
@@ -289,6 +300,68 @@ describe("automation due triggers", () => {
       fired: 0,
     });
     expect(await runCount(automation.id)).toBe(0);
+  });
+
+  it("fires a task that starts matching later in the window", async () => {
+    const { task, columns } = await seed({
+      conditions: [{ type: "column_is_final", value: true }],
+    });
+
+    expect(await fireAutomationDueTriggers(fireAt)).toMatchObject({
+      fired: 0,
+    });
+    await db
+      .update(schema.taskTable)
+      .set({ columnId: columns.done.id, status: "done" })
+      .where(eq(schema.taskTable.id, task.id));
+    expect(
+      await fireAutomationDueTriggers(new Date(fireAt.getTime() + 5 * 60_000)),
+    ).toMatchObject({ fired: 1 });
+    expect(await priorityOf(task.id)).toBe("urgent");
+  });
+
+  it("does not burst through fire times before the rule was saved", async () => {
+    const savedAt = new Date(fireAt.getTime() + 60_000);
+    const { project, columns, task, automation } = await seed({
+      armedAt: savedAt,
+    });
+    const laterDue = new Date(dueDate.getTime() + 60 * 60_000);
+    const [later] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: project.id,
+        columnId: columns.todo.id,
+        title: "Later",
+        status: "to-do",
+        number: 2,
+        dueDate: laterDue,
+      })
+      .returning();
+    if (!later) throw new Error("Failed to seed");
+
+    const result = await fireAutomationDueTriggers(
+      dueTriggerFireAt(OFFSET, laterDue),
+    );
+
+    expect(result).toMatchObject({ fired: 1 });
+    expect(await priorityOf(task.id)).not.toBe("urgent");
+    expect(await priorityOf(later.id)).toBe("urgent");
+    expect(await runs(automation.id)).toEqual([
+      expect.objectContaining({ taskId: later.id }),
+    ]);
+  });
+
+  it("skips archived projects", async () => {
+    const { project, task } = await seed();
+    await db
+      .update(schema.projectTable)
+      .set({ archivedAt: new Date() })
+      .where(eq(schema.projectTable.id, project.id));
+
+    expect(await fireAutomationDueTriggers(fireAt)).toMatchObject({
+      fired: 0,
+    });
+    expect(await priorityOf(task.id)).not.toBe("urgent");
   });
 
   it("runs on a single instance without Redis", async () => {
