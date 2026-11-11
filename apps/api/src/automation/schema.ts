@@ -59,3 +59,26 @@ export const listRunsQuery = z.object({
       "Run id cursor: return runs older than this run. Pass the last id of the previous page.",
   }),
 });
+
+export const runAutomationBody = z
+  .object({
+    taskId: z.string().optional().openapi({
+      description: "Card buttons: the task to run on.",
+    }),
+    taskIds: z.array(z.string()).max(5000).optional().openapi({
+      description:
+        "Board buttons: run on these tasks. More than 500 is rejected. Tasks from another project are rejected.",
+    }),
+    filter: z
+      .object({
+        columnId: z.string().optional(),
+        labelId: z.string().optional(),
+        assigneeId: z.string().optional(),
+      })
+      .optional()
+      .openapi({
+        description:
+          "Board buttons: the board's active filter. Omit both taskIds and filter to run on every task on the board. More than 500 matches is rejected.",
+      }),
+  })
+  .openapi("RunAutomationBody");

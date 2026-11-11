@@ -17,8 +17,12 @@ import updateAutomation from "./controllers/update-automation";
 import {
   automationListSchema,
   automationRunListSchema,
+  automationRunSummarySchema,
   automationSchema,
+  buttonStateListSchema,
 } from "./response";
+import { listButtonStates } from "./run-button/button-states";
+import { runButton } from "./run-button/run-button";
 import {
   automationParam,
   createAutomationBody,
@@ -26,6 +30,7 @@ import {
   listRunsQuery,
   projectIdParam,
   reorderAutomationsBody,
+  runAutomationBody,
   setAutomationEnabledBody,
   updateAutomationBody,
 } from "./schema";
@@ -226,6 +231,62 @@ const deleteAutomationRoute = createRoute({
   },
 });
 
+const buttonStatesRoute = createRoute({
+  method: "get",
+  operationId: "listAutomationButtonStates",
+  path: "/project/{projectId}/button-states",
+  tags: TAGS,
+  summary: "List button states",
+  description:
+    "Whether the caller can run each card and board button in the project. A button is disabled when it is turned off, has a step that is not supported yet, or has a step the caller lacks permission for.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
+  request: { params: projectIdParam },
+  responses: {
+    200: jsonResponse("One state per button", buttonStateListSchema),
+    403: forbiddenRead,
+    404: errorResponse("Project not found"),
+  },
+});
+
+const runAutomationRoute = createRoute({
+  method: "post",
+  operationId: "runAutomation",
+  path: "/{id}/run",
+  tags: TAGS,
+  summary: "Run button",
+  description:
+    "Run a card button on `taskId`, or a board button on `taskIds` or the board's active filter. The run acts as the caller, and every step must be one the caller may perform. Board runs are synchronous, capped at 500 tasks, and limited per project.",
+  middleware: [
+    workspaceAccess.fromAutomation("id"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
+  request: {
+    params: automationParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: runAutomationBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The run summary", automationRunSummarySchema),
+    400: errorResponse(
+      "Not a button, turned off, more than 500 tasks, or a task, column or label outside the project",
+    ),
+    403: errorResponse(
+      "No access to the project, or missing permission for a step",
+    ),
+    404: errorResponse("Automation not found"),
+    429: errorResponse("Too many board runs in this project"),
+  },
+});
+
+const apiKeyScope = (apiKey: unknown) =>
+  (apiKey as { permissions?: Record<string, string[]> | null } | undefined)
+    ?.permissions ?? null;
+
 const automation = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listAutomationsRoute, async (c) =>
     c.json(
@@ -266,6 +327,29 @@ const automation = apiRouter<BaseVariables & { workspaceId: string }>()
         c.req.valid("param").projectId,
         c.req.valid("query"),
       ),
+      200,
+    ),
+  )
+  .openapi(buttonStatesRoute, async (c) =>
+    c.json(
+      await listButtonStates({
+        projectId: c.req.valid("param").projectId,
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        apiKeyPermissions: apiKeyScope(c.get("apiKey")),
+      }),
+      200,
+    ),
+  )
+  .openapi(runAutomationRoute, async (c) =>
+    c.json(
+      await runButton({
+        automationId: c.req.valid("param").id,
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        apiKeyPermissions: apiKeyScope(c.get("apiKey")),
+        target: c.req.valid("json"),
+      }),
       200,
     ),
   )

@@ -49,3 +49,34 @@ export const automationRunSchema = z
   .openapi("AutomationRun");
 
 export const automationRunListSchema = z.array(automationRunSchema);
+
+export const automationRunSummarySchema = z
+  .object({
+    runId: z.string().nullable(),
+    status: z.enum(AUTOMATION_RUN_STATUSES),
+    taskCount: z.number().openapi({
+      description: "Tasks the run processed.",
+    }),
+    stepResults: z.array(
+      z.object({
+        index: z.number(),
+        type: z.string(),
+        status: z.enum(["succeeded", "failed", "skipped"]),
+        taskId: z.string().optional(),
+        error: z.string().optional(),
+      }),
+    ),
+    error: z.string().nullable(),
+  })
+  .openapi("AutomationRunSummary");
+
+export const buttonStateListSchema = z.array(
+  z
+    .object({
+      automationId: z.string(),
+      canRun: z.boolean(),
+      reason: z.enum(["disabled", "unsupported", "permission"]).nullable(),
+      blockedActionIndex: z.number().nullable(),
+    })
+    .openapi("AutomationButtonState"),
+);
