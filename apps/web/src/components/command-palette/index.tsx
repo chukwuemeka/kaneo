@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon } from "lucide-react";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCardButtonCommands } from "@/components/automation/buttons/use-card-button-commands";
 import SearchCommandMenu from "@/components/search-command-menu";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import CreateWorkspaceModal from "@/components/shared/modals/create-workspace-modal";
@@ -65,6 +66,17 @@ function CommandPalette() {
   const projectIdFromRoute =
     location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? undefined;
   const isBacklogView = location.pathname.endsWith("/backlog");
+  const searchTaskId = (location.search as { taskId?: unknown } | undefined)
+    ?.taskId;
+  const openTaskId =
+    location.pathname.match(/\/task\/([^/]+)/)?.[1] ??
+    (typeof searchTaskId === "string" ? searchTaskId : undefined);
+  const cardButtons = useCardButtonCommands({
+    projectId: projectIdFromRoute,
+    workspaceId: workspace?.id,
+    taskId: openTaskId,
+    enabled: open,
+  });
 
   const openShortcutsPanel = useShortcutsPanelStore((state) => state.setOpen);
 
@@ -79,6 +91,15 @@ function CommandPalette() {
 
   const groupedItems = useMemo<PaletteGroup[]>(
     () => [
+      ...(cardButtons.items.length
+        ? [
+            {
+              value: "card-buttons",
+              label: t("tasks:automationButtons.label"),
+              items: cardButtons.items,
+            },
+          ]
+        : []),
       {
         value: "suggestions",
         label: t("navigation:commandPalette.suggestions"),
@@ -172,6 +193,7 @@ function CommandPalette() {
       workspace?.id,
       canCreateWorkspace,
       openShortcutsPanel,
+      cardButtons.items,
     ],
   );
 
@@ -251,6 +273,7 @@ function CommandPalette() {
         </CommandDialogPopup>
       </CommandDialog>
 
+      {cardButtons.dialog}
       <SearchCommandMenu open={isSearchOpen} setOpen={setIsSearchOpen} />
       <CreateTaskModal
         open={isCreateTaskOpen}
