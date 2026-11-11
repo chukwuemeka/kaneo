@@ -1,6 +1,10 @@
-import { asc, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import db from "../../database";
-import { taskReminderSentTable, taskTable } from "../../database/schema";
+import {
+  projectTable,
+  taskReminderSentTable,
+  taskTable,
+} from "../../database/schema";
 import { eventContext, publishEvent } from "../../events";
 import { publishTaskMutation } from "../../task/controllers/task-mutation-effects";
 import type { AutomationStepResult } from "../run-status";
@@ -30,8 +34,39 @@ export async function runBoardBatch(
   taskIds: readonly string[],
   userId: string,
 ): Promise<RunSummary> {
+  try {
+    return await applyBatch(automation, taskIds, userId);
+  } catch (caught) {
+    const error = caught instanceof Error ? caught.message : "Run failed";
+    console.error("Board automation run failed:", caught);
+    const runId = await recordRun({
+      automationId: automation.id,
+      taskId: null,
+      triggeredByUserId: userId,
+      triggerEvent: null,
+      taskCount: 0,
+      status: "failed",
+      stepResults: [],
+      error,
+    });
+    return { runId, status: "failed", taskCount: 0, stepResults: [], error };
+  }
+}
+
+async function applyBatch(
+  automation: RunnableAutomation,
+  taskIds: readonly string[],
+  userId: string,
+): Promise<RunSummary> {
   const { before, after, changed, reordered, stepResults } =
     await db.transaction(async (tx) => {
+      // Project row first, then tasks: the same order as reorder-tasks and
+      // sortColumnsInTransaction, so concurrent writers cannot deadlock.
+      await tx
+        .select({ id: projectTable.id })
+        .from(projectTable)
+        .where(eq(projectTable.id, automation.projectId))
+        .for("update");
       const locked = await tx
         .select({
           id: taskTable.id,
@@ -159,6 +194,7 @@ export async function runBoardBatch(
     await publishEvent("tasks.batch_updated", {
       projectId: automation.projectId,
       userId,
+      taskIds: [...changed.keys()],
     });
 
   const runId = await recordRun({

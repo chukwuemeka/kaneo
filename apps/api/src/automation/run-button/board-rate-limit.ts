@@ -10,9 +10,21 @@ export function createBoardRunLimiter(
   windowMs = BOARD_RUN_WINDOW_MS,
 ) {
   const starts = new Map<string, number[]>();
+  // Drops projects whose window has emptied, so idle projects free memory.
+  const prune = (now: number) => {
+    for (const [projectId, times] of starts)
+      if (times.every((time) => now - time >= windowMs))
+        starts.delete(projectId);
+  };
   return {
+    /** Projects currently tracked; empty windows are dropped. */
+    size: () => {
+      prune(Date.now());
+      return starts.size;
+    },
     /** Records a run and returns true, or returns false when over the limit. */
     take(projectId: string, now = Date.now()): boolean {
+      prune(now);
       const recent = (starts.get(projectId) ?? []).filter(
         (time) => now - time < windowMs,
       );

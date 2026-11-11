@@ -10,7 +10,7 @@ import {
   type RunSummary,
   runAutomation,
 } from "../run";
-import { loadConditionTask } from "../run/load-condition-task";
+import { loadConditionTasks } from "../run/load-condition-task";
 import { loadProjectTasks } from "../run/run-queries";
 import { isBatchable } from "./batchable";
 import { boardRunLimiter } from "./board-rate-limit";
@@ -92,9 +92,8 @@ export async function runButton(input: RunButtonInput): Promise<RunSummary> {
     input.userId,
     input.now ?? new Date(),
   );
-  // Sorting covers the column even when no task matched the filter.
-  const sorts = automation.actions.some((a) => a.type === "sort_column");
-  if (matching.length === 0 && !sorts)
+  // Like the runner: no matching task means a skipped run, sort included.
+  if (matching.length === 0)
     return runAutomation(automation, { taskIds: [], actor, now: input.now });
   return runBoardBatch(automation, matching, input.userId);
 }
@@ -111,10 +110,12 @@ async function matchingTaskIds(
 ): Promise<string[]> {
   const tasks = await loadProjectTasks(taskIds, automation.projectId);
   if (automation.conditions.length === 0) return tasks.map((t) => t.id);
+  const subjects = await loadConditionTasks(tasks, workspaceId);
   const matching: string[] = [];
   for (const task of tasks) {
-    const subject = await loadConditionTask(task, workspaceId);
+    const subject = subjects.get(task.id);
     if (
+      subject &&
       evaluateConditions(subject, automation.conditions, {
         now,
         triggeredByUserId: userId,
