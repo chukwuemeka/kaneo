@@ -1,0 +1,186 @@
+---
+title: "Automations"
+description: "Run steps on tasks automatically when something happens, when a due date approaches, or when someone clicks a button."
+---
+
+Automations belong to a project. Open **Settings → Projects**, select a project, and choose **Automations** to add, edit, reorder, turn off, or delete them, and to see the run log. Runs are kept for 30 days.
+
+## How an automation works
+
+Every automation has three parts:
+
+- A **trigger** decides when it runs.
+- **Conditions** decide whether it acts on a task. All conditions must match; there are no OR groups in this version. A run whose conditions do not match is skipped.
+- **Actions** are the steps it takes, in order. If a step fails, later steps do not run and the run log shows which step stopped and why.
+
+The trigger sets the automation's kind:
+
+| Kind | Runs when | Acts on |
+|---|---|---|
+| Rule (`event`) | A task or comment event happens, or a connected repository reports an event | The task in the event |
+| Card button (`manual_card`) | A member clicks the button on a task | That task |
+| Board button (`manual_board`) | A member clicks the button on the board | Every matching task in the project, or those in the board's filter (up to 500) |
+| Due-date rule (`due_relative`) | A set time before or after a task's due date | Each task whose due date reaches that time |
+
+Card buttons also appear in task details in the [mobile app](/core/functional/mobile-app). Rules, board buttons, the builder, and the run log are only on the web.
+
+A button asks for confirmation before it runs when a step cannot be undone automatically: unassigning, removing a label, clearing the due date, or moving a task into a column marked **Done**. A board button also asks whenever it would change more than one task. Buttons have no undo.
+
+## Triggers
+
+Rules can listen to these events:
+
+| Event | Fires when |
+|---|---|
+| `task.created` | A task is created |
+| `task.moved` | A task moves column; optionally only from or to specific columns |
+| `task.status_changed` | A task's status changes |
+| `task.assignee_changed` | A task is assigned or unassigned |
+| `task.priority_changed` | A task's priority changes |
+| `task.due_date_changed` | A task's due date is set, changed, or cleared |
+| `task.label_assigned` / `task.label_unassigned` | A label is added to or removed from a task |
+| `comment.created` | Someone comments on a task |
+| `task-relation.created` | A subtask or relation is added |
+| `integration` | A connected GitHub, Gitea, or GitLab repository reports an event, such as a merged pull request. These rules can only move the task and take no conditions. |
+
+Due-date rules take an offset such as `-2d` (two days before) or `+1h` (one hour after). Offsets use `m`, `h`, `d`, or `w`.
+
+## Conditions
+
+| Condition | Matches when |
+|---|---|
+| `column_is` / `column_is_not` | The task is (or is not) in one of the chosen columns |
+| `column_is_final` | The task is (or is not) in a column marked **Done** |
+| `has_label` / `lacks_label` | The task has (or lacks) a label |
+| `assignee_is` / `is_unassigned` | The task is assigned to one of the chosen members, or to no one |
+| `priority_is` | The task has one of the chosen priorities |
+| `due_date_is_set` / `due_date_overdue` / `due_date_within` | The task has a due date, is overdue, or is due within a period |
+| `custom_field_equals` / `custom_field_is_empty` | A custom field has a value, or none |
+| `triggered_by_user` | A chosen member caused the event (rules only) |
+| `not_triggered_by_automation` | A person, not another automation, caused the event (rules only) |
+
+## Actions
+
+| Action | Does |
+|---|---|
+| `move_to_column` | Moves the task to a column |
+| `set_assignee` | Assigns a chosen member, or **who triggered it**: the member who clicked the button or whose change fired the rule. Not available for due-date rules. |
+| `unassign` | Removes the assignee |
+| `set_priority` | Sets the priority |
+| `set_due_date` / `clear_due_date` | Sets a date, or a day or week offset such as `+3d`, or clears it |
+| `add_label` / `remove_label` | Adds or removes a workspace label |
+| `set_custom_field` | Sets a custom field value |
+| `create_subtask` | Creates a subtask from a title template |
+| `create_linked_task` | Creates a task, in this or another project in the workspace, that blocks or relates to this one |
+| `add_comment` | Comments from a template |
+| `log_time` | Logs up to 24 hours of time |
+| `notify_members` | Sends an in-app notification to the assignee or chosen members |
+| `send_email` | Emails the assignee or chosen members. [Needs SMTP.](#send-email-chat-messages-and-webhooks) |
+| `post_to_channel` | Posts to a connected Slack, Discord, Mattermost, or Telegram integration |
+| `call_webhook` | Posts JSON to a URL |
+| `sort_column` | Sorts a column by due date, priority, creation date, or a number custom field (board buttons only) |
+
+Text fields accept `{{task.title}}`, `{{task.number}}`, `{{task.url}}`, and `{{actor.name}}`. Templates have no logic, and unknown placeholders are left as they are.
+
+Every column, label, custom field, member, and integration an automation uses must belong to its project or workspace; Kaneo refuses to save one that points elsewhere.
+
+## Permissions
+
+- Creating, editing, reordering, turning off, and deleting automations needs permission to update the project. Anyone who can see the project can see its automations and run log.
+- Running a button needs read access to the project, and then permission for **every step** it takes. Kaneo checks the clicker's own permissions, including an API key's scopes, each time it runs. A button with a step the member cannot perform is shown disabled with the reason, and the API refuses it with `403`.
+- A rule acts as the member whose change triggered it. Due-date rules and repository events act as the rule's author. That member must still have access to the project when it runs, or the run fails.
+
+## The loop guard
+
+One automation's change can trigger other rules, up to three levels deep. A chain stops when it would run an automation that is already in it, such as **Escalate → Triage → Escalate**, or when it would go deeper than three. The run log marks these runs **stopped** with the reason. Use the **not triggered by an automation** condition to keep a rule from reacting to automations at all.
+
+## Due dates
+
+- Due dates are whole days, stored as the start of the day. Like reminders, due-date rules count from the **end** of the due day: `-1d` fires when one day is left, and `+1h` fires one hour after the task became overdue.
+- The scheduler checks every five minutes and catches up on anything it missed in the last **24 hours**, for example after a restart. Each due date fires once per rule; changing the due date lets it fire again for the new date.
+- A due-date rule is **armed when you save it**. It does not fire for times that passed before the save, so turning on a rule does not flood tasks that are already overdue.
+
+## Send email, chat messages, and webhooks
+
+Outbound steps are queued and sent in the background, so a slow server never holds up the change that triggered them. A failed attempt is retried after 5 seconds and again after 30 seconds, three attempts in all; the run log shows queued, delivered, and failed steps.
+
+- **Send email** needs [SMTP configured](/core/installation/environment-variables) on the instance. Without it the step is skipped and the run log says why. Email goes only to workspace members (the assignee or members you pick), and Kaneo checks again when sending that each one can still see the project.
+- **Post to channel** uses a Slack, Discord, Mattermost, or Telegram integration [already connected](/core/integrations/index) to the project. Its credentials are read when sending. Task titles and names are escaped, so they cannot mention everyone or add formatting.
+- **Call webhook** posts JSON to an HTTPS URL.
+
+### Webhook requests
+
+The body contains only what any member of the project can see:
+
+```json
+{
+  "event": "automation.call_webhook",
+  "sentAt": "2026-11-11T09:30:00.000Z",
+  "automation": { "id": "…", "name": "Escalate" },
+  "workspaceId": "…",
+  "projectId": "…",
+  "task": {
+    "id": "…",
+    "number": 142,
+    "title": "Fix login",
+    "url": "https://kaneo.example.com/dashboard/workspace/…/task/…",
+    "status": "in-progress",
+    "priority": "urgent",
+    "dueDate": null
+  },
+  "actor": { "name": "Ada" }
+}
+```
+
+Each request carries these headers:
+
+| Header | Value |
+|---|---|
+| `x-kaneo-timestamp` | When this attempt was signed |
+| `x-kaneo-signature` | `sha256=` and the hex HMAC-SHA256 of `<timestamp>.<raw body>`, keyed with the automation's secret |
+| `x-kaneo-delivery` | A delivery ID that stays the same across retries |
+
+A retry repeats the same body, so `sentAt` is when the run queued the call, not when the attempt was sent. Use `x-kaneo-delivery` to ignore a repeat you already handled.
+
+Each webhook automation needs its own signing secret; the step fails until one exists. Generate it with `POST /api/automation/{id}/webhook-secret`. The secret is shown only once, and generating a new one replaces it. Storing it requires `NOTIFICATION_SECRET_ENCRYPTION_KEY` on the server.
+
+To verify a request in Node.js:
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function isFromKaneo(rawBody, headers, secret) {
+  const timestamp = headers["x-kaneo-timestamp"];
+  const expected = `sha256=${createHmac("sha256", secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest("hex")}`;
+  const received = headers["x-kaneo-signature"] ?? "";
+  return (
+    expected.length === received.length &&
+    timingSafeEqual(Buffer.from(expected), Buffer.from(received))
+  );
+}
+```
+
+Read the raw body before parsing the JSON, and reject requests whose timestamp is too old for your needs.
+
+### Which URLs are allowed
+
+Webhook URLs must use HTTPS in production and cannot contain credentials or a fragment. The host must resolve to a public address: loopback, private, link-local, and other internal ranges are refused. Kaneo checks this when you save the automation, again before each delivery, and on the connection itself, so a DNS change cannot redirect a request inside your network. Each request times out after 5 seconds.
+
+## Running more than one API instance
+
+Automations need nothing beyond PostgreSQL. The due-date scheduler and the delivery worker run inside the API process:
+
+- Due-date rules record each firing in the database, so two instances never fire the same due date twice.
+- Deliveries are claimed with a database lease, so each one is sent by a single instance.
+- With [Redis](/core/installation/environment-variables) configured, a change to a rule reaches every instance straight away. Without it, each instance runs on its own, which is all a single instance needs.
+- The limit of 10 board-button runs per minute per project is counted on each instance.
+
+Docker Compose and the Helm chart need no new settings. Set `NOTIFICATION_SECRET_ENCRYPTION_KEY` (and SMTP, if you want email) in your `.env`, or in Helm through `kaneo.extraEnv` or `kaneo.extraEnvFrom`, before using webhook steps. Keep the key stable and back it up; losing it makes existing webhook secrets unreadable.
+
+## Upgrading from workflow rules
+
+- The upgrade adds migrations `0074_automation` and `0075_automation_delivery`, which only create new tables. They run when the API starts.
+- On first start, Kaneo copies each repository workflow rule into an equivalent rule, keeping its ID. Nothing changes for your boards, and the old `workflow_rule` table is left in place.
+- The `/api/workflow-rule` API still works but now reads and writes automations. It is deprecated and will be removed in the next release; move scripts to `/api/automation`.
