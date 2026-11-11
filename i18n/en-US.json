@@ -4855,6 +4855,27 @@
 				"more": "More",
 				"editTitle": "Edit title",
 				"addDescription": "Add a description…"
+			},
+			"automationButtons": {
+				"label": "Buttons",
+				"runButton": "Run button: {{name}}",
+				"reason": {
+					"disabled": "This button is turned off.",
+					"unsupported": "This button has a step that isn't supported yet.",
+					"permission": "You don't have permission to run every step of this button."
+				},
+				"confirm": {
+					"title": "Run \"{{name}}\"?",
+					"description": "This changes this task in ways that can't be undone automatically.",
+					"run": "Run"
+				},
+				"toast": {
+					"succeeded": "{{name}} ran",
+					"failed": "{{name}} stopped at step {{step}}: {{error}}",
+					"failedRun": "{{name}} didn't finish: {{error}}",
+					"skipped": "{{name}} didn't run: conditions didn't match.",
+					"loopStopped": "{{name}} stopped: it would start a loop."
+				}
 			}
 		},
 		"workspaceNew": {

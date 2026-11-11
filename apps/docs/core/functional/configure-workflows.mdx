@@ -30,20 +30,8 @@ To retire an option that tasks still use, select the eye beside it while editing
 
 Deleting a field removes it and its value from every task.
 
-## Move tasks automatically
+## Automate the workflow
 
-Under **Automations**, each connected GitHub, Gitea, or GitLab repository has its own list of events. Choose a target column for each event you want to use. For example, a branch push can move work to **In Progress**, and a merged pull request can move it to **Done**. Choose **Don't move** to stop using an event.
-
-Connect the repository first through [Integrations](/core/integrations/index). Test one event with a task whose branch name matches the integration's pattern, then confirm the task moves to the expected column.
-
-Disconnect the repository integration if you want to stop using that connection entirely.
-
-## Send email, chat messages, and webhooks
-
-Automations can also email members, post to a chat integration, or call a webhook. These steps are queued and sent in the background, retrying failed attempts up to three times.
-
-- **Send email** goes only to workspace members (the assignee or members you pick) who can see the project. It needs SMTP configured on the instance; without it the step is skipped and the run log says why.
-- **Post to channel** uses a Slack, Discord, Mattermost, or Telegram integration already connected to the project. Task titles and names are escaped, so they cannot mention everyone or add formatting.
-- **Call webhook** posts JSON with the task's title, number, link, status, priority and due date. The URL must resolve to a public address, checked on save and on every delivery. Each request carries `x-kaneo-timestamp` and `x-kaneo-signature: sha256=<HMAC-SHA256 of "timestamp.body">`. Generate the signing secret with `POST /automation/{id}/webhook-secret`; it is shown only once and needs `NOTIFICATION_SECRET_ENCRYPTION_KEY` set on the server. A retry repeats the same body, so `sentAt` is when the run queued the call; use the `x-kaneo-delivery` header to ignore repeats.
+Under **Automations**, add rules that act when tasks change or due dates approach, and buttons that run a set of steps with one click. Repository events from GitHub, Gitea, or GitLab, such as a merged pull request moving a task to **Done**, are rules too. See [Automations](/core/functional/automations) for triggers, conditions, actions, permissions, and outbound email, chat, and webhook steps.
 
 Return to [Board and List](/core/functional/plan-and-execute-tasks) to work with the updated columns.

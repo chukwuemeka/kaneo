@@ -136,6 +136,13 @@ kaneo:
   #       secretKeyRef:
   #         name: oauth-secret
   #         key: client-id
+  #   # Required for automation webhook steps and personal notification tokens.
+  #   # Keep it stable: changing it makes stored secrets unreadable.
+  #   - name: NOTIFICATION_SECRET_ENCRYPTION_KEY
+  #     valueFrom:
+  #       secretKeyRef:
+  #         name: kaneo-secrets
+  #         key: notification-secret-encryption-key
   extraEnvFrom: []
   # extraEnvFrom:
   #   - secretRef:
