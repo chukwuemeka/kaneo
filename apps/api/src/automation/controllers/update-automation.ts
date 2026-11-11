@@ -1,7 +1,10 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import { automationTable } from "../../database/schema";
+import {
+  automationDueFiredTable,
+  automationTable,
+} from "../../database/schema";
 import type { AutomationDefinition } from "../definition";
 import { parseDefinition } from "../parse-definition";
 import { publishAutomationChanged } from "../publish-automation-changed";
@@ -43,21 +46,33 @@ async function updateAutomation(
     });
   }
 
-  const [updated] = await db
-    .update(automationTable)
-    .set({
-      name,
-      enabled,
-      ...(definition &&
-        definitionChanged && {
-          kind: definition.trigger.kind,
-          trigger: definition.trigger,
-          conditions: definition.conditions,
-          actions: definition.actions,
-        }),
-    })
-    .where(eq(automationTable.id, id))
-    .returning();
+  const triggerChanged =
+    definition !== undefined &&
+    trigger !== undefined &&
+    JSON.stringify(definition.trigger) !== JSON.stringify(existing.trigger);
+
+  const [updated] = await db.transaction(async (tx) => {
+    // A new due offset is a new schedule: forget what the old one fired.
+    if (triggerChanged)
+      await tx
+        .delete(automationDueFiredTable)
+        .where(eq(automationDueFiredTable.automationId, id));
+    return tx
+      .update(automationTable)
+      .set({
+        name,
+        enabled,
+        ...(definition &&
+          definitionChanged && {
+            kind: definition.trigger.kind,
+            trigger: definition.trigger,
+            conditions: definition.conditions,
+            actions: definition.actions,
+          }),
+      })
+      .where(eq(automationTable.id, id))
+      .returning();
+  });
 
   if (!updated) {
     throw new HTTPException(404, { message: "Automation not found" });
