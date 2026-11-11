@@ -11,10 +11,18 @@ describe("withAutomationAttribution", () => {
   it("adds the running rule", () => {
     const store = {
       initiatorId: "automation:r1",
-      automation: { id: "r1", name: "Close out", chain: ["r1"] },
+      automation: {
+        id: "r1",
+        name: "Close out",
+        kind: "event",
+        chain: ["r1"],
+      },
     };
     expect(
       eventContext.run(store, () => withAutomationAttribution({ a: 1 })),
-    ).toEqual({ a: 1, automation: { id: "r1", name: "Close out" } });
+    ).toEqual({
+      a: 1,
+      automation: { id: "r1", name: "Close out", kind: "event" },
+    });
   });
 });

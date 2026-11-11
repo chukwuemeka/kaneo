@@ -5783,6 +5783,23 @@
           }
         }
       },
+      "AutomationBoardMatchCount": {
+        "type": "object",
+        "properties": {
+          "taskCount": {
+            "type": "number",
+            "description": "Board tasks the run would look at."
+          },
+          "matchingCount": {
+            "type": "number",
+            "description": "Of those, tasks whose conditions match: the run changes these."
+          }
+        },
+        "required": [
+          "taskCount",
+          "matchingCount"
+        ]
+      },
       "PendingInvitation": {
         "type": "object",
         "properties": {
@@ -26486,7 +26503,7 @@
             }
           },
           "400": {
-            "description": "Not a button, turned off, more than 500 tasks, or a task, column or label outside the project",
+            "description": "Not a button, turned off, more than 500 tasks (code `BOARD_RUN_TOO_MANY_TASKS`), or a task, column or label outside the project",
             "content": {
               "application/json": {
                 "schema": {
@@ -26534,6 +26551,91 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/automation/{id}/match-count": {
+      "post": {
+        "operationId": "countAutomationMatches",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Count board button matches",
+        "description": "How many tasks a board button would change on `taskIds` or the board's active filter, without running it. Writes nothing and does not count against the board-run limit. Over 500 tasks is rejected with code `BOARD_RUN_TOO_MANY_TASKS`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunAutomationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The task counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationBoardMatchCount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a board button, turned off, more than 500 tasks, or a task, column or label outside the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing permission for a step",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
           }
         }
       }

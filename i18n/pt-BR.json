@@ -3616,7 +3616,13 @@
 			"importedBy": "Imported by {{name}}",
 			"commentedOnForge": "comentou no {{forge}}"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"automation": {
+			"byRule": "· by rule {{rule}}",
+			"byDueDate": "· due date",
+			"triggeredBy": "· triggered by {{user}}",
+			"viaButton": "via {{button}}"
+		}
 	},
 	"tasks": {
 		"title": "Tarefas",
@@ -4232,6 +4238,51 @@
 			"startsOn": "Começa em {{date}}",
 			"beforeStart": "{{date}} é antes da data de início",
 			"afterDue": "{{date}} é depois do prazo"
+		},
+		"automationButtons": {
+			"boardMenu": "Automate",
+			"confirm": {
+				"descriptionBoard_many": "This will change {{count}} tasks:",
+				"descriptionBoard_one": "This will change {{count}} task:",
+				"descriptionBoard_other": "This will change {{count}} tasks:",
+				"descriptionCard": "This will change this task:",
+				"irreversible": "This can't be undone automatically.",
+				"run_many": "Run on {{count}} tasks",
+				"run_one": "Run on {{count}} task",
+				"run_other": "Run on {{count}} tasks",
+				"runSingle": "Run",
+				"title": "Run \"{{name}}\"?"
+			},
+			"label": "Buttons",
+			"loadError": "Couldn't load buttons",
+			"loading": "Loading buttons…",
+			"manage": "Manage automations",
+			"more": "More",
+			"noBoardButtons": "No board buttons yet",
+			"reason": {
+				"disabled": "This button is turned off.",
+				"permission": "You don't have permission to run every step of this button.",
+				"unsupported": "This button has a step that isn't supported yet."
+			},
+			"runButton": "Run button: {{name}}",
+			"runLog": "Run log",
+			"toast": {
+				"failed": "{{name}} stopped at step {{step}}: {{error}}",
+				"failedRun": "{{name}} didn't finish: {{error}}",
+				"loopStopped": "{{name}} stopped: it would start a loop.",
+				"rateLimited": "Too many board runs in this project. Wait a minute and try again.",
+				"skipped": "{{name}} didn't run: conditions didn't match.",
+				"succeeded": "{{name}} ran",
+				"succeededBoard_many": "{{name}} ran on {{count}} tasks",
+				"succeededBoard_one": "{{name}} ran on {{count}} task",
+				"succeededBoard_other": "{{name}} ran on {{count}} tasks",
+				"tooMany": "This button matches more than {{limit}} tasks. Narrow the filter and try again.",
+				"unknownError": "Something went wrong. Try again.",
+				"viewRun": "View run",
+				"noMatches": "{{name}} didn't run: no tasks on the board match its conditions."
+			},
+			"boardLoading": "The board is still loading.",
+			"noVisibleTasks": "No tasks on the board match the current filter."
 		}
 	},
 	"invitations": {

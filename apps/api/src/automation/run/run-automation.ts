@@ -198,6 +198,7 @@ export async function runAutomation(
     automation: {
       id: automation.id,
       name: automation.name,
+      kind: automation.kind,
       chain: [...chain, automation.id],
     },
     // Board runs send one WebSocket refresh at the end, not one per task.

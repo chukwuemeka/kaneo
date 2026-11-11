@@ -7,6 +7,7 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import { isProjectSocketOpen } from "@/lib/project-socket-status";
 import { useProjectWebSocket } from "./use-project-websocket";
 
 const mocks = vi.hoisted(() => ({
@@ -224,6 +225,32 @@ describe("board realtime races", () => {
       });
     }
     expect(mocks.getTask).not.toHaveBeenCalled();
+  });
+
+  it("refetches the board once for a batched update, not per task", () => {
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASK_UPDATED", {
+      taskId: "",
+      taskIds: ["a", "b", "c"],
+    });
+    const boardRefetches = mocks.client.invalidateQueries.mock.calls.filter(
+      ([filters]) =>
+        JSON.stringify(filters?.queryKey) === JSON.stringify(["tasks", "p"]),
+    );
+    expect(boardRefetches).toHaveLength(1);
+    expect(mocks.client.setQueryData).not.toHaveBeenCalledWith(
+      ["tasks", "p"],
+      expect.anything(),
+    );
+  });
+
+  it("reports the socket open only between open and unmount", () => {
+    const { unmount } = renderHook(() => useProjectWebSocket("p"));
+    expect(isProjectSocketOpen("p")).toBe(false);
+    Socket.current.onopen?.();
+    expect(isProjectSocketOpen("p")).toBe(true);
+    unmount();
+    expect(isProjectSocketOpen("p")).toBe(false);
   });
 });
 

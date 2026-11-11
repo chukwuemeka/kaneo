@@ -15,6 +15,7 @@ import getLabelsByTask from "@/fetchers/label/get-labels-by-task";
 import getExternalLinks from "@/fetchers/external-link/get-external-links";
 import type { ResumePreview } from "@/fetchers/integration-sync/types";
 import { patchBoardTask } from "@/lib/patch-board-task";
+import { markProjectSocketOpen } from "@/lib/project-socket-status";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import type { ProjectWithTasks } from "@/types/project";
 import {
@@ -65,6 +66,8 @@ export function useProjectWebSocket(projectId: string) {
     }
     const pendingMessages = new Map<string, string>();
     let activeSocket: WebSocket | null = null;
+    // Drops the open socket from the shared status; replaced per socket.
+    let releaseSocket = () => {};
     let retries = 0;
     let retryTimeout: ReturnType<typeof setTimeout> | null = null;
     let healthyTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -176,9 +179,20 @@ export function useProjectWebSocket(projectId: string) {
       const url = getWsUrl(projectId);
       const ws = new WebSocket(url);
       activeSocket = ws;
+      releaseSocket();
+      let counted = false;
+      const uncount = () => {
+        if (!counted) return;
+        counted = false;
+        markProjectSocketOpen(projectId, false);
+      };
+      releaseSocket = uncount;
+      ws.addEventListener?.("close", uncount);
 
       ws.onopen = () => {
         if (disposed || activeSocket !== ws) return;
+        counted = true;
+        markProjectSocketOpen(projectId, true);
         needsReconcile = true;
         flushPending();
         if (healthyTimeout !== null) clearTimeout(healthyTimeout);
@@ -715,6 +729,7 @@ export function useProjectWebSocket(projectId: string) {
       if (retryTimeout !== null) {
         clearTimeout(retryTimeout);
       }
+      releaseSocket();
       activeSocket?.close();
     };
   }, [

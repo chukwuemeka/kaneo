@@ -21,10 +21,12 @@ import {
   automationListSchema,
   automationRunListSchema,
   automationRunSummarySchema,
+  boardMatchCountSchema,
   automationSchema,
   buttonStateListSchema,
 } from "./response";
 import { listButtonStates } from "./run-button/button-states";
+import { countBoardMatches } from "./run-button/count-board-matches";
 import { runButton } from "./run-button/run-button";
 import {
   automationParam,
@@ -306,13 +308,44 @@ const runAutomationRoute = createRoute({
   responses: {
     200: jsonResponse("The run summary", automationRunSummarySchema),
     400: errorResponse(
-      "Not a button, turned off, more than 500 tasks, or a task, column or label outside the project",
+      "Not a button, turned off, more than 500 tasks (code `BOARD_RUN_TOO_MANY_TASKS`), or a task, column or label outside the project",
     ),
     403: errorResponse(
       "No access to the project, or missing permission for a step",
     ),
     404: errorResponse("Automation not found"),
     429: errorResponse("Too many board runs in this project"),
+  },
+});
+
+const countMatchesRoute = createRoute({
+  method: "post",
+  operationId: "countAutomationMatches",
+  path: "/{id}/match-count",
+  tags: TAGS,
+  summary: "Count board button matches",
+  description:
+    "How many tasks a board button would change on `taskIds` or the board's active filter, without running it. Writes nothing and does not count against the board-run limit. Over 500 tasks is rejected with code `BOARD_RUN_TOO_MANY_TASKS`.",
+  middleware: [
+    workspaceAccess.fromAutomation("id"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
+  request: {
+    params: automationParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: runAutomationBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The task counts", boardMatchCountSchema),
+    400: errorResponse(
+      "Not a board button, turned off, more than 500 tasks, or a task, column or label outside the project",
+    ),
+    403: errorResponse(
+      "No access to the project, or missing permission for a step",
+    ),
+    404: errorResponse("Automation not found"),
   },
 });
 
@@ -377,6 +410,18 @@ const automation = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(runAutomationRoute, async (c) =>
     c.json(
       await runButton({
+        automationId: c.req.valid("param").id,
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        apiKeyPermissions: apiKeyScope(c.get("apiKey")),
+        target: c.req.valid("json"),
+      }),
+      200,
+    ),
+  )
+  .openapi(countMatchesRoute, async (c) =>
+    c.json(
+      await countBoardMatches({
         automationId: c.req.valid("param").id,
         workspaceId: c.get("workspaceId"),
         userId: c.get("userId"),

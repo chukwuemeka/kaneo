@@ -9,6 +9,8 @@ EVENTS.setMaxListeners(100);
 export type AutomationEventContext = {
   id: string;
   name: string;
+  // The automation's kind, so activity can say "via button" or "rule".
+  kind?: string;
   chain: readonly string[];
 };
 

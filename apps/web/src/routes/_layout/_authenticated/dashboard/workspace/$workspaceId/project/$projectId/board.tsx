@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BoardButtonsMenu } from "@/components/automation/buttons/board-buttons-menu";
 import ProjectLayout from "@/components/common/project-layout";
 import KanbanBoard from "@/components/kanban-board";
 import ListView from "@/components/list-view";
@@ -142,6 +143,13 @@ function RouteComponent() {
       toolbar={
         <ProjectToolbar
           view={view}
+          actions={
+            <BoardButtonsMenu
+              projectId={projectId}
+              workspaceId={workspaceId}
+              board={filters.filteredProject}
+            />
+          }
           display={
             <>
               <DisplaySection>

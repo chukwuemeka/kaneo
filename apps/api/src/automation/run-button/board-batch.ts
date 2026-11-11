@@ -173,6 +173,7 @@ async function applyBatch(
     automation: {
       id: automation.id,
       name: automation.name,
+      kind: automation.kind,
       chain: [automation.id],
     },
     batchBroadcast: true,

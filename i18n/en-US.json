@@ -3561,6 +3561,12 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}"
+		},
+		"automation": {
+			"byRule": "· by rule {{rule}}",
+			"viaButton": "via {{button}}",
+			"triggeredBy": "· triggered by {{user}}",
+			"byDueDate": "· due date"
 		}
 	},
 	"tasks": {
@@ -4159,6 +4165,48 @@
 			"startsOn": "Starts {{date}}",
 			"beforeStart": "{{date}} is before the start date",
 			"afterDue": "{{date}} is after the due date"
+		},
+		"automationButtons": {
+			"label": "Buttons",
+			"more": "More",
+			"runButton": "Run button: {{name}}",
+			"runLog": "Run log",
+			"boardMenu": "Automate",
+			"manage": "Manage automations",
+			"loading": "Loading buttons…",
+			"loadError": "Couldn't load buttons",
+			"noBoardButtons": "No board buttons yet",
+			"reason": {
+				"disabled": "This button is turned off.",
+				"unsupported": "This button has a step that isn't supported yet.",
+				"permission": "You don't have permission to run every step of this button."
+			},
+			"confirm": {
+				"title": "Run \"{{name}}\"?",
+				"descriptionCard": "This will change this task:",
+				"descriptionBoard_one": "This will change {{count}} task:",
+				"descriptionBoard_other": "This will change {{count}} tasks:",
+				"irreversible": "This can't be undone automatically.",
+				"run_one": "Run on {{count}} task",
+				"run_other": "Run on {{count}} tasks",
+				"runSingle": "Run"
+			},
+			"toast": {
+				"succeeded": "{{name}} ran",
+				"succeededBoard_one": "{{name}} ran on {{count}} task",
+				"succeededBoard_other": "{{name}} ran on {{count}} tasks",
+				"failed": "{{name}} stopped at step {{step}}: {{error}}",
+				"failedRun": "{{name}} didn't finish: {{error}}",
+				"skipped": "{{name}} didn't run: conditions didn't match.",
+				"loopStopped": "{{name}} stopped: it would start a loop.",
+				"tooMany": "This button matches more than {{limit}} tasks. Narrow the filter and try again.",
+				"rateLimited": "Too many board runs in this project. Wait a minute and try again.",
+				"unknownError": "Something went wrong. Try again.",
+				"viewRun": "View run",
+				"noMatches": "{{name}} didn't run: no tasks on the board match its conditions."
+			},
+			"boardLoading": "The board is still loading.",
+			"noVisibleTasks": "No tasks on the board match the current filter."
 		}
 	},
 	"invitations": {

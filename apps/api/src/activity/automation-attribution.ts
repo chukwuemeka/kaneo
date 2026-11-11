@@ -12,6 +12,10 @@ export function withAutomationAttribution(
   if (!automation) return eventData ?? null;
   return {
     ...eventData,
-    automation: { id: automation.id, name: automation.name },
+    automation: {
+      id: automation.id,
+      name: automation.name,
+      ...(automation.kind ? { kind: automation.kind } : {}),
+    },
   };
 }

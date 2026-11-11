@@ -1,20 +1,11 @@
-import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import db from "../../database";
-import { automationTable } from "../../database/schema";
 import type { PermissionMap } from "../../utils/role-permissions";
-import { evaluateConditions } from "../evaluate-conditions";
-import {
-  firstDeniedAction,
-  memberPermissionChecker,
-  type RunSummary,
-  runAutomation,
-} from "../run";
-import { loadConditionTasks } from "../run/load-condition-task";
-import { loadProjectTasks } from "../run/run-queries";
+import { type RunSummary, runAutomation } from "../run";
 import { isBatchable } from "./batchable";
 import { boardRunLimiter } from "./board-rate-limit";
 import { runBoardBatch } from "./board-batch";
+import { loadRunnableButton } from "./load-runnable-button";
+import { matchingTaskIds } from "./matching-task-ids";
 import {
   resolveBoardTasks,
   resolveCardTask,
@@ -36,29 +27,7 @@ export type RunButtonInput = {
  * permissions, so a viewer cannot reach writes through a button.
  */
 export async function runButton(input: RunButtonInput): Promise<RunSummary> {
-  const automation = await db.query.automationTable.findFirst({
-    where: eq(automationTable.id, input.automationId),
-  });
-  if (!automation)
-    throw new HTTPException(404, { message: "Automation not found" });
-  if (automation.kind !== "manual_card" && automation.kind !== "manual_board")
-    throw new HTTPException(400, {
-      message: "Only card and board buttons can be run",
-    });
-  if (!automation.enabled)
-    throw new HTTPException(400, { message: "This button is turned off" });
-
-  const can = await memberPermissionChecker(
-    input.workspaceId,
-    input.userId,
-    input.apiKeyPermissions,
-  );
-  const denied = firstDeniedAction(automation.actions, can);
-  if (denied !== -1)
-    throw new HTTPException(403, {
-      message: `You can't run step ${denied + 1} of this button`,
-    });
-
+  const automation = await loadRunnableButton(input);
   const actor = {
     kind: "member" as const,
     userId: input.userId,
@@ -96,33 +65,4 @@ export async function runButton(input: RunButtonInput): Promise<RunSummary> {
   if (matching.length === 0)
     return runAutomation(automation, { taskIds: [], actor, now: input.now });
   return runBoardBatch(automation, matching, input.userId);
-}
-
-async function matchingTaskIds(
-  automation: {
-    projectId: string;
-    conditions: Parameters<typeof evaluateConditions>[1];
-  },
-  taskIds: string[],
-  workspaceId: string,
-  userId: string,
-  now: Date,
-): Promise<string[]> {
-  const tasks = await loadProjectTasks(taskIds, automation.projectId);
-  if (automation.conditions.length === 0) return tasks.map((t) => t.id);
-  const subjects = await loadConditionTasks(tasks, workspaceId);
-  const matching: string[] = [];
-  for (const task of tasks) {
-    const subject = subjects.get(task.id);
-    if (
-      subject &&
-      evaluateConditions(subject, automation.conditions, {
-        now,
-        triggeredByUserId: userId,
-        triggeredByAutomation: false,
-      })
-    )
-      matching.push(task.id);
-  }
-  return matching;
 }
