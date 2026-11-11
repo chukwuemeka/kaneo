@@ -1,0 +1,58 @@
+import type {
+  AutomationAction,
+  AutomationCondition,
+  AutomationTrigger,
+} from "@/fetchers/automation/types";
+import type { ReferenceKind } from "./describe-automation";
+
+type Definition = {
+  trigger: AutomationTrigger;
+  conditions: AutomationCondition[];
+  actions: AutomationAction[];
+};
+
+const CONDITION_KINDS: Partial<
+  Record<AutomationCondition["type"], ReferenceKind>
+> = {
+  column_is: "column",
+  column_is_not: "column",
+  has_label: "label",
+  lacks_label: "label",
+  assignee_is: "member",
+  triggered_by_user: "member",
+  custom_field_equals: "field",
+  custom_field_is_empty: "field",
+};
+
+const ACTION_KINDS: Partial<Record<AutomationAction["type"], ReferenceKind>> = {
+  move_to_column: "column",
+  set_assignee: "member",
+  add_label: "label",
+  remove_label: "label",
+  set_custom_field: "field",
+  notify_members: "member",
+  send_email: "member",
+  post_to_channel: "channel",
+};
+
+// The reference lists a sentence needs, so only those get loaded.
+export function referenceKinds(definition: Definition): Set<ReferenceKind> {
+  const kinds = new Set<ReferenceKind>();
+  const { trigger } = definition;
+  if (trigger.kind === "event" && trigger.event === "task.moved") {
+    if (trigger.toColumnId || trigger.fromColumnId) kinds.add("column");
+  }
+  for (const condition of definition.conditions) {
+    const kind = CONDITION_KINDS[condition.type];
+    if (kind) kinds.add(kind);
+  }
+  for (const action of definition.actions) {
+    const kind = ACTION_KINDS[action.type];
+    if (kind) kinds.add(kind);
+    if (action.type === "sort_column") {
+      if (action.columnId) kinds.add("column");
+      if (action.fieldId) kinds.add("field");
+    }
+  }
+  return kinds;
+}

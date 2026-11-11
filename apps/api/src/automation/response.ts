@@ -22,6 +22,15 @@ export const automationSchema = z
 
 export const automationListSchema = z.array(automationSchema);
 
+export const automationListItemSchema = automationSchema
+  .extend({
+    lastRunStatus: z.enum(AUTOMATION_RUN_STATUSES).nullable().openapi({
+      description: "Status of the newest run, or null if it never ran.",
+    }),
+    lastRunAt: responseTimestamp.nullable(),
+  })
+  .openapi("AutomationListItem");
+
 export const automationRunSchema = z
   .object({
     id: z.string(),
