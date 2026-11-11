@@ -1,6 +1,7 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
+import { publishEvent } from "../../apps/api/src/events";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -9,10 +10,45 @@ import {
 } from "./helpers/fixtures";
 import { projectAccessApi } from "./helpers/project-access/project-access-api";
 
+// Record events while still delivering them.
+vi.mock("../../apps/api/src/events", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../apps/api/src/events")>();
+  return { ...actual, publishEvent: vi.fn(actual.publishEvent) };
+});
+const published = vi.mocked(publishEvent);
+
 beforeEach(async () => {
   await resetTestDatabase();
   vi.restoreAllMocks();
+  published.mockClear();
 });
+
+async function titlesInOrder(columnId: string) {
+  const rows = await db
+    .select({ title: schema.taskTable.title })
+    .from(schema.taskTable)
+    .where(eq(schema.taskTable.columnId, columnId))
+    .orderBy(asc(schema.taskTable.position));
+  return rows.map((row) => row.title);
+}
+
+async function labelTasks(workspaceId: string, taskIds: string[]) {
+  const [label] = await db
+    .insert(schema.labelTable)
+    .values({ name: "focus", color: "#ff0000", workspaceId })
+    .returning();
+  await db.insert(schema.labelTable).values(
+    taskIds.map((taskId) => ({
+      name: "focus",
+      color: "#ff0000",
+      workspaceId,
+      taskId,
+    })),
+  );
+  if (!label) throw new Error("Failed to seed label");
+  return label;
+}
 
 const api = (path: string, init?: { method?: string; body?: unknown }) =>
   projectAccessApi()(`/automation${path}`, init);
@@ -202,6 +238,165 @@ describe("POST /automation/{id}/run", () => {
       "Task 1",
       "Task 0",
     ]);
+  });
+  it("sorts after every task's steps when a step runs per task", async () => {
+    const { workspace, project, columns } = await seed();
+    const due = ["2026-12-01", "2026-11-20", "2026-11-25", "2026-12-05"];
+    const tasks = await addTasks(project.id, columns.todo.id, 4, (i) => ({
+      dueDate: new Date(`${due[i]}T00:00:00.000Z`),
+    }));
+    // Tasks 0 and 3 carry the label; only they match the filter.
+    const label = await labelTasks(workspace.id, [tasks[0]!.id, tasks[3]!.id]);
+    const button = await saveButton(project.id, "manual_board", [
+      {
+        type: "set_due_date",
+        due: { mode: "absolute", date: "2026-11-10T00:00:00.000Z" },
+      },
+      {
+        type: "sort_column",
+        columnId: columns.todo.id,
+        by: "due_date",
+        direction: "asc",
+      },
+    ]);
+
+    const response = await run(button.id, { filter: { labelId: label.id } });
+
+    expect(response.status).toBe(200);
+    // set_due_date is not batchable, so this ran task by task.
+    expect(await response.json()).toMatchObject({
+      status: "succeeded",
+      taskCount: 2,
+    });
+    expect(await titlesInOrder(columns.todo.id)).toEqual([
+      "Task 0",
+      "Task 3",
+      "Task 1",
+      "Task 2",
+    ]);
+  });
+
+  it("runs only on the filtered assignee's tasks", async () => {
+    const { user, project, columns } = await seed();
+    await addTasks(project.id, columns.todo.id, 3, (i) => ({
+      userId: i === 1 ? user.id : null,
+    }));
+    const button = await saveButton(project.id, "manual_board", [
+      { type: "set_priority", priority: "urgent" },
+    ]);
+
+    const response = await run(button.id, {
+      filter: { assigneeId: user.id },
+    });
+
+    expect(await response.json()).toMatchObject({ taskCount: 1 });
+    const urgent = await db
+      .select({ title: schema.taskTable.title })
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.priority, "urgent"));
+    expect(urgent.map((t) => t.title)).toEqual(["Task 1"]);
+  });
+
+  it("sorts by a number custom field", async () => {
+    const { project, columns } = await seed();
+    const [field] = await db
+      .insert(schema.customFieldDefinitionTable)
+      .values({ projectId: project.id, name: "Points", type: "number" })
+      .returning();
+    const tasks = await addTasks(project.id, columns.todo.id, 3);
+    const points = ["8", null, "3"];
+    await db
+      .insert(schema.customFieldValueTable)
+      .values(
+        tasks.flatMap((task, i) =>
+          points[i] === null
+            ? []
+            : [{ taskId: task.id, fieldId: field!.id, value: points[i] }],
+        ),
+      );
+    const button = await saveButton(project.id, "manual_board", [
+      {
+        type: "sort_column",
+        columnId: columns.todo.id,
+        by: "custom_field",
+        fieldId: field!.id,
+        direction: "asc",
+      },
+    ]);
+
+    expect((await run(button.id, {})).status).toBe(200);
+    expect(await titlesInOrder(columns.todo.id)).toEqual([
+      "Task 2",
+      "Task 0",
+      "Task 1",
+    ]);
+  });
+
+  it("sends one batched WebSocket update for a board run", async () => {
+    const { project, columns } = await seed();
+    const tasks = await addTasks(project.id, columns.todo.id, 3);
+    const button = await saveButton(project.id, "manual_board", [
+      { type: "set_priority", priority: "high" },
+    ]);
+
+    await run(button.id, {});
+
+    const batches = published.mock.calls.filter(
+      ([type]) => type === "tasks.batch_updated",
+    );
+    expect(batches).toHaveLength(1);
+    expect((batches[0]![1] as { taskIds: string[] }).taskIds.sort()).toEqual(
+      tasks.map((t) => t.id).sort(),
+    );
+    // Per-task events still fire, for activity and notifications.
+    const perTask = published.mock.calls.filter(
+      ([type]) => type === "task.priority_changed",
+    );
+    expect(perTask).toHaveLength(3);
+  });
+
+  it("skips a sort when no task matches the conditions", async () => {
+    const { project, columns } = await seed();
+    await addTasks(project.id, columns.todo.id, 2, (i) => ({
+      position: 1 - i,
+    }));
+    const [row] = await db
+      .insert(schema.automationTable)
+      .values({
+        projectId: project.id,
+        name: "Sort urgent",
+        kind: "manual_board",
+        trigger: { kind: "manual_board" } as never,
+        conditions: [{ type: "priority_is", priorities: ["urgent"] }] as never,
+        actions: [
+          {
+            type: "sort_column",
+            columnId: columns.todo.id,
+            by: "created_at",
+            direction: "asc",
+          },
+        ] as never,
+      })
+      .returning();
+
+    const response = await run(row!.id, {});
+
+    expect(await response.json()).toMatchObject({ status: "skipped" });
+    expect(await titlesInOrder(columns.todo.id)).toEqual(["Task 1", "Task 0"]);
+  });
+
+  it("rate limits board runs per project", async () => {
+    const { project, columns } = await seed();
+    await addTasks(project.id, columns.todo.id, 1);
+    const button = await saveButton(project.id, "manual_board", [
+      { type: "set_priority", priority: "high" },
+    ]);
+
+    for (let i = 0; i < 10; i += 1)
+      expect((await run(button.id, {})).status).toBe(200);
+    const limited = await run(button.id, {});
+
+    expect(limited.status).toBe(429);
   });
 });
 
