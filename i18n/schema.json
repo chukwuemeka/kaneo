@@ -14596,6 +14596,16 @@
 						"importedFrom",
 						"importedBy"
 					]
+				},
+				"automation": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"byRule": {
+							"type": "string"
+						}
+					},
+					"required": ["byRule"]
 				}
 			},
 			"required": [
@@ -14612,7 +14622,8 @@
 				"movedFromOtherProject",
 				"created",
 				"githubUser",
-				"comment"
+				"comment",
+				"automation"
 			]
 		},
 		"tasks": {
@@ -17311,6 +17322,191 @@
 						"beforeStart",
 						"afterDue"
 					]
+				},
+				"automationButtons": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"more": {
+							"type": "string"
+						},
+						"runButton": {
+							"type": "string"
+						},
+						"runLog": {
+							"type": "string"
+						},
+						"boardMenu": {
+							"type": "string"
+						},
+						"manage": {
+							"type": "string"
+						},
+						"loading": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"noBoardButtons": {
+							"type": "string"
+						},
+						"reason": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"disabled": {
+									"type": "string"
+								},
+								"unsupported": {
+									"type": "string"
+								},
+								"permission": {
+									"type": "string"
+								}
+							},
+							"required": ["disabled", "unsupported", "permission"]
+						},
+						"confirm": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"descriptionCard": {
+									"type": "string"
+								},
+								"descriptionBoard_one": {
+									"type": "string"
+								},
+								"descriptionBoard_zero": {
+									"type": "string"
+								},
+								"descriptionBoard_two": {
+									"type": "string"
+								},
+								"descriptionBoard_few": {
+									"type": "string"
+								},
+								"descriptionBoard_many": {
+									"type": "string"
+								},
+								"descriptionBoard_other": {
+									"type": "string"
+								},
+								"irreversible": {
+									"type": "string"
+								},
+								"run_one": {
+									"type": "string"
+								},
+								"run_zero": {
+									"type": "string"
+								},
+								"run_two": {
+									"type": "string"
+								},
+								"run_few": {
+									"type": "string"
+								},
+								"run_many": {
+									"type": "string"
+								},
+								"run_other": {
+									"type": "string"
+								},
+								"runSingle": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"descriptionCard",
+								"irreversible",
+								"runSingle"
+							]
+						},
+						"toast": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"succeeded": {
+									"type": "string"
+								},
+								"succeededBoard_one": {
+									"type": "string"
+								},
+								"succeededBoard_zero": {
+									"type": "string"
+								},
+								"succeededBoard_two": {
+									"type": "string"
+								},
+								"succeededBoard_few": {
+									"type": "string"
+								},
+								"succeededBoard_many": {
+									"type": "string"
+								},
+								"succeededBoard_other": {
+									"type": "string"
+								},
+								"failed": {
+									"type": "string"
+								},
+								"failedRun": {
+									"type": "string"
+								},
+								"skipped": {
+									"type": "string"
+								},
+								"loopStopped": {
+									"type": "string"
+								},
+								"tooMany": {
+									"type": "string"
+								},
+								"rateLimited": {
+									"type": "string"
+								},
+								"unknownError": {
+									"type": "string"
+								},
+								"viewRun": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"succeeded",
+								"failed",
+								"failedRun",
+								"skipped",
+								"loopStopped",
+								"tooMany",
+								"rateLimited",
+								"unknownError",
+								"viewRun"
+							]
+						}
+					},
+					"required": [
+						"label",
+						"more",
+						"runButton",
+						"runLog",
+						"boardMenu",
+						"manage",
+						"loading",
+						"loadError",
+						"noBoardButtons",
+						"reason",
+						"confirm",
+						"toast"
+					]
 				}
 			},
 			"required": [
@@ -17360,7 +17556,8 @@
 				"filterMenu",
 				"shortcuts",
 				"due",
-				"datePicker"
+				"datePicker",
+				"automationButtons"
 			]
 		},
 		"invitations": {
