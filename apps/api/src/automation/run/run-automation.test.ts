@@ -148,6 +148,23 @@ describe("runAutomation", () => {
     });
   });
 
+  it("still sends the batched refresh when a board run throws", async () => {
+    mocks.queries.reloadTask.mockRejectedValue(new Error("db down"));
+    await expect(
+      runAutomation(
+        automation([priority, unassign], { kind: "manual_board" }),
+        {
+          taskIds: ["a"],
+          actor: member,
+        },
+      ),
+    ).rejects.toThrow("db down");
+    expect(mocks.publishEvent).toHaveBeenCalledWith("tasks.batch_updated", {
+      projectId: "project-1",
+      taskIds: ["a"],
+    });
+  });
+
   it("does not batch card runs", async () => {
     await runAutomation(automation([priority]), {
       task: { id: "a" },

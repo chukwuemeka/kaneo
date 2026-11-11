@@ -1067,7 +1067,6 @@ subscribeToEvent<{ projectId: string; taskIds?: string[] }>(
     broadcastToProject(projectId, {
       type: "TASK_UPDATED",
       projectId,
-      taskId: "",
       taskIds: taskIds ?? [],
     });
   },
