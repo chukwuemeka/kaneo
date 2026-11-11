@@ -5,9 +5,10 @@ import { automationTable } from "../database/schema";
 type Reader = Pick<typeof db, "select">;
 
 // The column an integration event moves a task to, from the first enabled
-// integration rule with a move_to_column action. This keeps forge sync
-// behaving as workflow_rule did until the event subscriber (WS-4) runs
-// integration rules in full; conditions and other actions are not applied here.
+// integration rule with a move_to_column action. Forge sync applies it inside
+// its own webhook transaction, as workflow_rule did; the event subscriber
+// skips integration triggers so the task is not moved twice. The resulting
+// task.status_changed still runs the project's other event rules.
 export async function findIntegrationMoveColumnId(
   database: Reader,
   projectId: string,
