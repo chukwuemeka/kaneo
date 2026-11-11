@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, inArray } from "drizzle-orm";
 import db from "../../database";
 import { taskReminderSentTable, taskTable } from "../../database/schema";
 import { eventContext, publishEvent } from "../../events";
