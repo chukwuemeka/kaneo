@@ -4358,7 +4358,9 @@
 				"noMatches": "{{name}} didn't run: no tasks on the board match its conditions."
 			},
 			"boardLoading": "The board is still loading.",
-			"noVisibleTasks": "No tasks on the board match the current filter."
+			"noVisibleTasks": "No tasks on the board match the current filter.",
+			"alreadyRunning": "A button is already running on this task.",
+			"runButtonMenu": "Run button"
 		}
 	},
 	"invitations": {
