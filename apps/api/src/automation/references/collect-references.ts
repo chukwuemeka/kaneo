@@ -7,6 +7,8 @@ export type AutomationReferences = {
   columnIds: Set<string>;
   labelIds: Set<string>;
   fieldIds: Set<string>;
+  // Fields a sort reads, which must also be number fields.
+  numberFieldIds: Set<string>;
   userIds: Set<string>;
   projectIds: Set<string>;
   integrationIds: Set<string>;
@@ -19,6 +21,7 @@ export function collectReferences(
     columnIds: new Set(),
     labelIds: new Set(),
     fieldIds: new Set(),
+    numberFieldIds: new Set(),
     userIds: new Set(),
     projectIds: new Set(),
     integrationIds: new Set(),
@@ -62,6 +65,8 @@ export function collectReferences(
       case "sort_column":
         add(refs.columnIds, action.columnId);
         add(refs.fieldIds, action.fieldId);
+        if (action.by === "custom_field")
+          add(refs.numberFieldIds, action.fieldId);
         break;
       case "add_label":
       case "remove_label":

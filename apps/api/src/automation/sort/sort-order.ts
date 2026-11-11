@@ -16,8 +16,9 @@ export type SortableTask = {
 function sortKey(task: SortableTask, by: SortBy): number | null {
   switch (by) {
     case "due_date":
-      // Due dates are stored as the start of their day, so tasks due the same
-      // day compare equal and keep their current order.
+      // Due dates are stored as the member's local midnight for that day, so
+      // tasks set by the same member for the same day compare equal and keep
+      // their current order. Members in other time zones store other instants.
       return task.dueDate ? task.dueDate.getTime() : null;
     case "priority": {
       const rank = VALID_PRIORITIES.indexOf(
