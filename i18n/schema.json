@@ -14603,9 +14603,18 @@
 					"properties": {
 						"byRule": {
 							"type": "string"
+						},
+						"viaButton": {
+							"type": "string"
+						},
+						"triggeredBy": {
+							"type": "string"
+						},
+						"byDueDate": {
+							"type": "string"
 						}
 					},
-					"required": ["byRule"]
+					"required": ["byRule", "viaButton", "triggeredBy", "byDueDate"]
 				}
 			},
 			"required": [
@@ -17478,6 +17487,9 @@
 								},
 								"viewRun": {
 									"type": "string"
+								},
+								"noMatches": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -17489,8 +17501,15 @@
 								"tooMany",
 								"rateLimited",
 								"unknownError",
-								"viewRun"
+								"viewRun",
+								"noMatches"
 							]
+						},
+						"boardLoading": {
+							"type": "string"
+						},
+						"noVisibleTasks": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -17505,7 +17524,9 @@
 						"noBoardButtons",
 						"reason",
 						"confirm",
-						"toast"
+						"toast",
+						"boardLoading",
+						"noVisibleTasks"
 					]
 				}
 			},

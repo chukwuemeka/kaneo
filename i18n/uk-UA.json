@@ -3673,7 +3673,10 @@
 		"created": "створив це завдання",
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
 		"automation": {
-			"byRule": "· by rule {{rule}}"
+			"byRule": "· by rule {{rule}}",
+			"byDueDate": "· due date",
+			"triggeredBy": "· triggered by {{user}}",
+			"viaButton": "via {{button}}"
 		}
 	},
 	"tasks": {
@@ -4351,8 +4354,11 @@
 				"succeededBoard_other": "{{name}} ran on {{count}} tasks",
 				"tooMany": "This button matches more than {{limit}} tasks. Narrow the filter and try again.",
 				"unknownError": "Something went wrong. Try again.",
-				"viewRun": "View run"
-			}
+				"viewRun": "View run",
+				"noMatches": "{{name}} didn't run: no tasks on the board match its conditions."
+			},
+			"boardLoading": "The board is still loading.",
+			"noVisibleTasks": "No tasks on the board match the current filter."
 		}
 	},
 	"invitations": {
