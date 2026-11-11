@@ -12,6 +12,7 @@ import {
   HoverCardTrigger,
 } from "../ui/preview-card";
 import { TimelineContent, TimelineItem } from "../ui/timeline";
+import { automationAttribution } from "./automation-attribution";
 import CommentCard from "./comment-card";
 import { isCommentActivity } from "./utils";
 
@@ -470,6 +471,7 @@ function Activity({
   }
 
   const isCreated = ["create", "created", "task"].includes(activity.type);
+  const rule = automationAttribution(activity.eventData);
 
   return (
     <TimelineItem
@@ -484,12 +486,21 @@ function Activity({
         )}
       </span>
       <TimelineContent className="min-w-0 flex-1 text-[13px] text-foreground leading-5">
-        <UserHoverName user={user || null} fallbackName={actorName} />{" "}
+        {rule && !user ? (
+          <span className="font-medium text-foreground/85">{rule}</span>
+        ) : (
+          <UserHoverName user={user || null} fallbackName={actorName} />
+        )}{" "}
         {renderActivityContent({
           activity,
           workspaceUsers: workspaceUsers as WorkspaceUser[] | undefined,
           t,
         })}{" "}
+        {rule && user && (
+          <span className="text-muted-foreground">
+            {t("activity:automation.byRule", { rule })}{" "}
+          </span>
+        )}
         <span className="whitespace-nowrap text-muted-foreground/60 text-xs">
           · {formatRelativeTime(activity.createdAt)}
         </span>
