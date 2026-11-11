@@ -1,5 +1,7 @@
 import { and, eq, inArray, isNotNull, max, notInArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { publishAutomationChanged } from "../../automation/publish-automation-changed";
+import { disableAutomationsUsingWorkspaceIds } from "../../automation/references/disable-stale-automations";
 import createActivities from "../../activity/controllers/create-activities";
 import db from "../../database";
 import {
@@ -245,6 +247,8 @@ async function moveProject(
         ),
       );
 
+    await disableAutomationsUsingWorkspaceIds(tx, id);
+
     // Keep history atomic with the move while bounding each insert's size.
     await createActivities(
       unassigned.map((task) => ({
@@ -264,6 +268,7 @@ async function moveProject(
 
   await publishEvent("integration.sync_labels_changed", { projectId: id });
   await publishEvent("project.updated", { projectId: id });
+  await publishAutomationChanged(id);
 
   if (unassignedTasks.length > 0) {
     await publishEvent("task.bulk_unassigned", {

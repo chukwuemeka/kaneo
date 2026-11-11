@@ -98,6 +98,19 @@ describe("MCP tool catalog", () => {
     expect(lastRequest().url).toBe("http://api.test/api/column/p1");
   });
 
+  it("lists a project's automations, optionally by kind", async () => {
+    await call("list_project_automations", { projectId: "p1" });
+    expect(lastRequest().url).toBe("http://api.test/api/automation/project/p1");
+
+    await call("list_project_automations", {
+      projectId: "p1",
+      kind: "manual_card",
+    });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/automation/project/p1?kind=manual_card",
+    );
+  });
+
   it("reads custom field definitions and task values", async () => {
     await call("list_project_custom_fields", { projectId: "p1" });
     expect(lastRequest().url).toBe(

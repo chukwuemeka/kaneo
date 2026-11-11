@@ -719,6 +719,30 @@ export function registerTools(
       ),
   );
 
+  // A tool to run a card button waits for POST /automation/{id}/run (WS-5).
+  registerTool(
+    "list_project_automations",
+    {
+      description:
+        "List a project's automations in display order: event rules, card buttons (manual_card), board buttons (manual_board) and due-date commands (due_relative), each with its trigger, conditions and actions.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        kind: z
+          .enum(["event", "manual_card", "manual_board", "due_relative"])
+          .optional()
+          .describe("Only return automations of this kind"),
+      }),
+    },
+    async (args) => {
+      const qs = args.kind ? `?kind=${args.kind}` : "";
+      return run(() =>
+        client.json(
+          `/api/automation/project/${encodeURIComponent(args.projectId)}${qs}`,
+        ),
+      );
+    },
+  );
+
   registerTool(
     "list_project_custom_fields",
     {

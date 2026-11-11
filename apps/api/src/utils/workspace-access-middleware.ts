@@ -14,6 +14,7 @@ type LookupResource =
   | "comment"
   | "column"
   | "workflowRule"
+  | "automation"
   | "customField";
 
 type WorkspaceIdSource =
@@ -43,6 +44,7 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
   comment: "Comment not found",
   column: "Column not found",
   workflowRule: "Workflow rule not found",
+  automation: "Automation not found",
   customField: "Custom field not found",
 };
 
@@ -307,20 +309,22 @@ async function lookupScope(
       return column ?? null;
     }
 
-    case "workflowRule": {
-      const [workflowRule] = await db
+    // Workflow rules now live in the automation table (shim for one release).
+    case "workflowRule":
+    case "automation": {
+      const [automation] = await db
         .select({
           workspaceId: schema.projectTable.workspaceId,
           projectId: schema.projectTable.id,
         })
-        .from(schema.workflowRuleTable)
+        .from(schema.automationTable)
         .innerJoin(
           schema.projectTable,
-          eq(schema.workflowRuleTable.projectId, schema.projectTable.id),
+          eq(schema.automationTable.projectId, schema.projectTable.id),
         )
-        .where(eq(schema.workflowRuleTable.id, id))
+        .where(eq(schema.automationTable.id, id))
         .limit(1);
-      return workflowRule ?? null;
+      return automation ?? null;
     }
 
     case "customField": {
@@ -429,6 +433,11 @@ export const workspaceAccess = {
         { type: "lookup", resource: "workflowRule", idKey },
         { type: "query", key: "workspaceId" },
       ],
+    }),
+
+  fromAutomation: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "automation", idKey }],
     }),
 
   fromCustomField: (idKey = "id") =>

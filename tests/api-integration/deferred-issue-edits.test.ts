@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
+import { migrateWorkflowRules } from "../../apps/api/src/migrations/workflow-rule-migration";
 import { publishEvent } from "../../apps/api/src/events";
 import {
   deferIssueEdit,
@@ -2361,6 +2362,7 @@ it.each(["github", "gitea"])(
       eventType: "issue_closed",
       columnId: finalColumn.id,
     });
+    await migrateWorkflowRules();
     await db
       .update(schema.taskTable)
       .set({ status: "released", columnId: finalColumn.id })

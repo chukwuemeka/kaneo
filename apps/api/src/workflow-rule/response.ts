@@ -14,6 +14,10 @@ export const workflowRuleSchema = z
     columnId: z.string().openapi({
       description: "The column tasks are moved to when the event fires.",
     }),
+    enabled: z.boolean().openapi({
+      description:
+        "Disabled rules do not move tasks. Saving the rule re-enables it.",
+    }),
     columnName: z.string().nullable(),
     columnSlug: z.string().nullable(),
     createdAt: responseTimestamp,
@@ -30,6 +34,7 @@ export const workflowRuleRowSchema = z
     integrationType: z.string(),
     eventType: z.string(),
     columnId: z.string(),
+    enabled: z.boolean(),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })
