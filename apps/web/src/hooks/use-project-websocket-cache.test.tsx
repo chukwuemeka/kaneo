@@ -211,6 +211,20 @@ describe("board realtime races", () => {
       queryKey: ["tasks", "p"],
     });
   });
+
+  it("refreshes open task details named by a batched update", () => {
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASK_UPDATED", { taskId: "", taskIds: ["a", "b"] });
+    for (const id of ["a", "b"]) {
+      expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ["task", id],
+      });
+      expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ["activities", id],
+      });
+    }
+    expect(mocks.getTask).not.toHaveBeenCalled();
+  });
 });
 
 it("reconciles the initial handshake after active pagination completes", async () => {

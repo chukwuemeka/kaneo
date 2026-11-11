@@ -76,6 +76,7 @@ export function useProjectWebSocket(projectId: string) {
     function invalidateDetails(message: {
       type: string;
       taskId?: string;
+      taskIds?: string[];
       sourceTaskId?: string;
       targetTaskId?: string;
       linksChanged?: boolean;
@@ -129,6 +130,12 @@ export function useProjectWebSocket(projectId: string) {
         queryClient.invalidateQueries({
           queryKey: ["task", message.taskId],
         });
+        // A board automation run sends one message for all the tasks it
+        // changed; refresh any of them open in task detail.
+        for (const taskId of message.taskIds ?? []) {
+          queryClient.invalidateQueries({ queryKey: ["task", taskId] });
+          queryClient.invalidateQueries({ queryKey: ["activities", taskId] });
+        }
       }
 
       if (message.type === "TASK_LABEL_UPDATED") {

@@ -903,6 +903,16 @@ export function broadcastToProject(
       ...message,
       ...(previous?.message.linksChanged ? { linksChanged: true } : {}),
       ...(previous?.message.taskTitleChanged ? { taskTitleChanged: true } : {}),
+      ...(previous?.message.taskIds || message.taskIds
+        ? {
+            taskIds: [
+              ...new Set([
+                ...(previous?.message.taskIds ?? []),
+                ...(message.taskIds ?? []),
+              ]),
+            ],
+          }
+        : {}),
     },
     excludeInitiatorId,
   });
@@ -1050,14 +1060,15 @@ subscribeToEvent<{
 });
 
 // One refresh for a board automation run instead of a message per task.
-subscribeToEvent<{ projectId: string }>(
+subscribeToEvent<{ projectId: string; taskIds?: string[] }>(
   "tasks.batch_updated",
-  async ({ projectId }) => {
+  async ({ projectId, taskIds }) => {
     if (!projectId) return;
     broadcastToProject(projectId, {
       type: "TASK_UPDATED",
       projectId,
       taskId: "",
+      taskIds: taskIds ?? [],
     });
   },
 );
