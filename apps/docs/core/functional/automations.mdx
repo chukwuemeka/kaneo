@@ -3,7 +3,7 @@ title: "Automations"
 description: "Run steps on tasks automatically when something happens, when a due date approaches, or when someone clicks a button."
 ---
 
-Automations belong to a project. Open **Settings → Projects**, select a project, and choose **Automations** to add, edit, reorder, turn off, or delete them, and to see the run log. Runs are kept for 30 days.
+Automations belong to a project. Open **Settings → Projects**, select a project, and choose **Automations** to add, edit, reorder, turn off, or delete them, and to see the run log.
 
 ## How an automation works
 
@@ -87,7 +87,9 @@ Every column, label, custom field, member, and integration an automation uses mu
 ## Permissions
 
 - Creating, editing, reordering, turning off, and deleting automations needs permission to update the project. Anyone who can see the project can see its automations and run log.
-- Running a button needs read access to the project, and then permission for **every step** it takes. Kaneo checks the clicker's own permissions, including an API key's scopes, each time it runs. A button with a step the member cannot perform is shown disabled with the reason, and the API refuses it with `403`.
+- Running a button needs read access to the project, and then permission for **every step** it takes. Kaneo checks the clicker's own permissions each time it runs. A button with a step the member cannot perform is shown disabled with the reason, and the API refuses it with `403`.
+- An API key can run a button through `POST /api/automation/{id}/run` when its scopes include `project:read` and the permission each step needs, such as `task:update` to move a task or `label:update` to add a label. The key's owner must have those permissions too.
+- The run endpoint answers `400` when the automation is not a button, is turned off, or is given a task, column, or label outside its project, and when a board button would match more than 500 tasks.
 - A rule acts as the member whose change triggered it. Due-date rules and repository events act as the rule's author. That member must still have access to the project when it runs, or the run fails.
 
 ## The loop guard
@@ -102,7 +104,7 @@ One automation's change can trigger other rules, up to three levels deep. A chai
 
 ## Send email, chat messages, and webhooks
 
-Outbound steps are queued and sent in the background, so a slow server never holds up the change that triggered them. A failed attempt is retried after 5 seconds and again after 30 seconds, three attempts in all; the run log shows queued, delivered, and failed steps.
+Outbound steps are queued and sent in the background, so a slow server never holds up the change that triggered them. Temporary failures are retried after 5 seconds and again after 30 seconds, three attempts in all: network errors, timeouts, temporary SMTP failures, and HTTP `408`, `429`, and `5xx` responses. Anything else, such as a `4xx` response or a rejected address, fails at once. The run log shows queued, delivered, and failed steps.
 
 - **Send email** needs [SMTP configured](/core/installation/environment-variables) on the instance. Without it the step is skipped and the run log says why. Email goes only to workspace members (the assignee or members you pick), and Kaneo checks again when sending that each one can still see the project.
 - **Post to channel** uses a Slack, Discord, Mattermost, or Telegram integration [already connected](/core/integrations/index) to the project. Its credentials are read when sending. Task titles and names are escaped, so they cannot mention everyone or add formatting.
@@ -136,7 +138,7 @@ Each request carries these headers:
 
 | Header | Value |
 |---|---|
-| `x-kaneo-timestamp` | When this attempt was signed |
+| `x-kaneo-timestamp` | When this attempt was signed, in Unix seconds |
 | `x-kaneo-signature` | `sha256=` and the hex HMAC-SHA256 of `<timestamp>.<raw body>`, keyed with the automation's secret |
 | `x-kaneo-delivery` | A delivery ID that stays the same across retries |
 
@@ -149,8 +151,12 @@ To verify a request in Node.js:
 ```js
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+const MAX_AGE_SECONDS = 5 * 60;
+
 function isFromKaneo(rawBody, headers, secret) {
   const timestamp = headers["x-kaneo-timestamp"];
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(age) || age > MAX_AGE_SECONDS) return false;
   const expected = `sha256=${createHmac("sha256", secret)
     .update(`${timestamp}.${rawBody}`)
     .digest("hex")}`;
@@ -162,7 +168,7 @@ function isFromKaneo(rawBody, headers, secret) {
 }
 ```
 
-Read the raw body before parsing the JSON, and reject requests whose timestamp is too old for your needs.
+Read the raw body before parsing the JSON. Each retry is signed with a fresh timestamp, so the age check does not reject retries.
 
 ### Which URLs are allowed
 
@@ -181,6 +187,6 @@ Docker Compose and the Helm chart need no new settings. Set `NOTIFICATION_SECRET
 
 ## Upgrading from workflow rules
 
-- The upgrade adds migrations `0074_automation` and `0075_automation_delivery`, which only create new tables. They run when the API starts.
+- The upgrade adds migrations `0074_automation` and `0075_automation_delivery`, which only add new tables; existing tables are untouched. They run when the API starts.
 - On first start, Kaneo copies each repository workflow rule into an equivalent rule, keeping its ID. Nothing changes for your boards, and the old `workflow_rule` table is left in place.
 - The `/api/workflow-rule` API still works but now reads and writes automations. It is deprecated and will be removed in the next release; move scripts to `/api/automation`.
