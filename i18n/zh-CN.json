@@ -1485,21 +1485,6 @@
 			"import": "导入",
 			"importDescription": "从之前导出的文件中添加任务。"
 		},
-		"workflowEditor": {
-			"toastError": "更新规则失败",
-			"events": {
-				"branch_push": "分支已推送",
-				"pr_opened": "PR 已开启",
-				"pr_merged": "PR 已合并",
-				"issue_opened": "Issue 已开启",
-				"issue_closed": "Issue 已关闭"
-			},
-			"connectMore": "在<link>集成</link>中连接 {{providers}}，也可以为它们设置自动化。",
-			"dontMove": "不移动",
-			"emptyDescription": "自动化需要先连接 GitHub、Gitea 或 GitLab 仓库。",
-			"emptyTitle": "没有已连接的仓库",
-			"openIntegrations": "打开集成"
-		},
 		"externalLinks": {
 			"resources": "资源",
 			"issue": "议题",
@@ -2788,6 +2773,347 @@
 			"title": "Webhooks",
 			"url": "URL",
 			"save": "Save"
+		},
+		"automations": {
+			"actions": {
+				"addComment": "add a comment",
+				"addLabel": "add label",
+				"allColumns": "every column",
+				"assignToActor": "whoever triggered it",
+				"callWebhook": "call a webhook",
+				"clearDueDate": "clear the due date",
+				"createLinkedTask": "create a linked task",
+				"createSubtask": "create a subtask",
+				"dueFrom": {
+					"dueDate": "from the due date",
+					"now": "from now"
+				},
+				"dueModes": {
+					"absolute": "Fixed date",
+					"relative": "Relative"
+				},
+				"emptyValue": "empty",
+				"logTime": "log time",
+				"minutes": "{{count}} min",
+				"moveToColumn": "move to",
+				"noChannel": "Connect a chat integration to this project to use this step.",
+				"notifyMembers": "notify",
+				"now": "now",
+				"postToChannel": "post to",
+				"recipients": {
+					"assignee": "the assignee",
+					"members": "specific members",
+					"watchers": "watchers"
+				},
+				"relations": {
+					"blocks": "blocks",
+					"related": "related to"
+				},
+				"removeLabel": "remove label",
+				"sendEmail": "send email to",
+				"setAssignee": "assign to",
+				"setCustomField": "set {{field}} to",
+				"setCustomFieldLabel": "set custom field",
+				"setDueDate": "set due date to",
+				"setPriority": "set priority to",
+				"smtpMissing": "Email isn't configured on this instance, so this step will be skipped.",
+				"sortBy": {
+					"createdAt": "by date created",
+					"customField": "by {{field}}",
+					"customFieldOption": "by a number field",
+					"dueDate": "by due date",
+					"priority": "by priority"
+				},
+				"sortColumn": "sort",
+				"sortDirection": {
+					"asc": "ascending",
+					"desc": "descending"
+				},
+				"unassign": "unassign everyone"
+			},
+			"builder": {
+				"actionType": "Action",
+				"addAction": "Add action",
+				"addCondition": "Add condition",
+				"amount": "Amount",
+				"and": "and",
+				"anyColumn": "any column",
+				"button": "Button",
+				"buttonLabel": "Label",
+				"cancel": "Cancel",
+				"conditionType": "Condition",
+				"description": "Read the automation as a sentence: when it runs, what must be true, and what it does.",
+				"direction": "Before or after",
+				"editTitle": "Edit automation",
+				"event": "Event",
+				"if": "If",
+				"insertVariable": "Insert",
+				"moveActionDown": "Move step down",
+				"moveActionUp": "Move step up",
+				"name": "Name",
+				"namePlaceholder": "Defaults to the sentence below",
+				"newTitle": {
+					"dueRelative": "New due date rule",
+					"event": "New rule",
+					"manualBoard": "New board button",
+					"manualCard": "New card button"
+				},
+				"pick": "Pick…",
+				"preview": "Preview",
+				"provider": "Repository",
+				"removeAction": "Remove action",
+				"removeCondition": "Remove condition",
+				"runsOnHint": "Board buttons run on the tasks matching the board's filter.",
+				"save": "Save",
+				"search": "Search…",
+				"step": "Step {{number}}",
+				"then": "Then",
+				"triggerType": "Trigger",
+				"unit": "Unit",
+				"validation": {
+					"labelRequired": "Give the button a label",
+					"noActions": "Add at least one action",
+					"offsetRequired": "Enter how long before or after",
+					"pickColumn": "Pick a column",
+					"recipientsRequired": "Choose at least one recipient",
+					"required": "Pick a value",
+					"textRequired": "Enter the text",
+					"urlInvalid": "Enter an http or https URL"
+				},
+				"when": "When"
+			},
+			"conditions": {
+				"assigneeIs": "assignee is",
+				"columnIs": "column is",
+				"columnIsFinal": "is in a final column",
+				"columnIsNot": "column is not",
+				"customFieldEmpty": "{{field}} is empty",
+				"customFieldEmptyLabel": "custom field is empty",
+				"customFieldEquals": "{{field}} is",
+				"customFieldEqualsLabel": "custom field is",
+				"dueDateSet": "has a due date",
+				"dueWithin": "is due within {{count}} days",
+				"dueWithinLabel": "is due within",
+				"finalChoice": {
+					"no": "not a final column",
+					"yes": "a final column"
+				},
+				"hasLabel": "has label",
+				"isOverdue": "is overdue",
+				"isUnassigned": "is unassigned",
+				"lacksLabel": "doesn't have label",
+				"notByAutomation": "not triggered by an automation",
+				"notInFinalColumn": "is not in a final column",
+				"priorityIs": "priority is",
+				"triggeredBy": "triggered by"
+			},
+			"create": {
+				"boardButton": "New board button",
+				"cardButton": "New card button",
+				"dueDate": "New due date rule",
+				"fromTemplate": "Start from a template",
+				"rule": "New rule"
+			},
+			"deleteDialog": {
+				"cancel": "Cancel",
+				"confirm": "Delete",
+				"description": "Its run history is deleted too.",
+				"title": "Delete \"{{name}}\"?"
+			},
+			"description": "Automate routine changes in this project.",
+			"empty": {
+				"boardButtonsDescription": "Board buttons run steps on many tasks at once, like sorting a column.",
+				"boardButtonsTitle": "No board buttons yet",
+				"cardButtonsDescription": "Card buttons run a set of steps on one task with a click.",
+				"cardButtonsTitle": "No card buttons yet",
+				"dueDateDescription": "Due date rules act before or after a task is due.",
+				"dueDateTitle": "No due date rules yet",
+				"rulesDescription": "Rules change tasks for you when something happens.",
+				"rulesTitle": "No rules yet"
+			},
+			"fields": {
+				"body": "Body",
+				"comment": "Comment",
+				"date": "Date",
+				"days": "Days",
+				"dueMode": "Due date",
+				"field": "Field",
+				"message": "Message",
+				"minutes": "Minutes",
+				"note": "Note (optional)",
+				"recipients": "Recipients",
+				"relation": "Relation",
+				"sortDirection": "Direction",
+				"sortField": "Sort by",
+				"subject": "Subject",
+				"title": "Title",
+				"url": "Webhook URL",
+				"value": "Value"
+			},
+			"loadError": "Couldn't load automations.",
+			"orderHint": "Rules with the same trigger run top to bottom.",
+			"readOnly": "You can view automations. Ask a project admin to change them.",
+			"references": {
+				"channel": "channel",
+				"column": "column",
+				"field": "field",
+				"label": "label",
+				"member": "member"
+			},
+			"retry": "Try again",
+			"row": {
+				"delete": "Delete",
+				"dragHandle": "Reorder {{name}}",
+				"duplicate": "Duplicate",
+				"duplicateName": "{{name}} (copy)",
+				"edit": "Edit",
+				"enable": "Enable {{name}}",
+				"menu": "Actions for {{name}}",
+				"missingReference": "Missing {{thing}}",
+				"moved": "{{name}} moved to position {{position}}",
+				"reorderHint": "Use Alt and the arrow keys to move this automation.",
+				"repositoryDisconnected": "Repository disconnected",
+				"viewRuns": "View runs"
+			},
+			"runLog": {
+				"allAutomations": "All automations",
+				"anyStatus": "Any status",
+				"byDueDate": "due date",
+				"byUser": "by {{name}}",
+				"description": "Recent runs of this project's automations, newest first.",
+				"empty": "No runs yet.",
+				"filterAutomation": "Automation",
+				"filterStatus": "Status",
+				"hiddenTask": "a task",
+				"loadError": "Couldn't load the run log.",
+				"loadMore": "Load more",
+				"loopStopped": "Stopped: this would start a loop.",
+				"retention": "Runs are kept for 30 days.",
+				"showSteps": "Show steps",
+				"skipped": "Skipped: conditions didn't match.",
+				"status": {
+					"failed": "Failed",
+					"loop_stopped": "Stopped",
+					"skipped": "Skipped",
+					"succeeded": "Succeeded"
+				},
+				"stepFailed": "Step {{step}} of {{total}} failed: {{error}}",
+				"stepStatus": {
+					"failed": "Failed",
+					"skipped": "Skipped",
+					"succeeded": "Done"
+				},
+				"taskCount_other": "{{count}} tasks",
+				"title": "Run log"
+			},
+			"sentence": {
+				"if": "if {{conditions}}",
+				"joinAnd": "and",
+				"then": "then {{actions}}",
+				"when": "when {{trigger}}"
+			},
+			"tabs": {
+				"boardButtons": "Board buttons",
+				"cardButtons": "Card buttons",
+				"dueDate": "Due date",
+				"label": "Automation types",
+				"rules": "Rules"
+			},
+			"templates": {
+				"boardSortDue": "Sort a column by due date",
+				"boardSortPriority": "Sort a column by priority",
+				"buttonDone": "Done: move to a final column and unassign",
+				"buttonEscalate": "Escalate: set Urgent, add a label, notify",
+				"buttonStart": "Start: move to In progress and assign to me",
+				"commentNotifyAssignee": "Comment added → notify the assignee",
+				"content": {
+					"commentMessage": "New comment on {{task.title}}.",
+					"doneLabel": "Done",
+					"dueSoonMessage": "{{task.title}} is due in 2 days.",
+					"dueTodayMessage": "{{task.title}} is due today: {{task.url}}",
+					"escalateLabel": "Escalate",
+					"escalateMessage": "{{task.title}} was escalated.",
+					"overdueComment": "This task is overdue.",
+					"startLabel": "Start",
+					"urgentMessage": "{{task.title}} is now urgent."
+				},
+				"createdAssignCreator": "Task created → assign to creator",
+				"doneRemoveLabel": "Moved to a final column → remove a label",
+				"doneUnassign": "Moved to a final column → unassign everyone",
+				"dueSoonNotify": "Due in 2 days → notify the assignee",
+				"dueTodayChat": "Due today → post to chat",
+				"overdueEscalate": "1 day overdue → set High and comment",
+				"prMergedMove": "Pull request merged → move to a final column",
+				"title": "Start from a template",
+				"urgentNotify": "Priority set to Urgent → notify members"
+			},
+			"title": "Automations",
+			"toast": {
+				"deleted": "Automation deleted",
+				"disabled": "{{name}} turned off",
+				"enabled": "{{name}} turned on",
+				"error": "Failed to update automation",
+				"saved": "Automation saved"
+			},
+			"triggers": {
+				"after": "after",
+				"before": "before",
+				"commentCreated": "a comment is added",
+				"dueDate": "the due date",
+				"integration": "{{event}} ({{provider}})",
+				"integrationEvents": {
+					"branch_push": "a branch is pushed",
+					"issue_closed": "an issue is closed",
+					"issue_opened": "an issue is opened",
+					"pr_merged": "a pull request is merged",
+					"pr_opened": "a pull request is opened"
+				},
+				"movedFrom": "from",
+				"movedTo": "to",
+				"offset": "{{count}} {{unit}} {{direction}} {{base}}",
+				"providers": {
+					"gitea": "Gitea",
+					"github": "GitHub",
+					"gitlab": "GitLab"
+				},
+				"repositoryEvent": "something happens in a repository",
+				"subtaskAdded": "a related task is added",
+				"taskAssigneeChanged": "a task's assignee changes",
+				"taskCreated": "a task is created",
+				"taskDueDateChanged": "a task's due date changes",
+				"taskLabelAssigned": "a label is added",
+				"taskLabelUnassigned": "a label is removed",
+				"taskMoved": "a task is moved",
+				"taskPriorityChanged": "a task's priority changes",
+				"taskStatusChanged": "a task's status changes",
+				"units": {
+					"days": "days",
+					"hours": "hours",
+					"minutes": "minutes",
+					"weeks": "weeks"
+				}
+			},
+			"variables": {
+				"actorName": "Who triggered it",
+				"taskNumber": "Task number",
+				"taskTitle": "Task title",
+				"taskUrl": "Task link"
+			},
+			"viewRunLog": "View run log",
+			"webhookSecret": {
+				"confirm": "Create secret",
+				"confirmDescription": "The current secret stops working right away. Update the receiving service with the new one.",
+				"confirmTitle": "Create a new signing secret?",
+				"copied": "Secret copied",
+				"copy": "Copy secret",
+				"description": "Webhook requests are signed with this secret in the x-kaneo-signature header. Calls fail until a secret exists.",
+				"done": "Done",
+				"error": "Couldn't create the signing secret",
+				"rotate": "Create new secret",
+				"saveFirst": "Save the automation, then create its signing secret.",
+				"shownOnce": "Copy this secret now. It won't be shown again.",
+				"title": "Signing secret"
+			}
 		}
 	},
 	"navigation": {
