@@ -20127,6 +20127,79 @@
 								"editTitle",
 								"addDescription"
 							]
+						},
+						"automationButtons": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"runButton": {
+									"type": "string"
+								},
+								"reason": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"disabled": {
+											"type": "string"
+										},
+										"unsupported": {
+											"type": "string"
+										},
+										"permission": {
+											"type": "string"
+										}
+									},
+									"required": ["disabled", "unsupported", "permission"]
+								},
+								"confirm": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										},
+										"run": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "description", "run"]
+								},
+								"toast": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"succeeded": {
+											"type": "string"
+										},
+										"failed": {
+											"type": "string"
+										},
+										"failedRun": {
+											"type": "string"
+										},
+										"skipped": {
+											"type": "string"
+										},
+										"loopStopped": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"succeeded",
+										"failed",
+										"failedRun",
+										"skipped",
+										"loopStopped"
+									]
+								}
+							},
+							"required": ["label", "runButton", "reason", "confirm", "toast"]
 						}
 					},
 					"required": [
@@ -20140,7 +20213,8 @@
 						"time",
 						"activity",
 						"menu",
-						"screen"
+						"screen",
+						"automationButtons"
 					]
 				},
 				"workspaceNew": {

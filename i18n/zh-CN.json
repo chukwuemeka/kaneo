@@ -5294,6 +5294,27 @@
 				"stop": "停止",
 				"title": "工时",
 				"total": "共 {{duration}}"
+			},
+			"automationButtons": {
+				"confirm": {
+					"description": "This changes this task in ways that can't be undone automatically.",
+					"run": "Run",
+					"title": "Run \"{{name}}\"?"
+				},
+				"label": "Buttons",
+				"reason": {
+					"disabled": "This button is turned off.",
+					"permission": "You don't have permission to run every step of this button.",
+					"unsupported": "This button has a step that isn't supported yet."
+				},
+				"runButton": "Run button: {{name}}",
+				"toast": {
+					"failed": "{{name}} stopped at step {{step}}: {{error}}",
+					"failedRun": "{{name}} didn't finish: {{error}}",
+					"loopStopped": "{{name}} stopped: it would start a loop.",
+					"skipped": "{{name}} didn't run: conditions didn't match.",
+					"succeeded": "{{name}} ran"
+				}
 			}
 		},
 		"taskFields": {
