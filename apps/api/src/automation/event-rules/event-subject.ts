@@ -1,18 +1,13 @@
+import {
+  SIMPLE_TRIGGER_EVENTS,
+  type SimpleTriggerEvent,
+} from "../definition/triggers/event-names";
+
 // Kaneo events an event rule can react to. `task.status_changed` also drives
 // `task.moved` rules: a status is the slug of the task's column.
-export const SUBSCRIBED_EVENTS = [
-  "task.created",
-  "task.status_changed",
-  "task.assignee_changed",
-  "task.priority_changed",
-  "task.due_date_changed",
-  "task.label_assigned",
-  "task.label_unassigned",
-  "comment.created",
-  "task-relation.created",
-] as const;
+export const SUBSCRIBED_EVENTS = SIMPLE_TRIGGER_EVENTS;
 
-export type SubscribedEvent = (typeof SUBSCRIBED_EVENTS)[number];
+export type SubscribedEvent = SimpleTriggerEvent;
 
 /** What a published event tells the subscriber, read from its payload. */
 export type EventSubject = {
