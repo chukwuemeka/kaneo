@@ -1,9 +1,13 @@
-import { currentAutomationChain, eventContext } from "../../events";
+import {
+  currentAutomationChain,
+  eventContext,
+  publishEvent,
+} from "../../events";
 import { evaluateConditions } from "../evaluate-conditions";
 import type { AutomationRunStatus, AutomationStepResult } from "../run-status";
 import { firstDeniedAction, firstUnsupportedAction } from "./denied-action";
 import { executorFor } from "./executors";
-import { loadConditionTask } from "./load-condition-task";
+import { loadConditionTasks } from "./load-condition-task";
 import { loopStopReason } from "./loop-guard";
 import { memberPermissionChecker } from "./member-permissions";
 import { recordRun } from "./record-run";
@@ -155,9 +159,11 @@ export async function runAutomation(
   if (!isBoard && tasks.length === 0)
     return finish("failed", [], "Task not found");
 
+  const subjects = await loadConditionTasks(tasks, workspaceId);
   const matching: TaskRow[] = [];
   for (const task of tasks) {
-    const subject = await loadConditionTask(task, workspaceId);
+    const subject = subjects.get(task.id);
+    if (!subject) continue;
     const matches = evaluateConditions(subject, automation.conditions, {
       now,
       triggeredByUserId,
@@ -194,13 +200,25 @@ export async function runAutomation(
       name: automation.name,
       chain: [...chain, automation.id],
     },
+    // Board runs send one WebSocket refresh at the end, not one per task.
+    batchBroadcast: isBoard,
   };
 
   const stepResults: AutomationStepResult[] = [];
-  let processed = 0;
+  const processedIds: string[] = [];
+  const contextFor = (task: TaskRow): ExecutorContext => ({
+    task,
+    automation,
+    workspaceId,
+    actingUserId,
+    runnerUserId,
+    now,
+    vars: taskVariables(task, workspaceId, actorName),
+  });
   const failure = await eventContext.run(store, async () => {
+    let last: TaskRow | undefined;
     for (const initial of matching) {
-      processed += 1;
+      processedIds.push(initial.id);
       let task = initial;
       for (const [index, action] of automation.actions.entries()) {
         const step = {
@@ -211,15 +229,9 @@ export async function runAutomation(
         // Checked before the run started.
         const executor = executorFor(action);
         if (!executor) throw new Error(`No executor for ${action.type}`);
-        const context: ExecutorContext = {
-          task,
-          automation,
-          workspaceId,
-          actingUserId,
-          runnerUserId,
-          now,
-          vars: taskVariables(task, workspaceId, actorName),
-        };
+        // Whole-run steps (sorting) run once, after every task's steps.
+        if (executor.scope === "run") continue;
+        const context = contextFor(task);
         try {
           const result = await executor.execute(action, context);
           stepResults.push(
@@ -250,9 +262,39 @@ export async function runAutomation(
         }
         task = fresh;
       }
+      last = task;
+    }
+
+    if (!last) return null;
+    for (const [index, action] of automation.actions.entries()) {
+      const executor = executorFor(action);
+      if (executor?.scope !== "run") continue;
+      try {
+        const result = await executor.execute(action, contextFor(last));
+        stepResults.push(
+          result.status === "skipped"
+            ? {
+                index,
+                type: action.type,
+                status: "skipped",
+                error: result.reason,
+              }
+            : { index, type: action.type, status: "succeeded" },
+        );
+      } catch (caught) {
+        const error = stepErrorMessage(caught);
+        stepResults.push({ index, type: action.type, status: "failed", error });
+        return error;
+      }
     }
     return null;
   });
+  const processed = processedIds.length;
+  if (isBoard && processed > 0)
+    await publishEvent("tasks.batch_updated", {
+      projectId: automation.projectId,
+      taskIds: processedIds,
+    });
 
   return finish(
     failure ? "failed" : "succeeded",

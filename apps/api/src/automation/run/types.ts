@@ -54,6 +54,9 @@ export const SUCCEEDED: ExecutorResult = { status: "succeeded" };
 export type ActionExecutor<A extends AutomationAction = AutomationAction> = {
   // Permissions a member needs to run this step from a button.
   permissions: (action: A) => PermissionMap;
+  // "run": the step acts on the whole board (sorting), so the runner calls it
+  // once after every task's other steps instead of once per task.
+  scope?: "task" | "run";
   execute: (action: A, context: ExecutorContext) => Promise<ExecutorResult>;
 };
 

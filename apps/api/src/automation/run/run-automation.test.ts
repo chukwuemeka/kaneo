@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { currentAutomationChain } from "../../events";
+import { currentAutomationChain, eventContext } from "../../events";
 import type { AutomationAction } from "../definition/actions";
 import { executorContext } from "./executors/test-context";
 import { runAutomation } from "./run-automation";
@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   recordRun: vi.fn(),
   can: vi.fn(),
   executors: new Map<string, ActionExecutor>(),
+  publishEvent: vi.fn(),
 }));
 vi.mock("./run-queries", () => mocks.queries);
 vi.mock("./record-run", () => ({ recordRun: mocks.recordRun }));
@@ -23,15 +24,25 @@ vi.mock("./member-permissions", () => ({
   memberPermissionChecker: async () => mocks.can,
 }));
 vi.mock("./load-condition-task", () => ({
-  loadConditionTask: async (task: TaskRow) => ({
-    columnId: task.columnId,
-    columnIsFinal: false,
-    labelIds: [],
-    assigneeId: task.userId,
-    priority: task.priority,
-    dueDate: task.dueDate,
-    customFieldValues: {},
-  }),
+  loadConditionTasks: async (tasks: TaskRow[]) =>
+    new Map(
+      tasks.map((task) => [
+        task.id,
+        {
+          columnId: task.columnId,
+          columnIsFinal: false,
+          labelIds: [],
+          assigneeId: task.userId,
+          priority: task.priority,
+          dueDate: task.dueDate,
+          customFieldValues: {},
+        },
+      ]),
+    ),
+}));
+vi.mock("../../events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../events")>()),
+  publishEvent: mocks.publishEvent,
 }));
 vi.mock("./executors", () => ({
   executorFor: (action: AutomationAction) => mocks.executors.get(action.type),
@@ -93,6 +104,58 @@ beforeEach(() => {
 });
 
 describe("runAutomation", () => {
+  it("sorts once, after every task's other steps, on board runs", async () => {
+    mocks.executors.set("sort_column", {
+      ...executor("sort"),
+      scope: "run",
+    });
+    const summary = await runAutomation(
+      automation(
+        [{ type: "sort_column", by: "due_date", direction: "asc" }, priority],
+        { kind: "manual_board" },
+      ),
+      { taskIds: ["a", "b"], actor: member },
+    );
+    expect(calls).toEqual([
+      "priority:a:user-1",
+      "priority:b:user-1",
+      "sort:b:user-1",
+    ]);
+    expect(summary.stepResults.at(-1)).toMatchObject({
+      index: 0,
+      type: "sort_column",
+      status: "succeeded",
+    });
+  });
+
+  it("sends one batched refresh for a board run", async () => {
+    let batched: unknown;
+    mocks.executors.set(
+      "set_priority",
+      executor("priority", () => {
+        batched = eventContext.getStore()?.batchBroadcast;
+      }),
+    );
+    await runAutomation(automation([priority], { kind: "manual_board" }), {
+      taskIds: ["a", "b"],
+      actor: member,
+    });
+    expect(batched).toBe(true);
+    expect(mocks.publishEvent).toHaveBeenCalledTimes(1);
+    expect(mocks.publishEvent).toHaveBeenCalledWith("tasks.batch_updated", {
+      projectId: "project-1",
+      taskIds: ["a", "b"],
+    });
+  });
+
+  it("does not batch card runs", async () => {
+    await runAutomation(automation([priority]), {
+      task: { id: "a" },
+      actor: member,
+    });
+    expect(mocks.publishEvent).not.toHaveBeenCalled();
+  });
+
   it("runs the steps in order and logs success", async () => {
     const summary = await runAutomation(automation([priority, unassign]), {
       task: { id: "task-1" },

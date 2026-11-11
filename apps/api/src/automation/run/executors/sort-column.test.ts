@@ -16,6 +16,7 @@ describe("sortColumn", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("sorts the project's column as the acting user", async () => {
+    sortColumns.mockResolvedValueOnce([{ id: "t", position: 0 }]);
     await sortColumn.execute(action, executorContext());
     expect(sortColumns).toHaveBeenCalledWith(
       {
@@ -29,16 +30,11 @@ describe("sortColumn", () => {
     );
   });
 
-  it("sorts once per run even when called for every task", async () => {
-    const now = new Date("2026-11-10T12:00:00.000Z");
-    const first = await sortColumn.execute(action, executorContext({ now }));
-    const second = await sortColumn.execute(
-      action,
-      executorContext({ now, task: { id: "task-2" } }),
-    );
-    expect(first.status).toBe("succeeded");
-    expect(second.status).toBe("skipped");
-    expect(sortColumns).toHaveBeenCalledTimes(1);
+  it("runs once per run and skips a column already in order", async () => {
+    expect(sortColumn.scope).toBe("run");
+    sortColumns.mockResolvedValueOnce([]);
+    const result = await sortColumn.execute(action, executorContext());
+    expect(result.status).toBe("skipped");
   });
 
   it("needs task update permission", () => {
