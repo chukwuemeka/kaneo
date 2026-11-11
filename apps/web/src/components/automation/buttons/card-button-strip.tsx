@@ -3,11 +3,12 @@ import { ChevronDown } from "lucide-react";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
+import { Menu, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { useAutomationButtons } from "@/hooks/queries/automation/use-automation-buttons";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { AutomationScopeContext } from "../references/automation-references";
 import { AutomationButtonChip } from "./automation-button-chip";
+import { ButtonMenuItem } from "./button-menu-item";
 import { ButtonRunConfirmDialog } from "./button-run-confirm-dialog";
 import { hasDestructiveStep } from "./needs-confirm";
 import { type PendingRun, useButtonRunner } from "./use-button-runner";
@@ -36,7 +37,7 @@ export function CardButtonStrip({
       hasDestructiveStep(button.actions, columns ?? []),
     [columns],
   );
-  const runner = useButtonRunner(projectId, shouldConfirm);
+  const runner = useButtonRunner(projectId, taskId, shouldConfirm);
 
   if (!buttons.length) return null;
 
@@ -79,18 +80,16 @@ export function CardButtonStrip({
             </MenuTrigger>
             <MenuPopup align="start">
               {overflow.map((button) => (
-                <MenuItem
+                <ButtonMenuItem
                   key={button.id}
-                  disabled={!button.state.canRun}
-                  title={
+                  label={button.name}
+                  hint={
                     button.state.canRun
-                      ? undefined
+                      ? null
                       : t(`${NS}.reason.${button.state.reason ?? "permission"}`)
                   }
-                  onClick={() => runButton(button)}
-                >
-                  {button.name}
-                </MenuItem>
+                  onRun={() => runButton(button)}
+                />
               ))}
             </MenuPopup>
           </Menu>

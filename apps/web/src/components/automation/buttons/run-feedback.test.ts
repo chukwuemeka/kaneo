@@ -72,7 +72,7 @@ describe("runErrorMessage", () => {
     );
     expect(
       runErrorMessage(
-        new HttpError(400, "Board runs are limited to 500 tasks"),
+        new HttpError(400, "Too many", { code: "BOARD_RUN_TOO_MANY_TASKS" }),
         t,
       ),
     ).toBe('tooMany{"limit":500}');
@@ -80,6 +80,10 @@ describe("runErrorMessage", () => {
   });
 
   it("passes other API messages through", () => {
+    // A 400 that only mentions 500 is not the cap.
+    expect(runErrorMessage(new HttpError(400, "Step 500 is off"), t)).toBe(
+      "Step 500 is off",
+    );
     expect(runErrorMessage(new HttpError(400, "Button is off"), t)).toBe(
       "Button is off",
     );

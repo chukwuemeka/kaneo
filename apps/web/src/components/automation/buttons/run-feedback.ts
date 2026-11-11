@@ -2,6 +2,8 @@ import type { AutomationRunSummary } from "@/fetchers/automation/types";
 import { HttpError } from "@/lib/http-error";
 
 export const BOARD_RUN_LIMIT = 500;
+// The API's error code for a board run over the cap.
+export const BOARD_RUN_TOO_MANY_TASKS = "BOARD_RUN_TOO_MANY_TASKS";
 
 const NS = "tasks:automationButtons.toast";
 
@@ -61,8 +63,7 @@ export function runErrorMessage(error: unknown, t: T): string {
     if (error.status === 429) return t(`${NS}.rateLimited`);
     if (error.status === 403)
       return t("tasks:automationButtons.reason.permission");
-    // The API rejects board runs over the cap with a 400 naming the limit.
-    if (error.status === 400 && error.message.includes(String(BOARD_RUN_LIMIT)))
+    if (error.code === BOARD_RUN_TOO_MANY_TASKS)
       return t(`${NS}.tooMany`, { limit: BOARD_RUN_LIMIT });
     if (error.message) return error.message;
   }
