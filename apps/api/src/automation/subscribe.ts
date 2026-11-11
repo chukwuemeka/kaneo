@@ -24,6 +24,15 @@ const queue = createRunQueue((error) =>
 /** Waits for every queued event rule run; for shutdown and tests. */
 export const drainAutomationRuns = () => queue.drain();
 
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+
+/** Stops taking event runs and waits briefly for queued ones; for shutdown. */
+export async function stopAutomationRuns() {
+  const dropped = await queue.stop(SHUTDOWN_TIMEOUT_MS);
+  if (dropped > 0)
+    console.warn(`Dropped ${dropped} unfinished event automation runs`);
+}
+
 async function runMatchingRules(subject: EventSubject) {
   const rules = await cache.get(subject.projectId);
   for (const rule of rules) {

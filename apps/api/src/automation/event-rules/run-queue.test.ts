@@ -43,4 +43,19 @@ describe("createRunQueue", () => {
     await queue.drain();
     expect(nested).toBe(true);
   });
+
+  it("stops taking jobs and gives up waiting after the timeout", async () => {
+    const onError = vi.fn();
+    const queue = createRunQueue(onError);
+    queue.enqueue("p", () => new Promise(() => {}));
+    expect(await queue.stop(10)).toBe(1);
+    queue.enqueue("p", async () => {});
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports nothing dropped when queued jobs finish in time", async () => {
+    const queue = createRunQueue(() => {});
+    queue.enqueue("p", async () => {});
+    expect(await queue.stop(1000)).toBe(0);
+  });
 });
