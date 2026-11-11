@@ -5,13 +5,16 @@ import type {
 import type { ActionExecutor } from "../types";
 import { addComment } from "./add-comment";
 import { addLabel } from "./add-label";
+import { callWebhook } from "./call-webhook";
 import { clearDueDate } from "./clear-due-date";
 import { createLinkedTask } from "./create-linked-task";
 import { createSubtask } from "./create-subtask";
 import { logTime } from "./log-time";
 import { moveToColumn } from "./move-to-column";
 import { notifyMembers } from "./notify-members";
+import { postToChannel } from "./post-to-channel";
 import { removeLabel } from "./remove-label";
+import { sendEmail } from "./send-email";
 import { setAssignee } from "./set-assignee";
 import { setCustomField } from "./set-custom-field";
 import { setDueDate } from "./set-due-date";
@@ -25,8 +28,6 @@ type ExecutorMap = {
   >;
 };
 
-// Outbound actions (send_email, post_to_channel, call_webhook) arrive with
-// WS-6. Until then the runner fails those steps as not yet supported.
 const EXECUTORS: ExecutorMap = {
   move_to_column: moveToColumn,
   set_assignee: setAssignee,
@@ -43,6 +44,9 @@ const EXECUTORS: ExecutorMap = {
   log_time: logTime,
   notify_members: notifyMembers,
   sort_column: sortColumn,
+  send_email: sendEmail,
+  post_to_channel: postToChannel,
+  call_webhook: callWebhook,
 };
 
 export function executorFor(

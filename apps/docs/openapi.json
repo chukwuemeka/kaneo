@@ -27833,6 +27833,89 @@
         }
       }
     },
+    "/automation/{id}/webhook-secret": {
+      "post": {
+        "operationId": "rotateAutomationWebhookSecret",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Rotate automation webhook secret",
+        "description": "Create or replace the secret that signs this automation's call_webhook deliveries (`x-kaneo-signature: sha256=HMAC(secret, timestamp + \".\" + body)`). The secret is returned only in this response. Requires NOTIFICATION_SECRET_ENCRYPTION_KEY.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new signing secret, shown once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secret": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "secret"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Secret encryption is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
     "/invitation/pending": {
       "get": {
         "operationId": "getUserPendingInvitations",

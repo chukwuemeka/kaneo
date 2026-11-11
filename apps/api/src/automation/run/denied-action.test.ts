@@ -19,12 +19,12 @@ describe("firstDeniedAction", () => {
   });
 
   it("treats a step without an executor as denied", () => {
-    const withWebhook: AutomationAction[] = [
+    const withSort: AutomationAction[] = [
       ...actions,
-      { type: "call_webhook", url: "https://example.test/hook" },
+      { type: "sort_column", by: "priority", direction: "asc" },
     ];
-    expect(firstDeniedAction(withWebhook, () => true)).toBe(2);
-    expect(firstUnsupportedAction(withWebhook)).toBe(2);
+    expect(firstDeniedAction(withSort, () => true)).toBe(2);
+    expect(firstUnsupportedAction(withSort)).toBe(2);
     expect(firstUnsupportedAction(actions)).toBe(-1);
   });
 });

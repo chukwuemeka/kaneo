@@ -526,6 +526,13 @@
       "when": 1794334617926,
       "tag": "0074_automation",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1794390446763,
+      "tag": "0075_automation_delivery",
+      "breakpoints": true
     }
   ]
 }

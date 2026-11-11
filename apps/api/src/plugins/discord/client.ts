@@ -21,6 +21,7 @@ type DiscordEmbed = {
 type DiscordMessage = {
   content?: string;
   embeds?: DiscordEmbed[];
+  allowed_mentions?: { parse: Array<"roles" | "users" | "everyone"> };
 };
 
 export function sanitizeDiscordContent(value: string): string {

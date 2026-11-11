@@ -787,6 +787,63 @@ export const automationTable = pgTable(
   ],
 );
 
+// Outbound work queued by automation steps (email, chat, webhook). The runner
+// only inserts rows; `startAutomationDeliveryWorker` sends them with retry.
+export const automationDeliveryTable = pgTable(
+  "automation_delivery",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    automationId: text("automation_id")
+      .notNull()
+      .references(() => automationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind").$type<"email" | "channel" | "webhook">().notNull(),
+    payload: jsonb("payload").notNull(),
+    state: text("state")
+      .$type<"pending" | "succeeded" | "failed">()
+      .default("pending")
+      .notNull(),
+    attempts: integer("attempts").default(0).notNull(),
+    statusCode: integer("status_code"),
+    errorCode: text("error_code"),
+    nextAttemptAt: timestamp("next_attempt_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("automation_delivery_due_idx").on(table.state, table.nextAttemptAt),
+    index("automation_delivery_history_idx").on(
+      table.automationId,
+      table.createdAt,
+    ),
+  ],
+);
+
+// Per-automation HMAC secret for call_webhook, encrypted at rest. It is only
+// ever returned once, by the rotate endpoint.
+export const automationWebhookSecretTable = pgTable(
+  "automation_webhook_secret",
+  {
+    automationId: text("automation_id")
+      .primaryKey()
+      .references(() => automationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    signingSecret: text("signing_secret").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+);
+
 export const automationRunTable = pgTable(
   "automation_run",
   {
