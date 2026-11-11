@@ -7,6 +7,7 @@ import {
 } from "../../apps/api/src/automation/subscribe";
 import db, { schema } from "../../apps/api/src/database";
 import { resolveTargetStatus } from "../../apps/api/src/plugins/github/utils/resolve-column";
+import updateTaskAssignee from "../../apps/api/src/task/controllers/update-task-assignee";
 import updateTaskStatus from "../../apps/api/src/task/controllers/update-task-status";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
@@ -253,5 +254,138 @@ describe("event-triggered automations", () => {
     await drainAutomationRuns();
     expect(await runsOf(rule.id)).toHaveLength(0);
     expect((await loadTask(task.id))?.columnId).toBe(columns.done.id);
+  });
+  it("runs filtered rules when a card is dragged through the reorder route", async () => {
+    const { project, columns, task } = await seed();
+    const rule = await createRule(project.id, {
+      trigger: {
+        kind: "event",
+        event: "task.moved",
+        fromColumnId: columns.todo.id,
+        toColumnId: columns.done.id,
+      },
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+
+    const response = await projectAccessApi()("/task/reorder", {
+      method: "POST",
+      body: {
+        projectId: project.id,
+        tasks: [{ id: task.id, position: 0, status: columns.done.slug }],
+      },
+    });
+    expect(response.status).toBe(200);
+    await drainAutomationRuns();
+
+    expect((await runsOf(rule.id)).map((run) => run.status)).toEqual([
+      "succeeded",
+    ]);
+  });
+
+  it("filters task.moved on the source column", async () => {
+    const { user, project, columns, task } = await seed();
+    const rule = await createRule(project.id, {
+      trigger: {
+        kind: "event",
+        event: "task.moved",
+        fromColumnId: columns.inReview.id,
+      },
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+
+    await updateTaskStatus({
+      id: task.id,
+      status: columns.inReview.slug,
+      currentUserId: user.id,
+    });
+    await drainAutomationRuns();
+    expect(await runsOf(rule.id)).toHaveLength(0);
+
+    await updateTaskStatus({
+      id: task.id,
+      status: columns.done.slug,
+      currentUserId: user.id,
+    });
+    await drainAutomationRuns();
+    expect(await runsOf(rule.id)).toHaveLength(1);
+  });
+
+  it("runs assignee rules when a task is unassigned", async () => {
+    const { user, project, task } = await seed();
+    await db
+      .update(schema.taskTable)
+      .set({ userId: user.id })
+      .where(eq(schema.taskTable.id, task.id));
+    const rule = await createRule(project.id, {
+      trigger: { kind: "event", event: "task.assignee_changed" },
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+
+    await updateTaskAssignee({
+      id: task.id,
+      userId: null,
+      currentUserId: user.id,
+    });
+    await drainAutomationRuns();
+    expect(await runsOf(rule.id)).toHaveLength(1);
+  });
+
+  it("does not run rules in an archived workspace", async () => {
+    const { user, project, columns, task } = await seed();
+    const rule = await createRule(project.id, {
+      trigger: { kind: "event", event: "task.moved" },
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+    await db
+      .update(schema.workspaceTable)
+      .set({ archivedAt: new Date() })
+      .where(eq(schema.workspaceTable.id, project.workspaceId));
+
+    await updateTaskStatus({
+      id: task.id,
+      status: columns.done.slug,
+      currentUserId: user.id,
+    });
+    await drainAutomationRuns();
+    expect(await runsOf(rule.id)).toHaveLength(0);
+  });
+
+  it("uses a rule's new filter right after it is edited", async () => {
+    const { user, project, columns, task } = await seed();
+    const rule = await createRule(project.id, {
+      trigger: {
+        kind: "event",
+        event: "task.moved",
+        toColumnId: columns.done.id,
+      },
+      actions: [{ type: "set_priority", priority: "high" }],
+    });
+    // Load the cache with the old filter.
+    await updateTaskStatus({
+      id: task.id,
+      status: columns.inReview.slug,
+      currentUserId: user.id,
+    });
+    await drainAutomationRuns();
+    expect(await runsOf(rule.id)).toHaveLength(0);
+
+    const edited = await api(`/${rule.id}`, {
+      method: "PUT",
+      body: {
+        trigger: {
+          kind: "event",
+          event: "task.moved",
+          toColumnId: columns.todo.id,
+        },
+      },
+    });
+    expect(edited.status).toBe(200);
+    await updateTaskStatus({
+      id: task.id,
+      status: columns.todo.slug,
+      currentUserId: user.id,
+    });
+    await drainAutomationRuns();
+    expect(await runsOf(rule.id)).toHaveLength(1);
   });
 });
