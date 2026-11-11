@@ -4,6 +4,7 @@ import {
   createRoute,
   errorResponse,
   jsonResponse,
+  z,
 } from "../openapi";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -14,6 +15,7 @@ import listAutomationRuns from "./controllers/list-automation-runs";
 import listAutomations from "./controllers/list-automations";
 import reorderAutomations from "./controllers/reorder-automations";
 import updateAutomation from "./controllers/update-automation";
+import { rotateAutomationWebhookSecret } from "./delivery/webhook-secret";
 import {
   automationListSchema,
   automationRunListSchema,
@@ -206,6 +208,30 @@ const setAutomationEnabledRoute = createRoute({
   },
 });
 
+const rotateWebhookSecretRoute = createRoute({
+  method: "post",
+  operationId: "rotateAutomationWebhookSecret",
+  path: "/{id}/webhook-secret",
+  tags: TAGS,
+  summary: "Rotate automation webhook secret",
+  description:
+    'Create or replace the secret that signs this automation\'s call_webhook deliveries (`x-kaneo-signature: sha256=HMAC(secret, timestamp + "." + body)`). The secret is returned only in this response. Requires NOTIFICATION_SECRET_ENCRYPTION_KEY.',
+  middleware: [
+    workspaceAccess.fromAutomation("id"),
+    requireWorkspacePermission({ project: ["update"] }),
+  ] as const,
+  request: { params: automationParam },
+  responses: {
+    200: jsonResponse(
+      "The new signing secret, shown once",
+      z.object({ secret: z.string() }),
+    ),
+    403: forbiddenUpdate,
+    404: errorResponse("Automation not found"),
+    409: errorResponse("Secret encryption is not configured"),
+  },
+});
+
 const deleteAutomationRoute = createRoute({
   method: "delete",
   operationId: "deleteAutomation",
@@ -289,6 +315,12 @@ const automation = apiRouter<BaseVariables & { workspaceId: string }>()
         { workspaceId: c.get("workspaceId"), userId: c.get("userId") },
         { enabled: c.req.valid("json").enabled },
       ),
+      200,
+    ),
+  )
+  .openapi(rotateWebhookSecretRoute, async (c) =>
+    c.json(
+      { secret: await rotateAutomationWebhookSecret(c.req.valid("param").id) },
       200,
     ),
   )
