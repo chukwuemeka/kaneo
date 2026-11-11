@@ -13,6 +13,8 @@ export type PendingRun = {
   target: RunAutomationTarget;
   // Tasks the run will change; set for board runs.
   count?: number;
+  // Overrides the hook's scope, for a runner shared across tasks.
+  scope?: string;
 };
 
 /**
@@ -32,9 +34,10 @@ export function useButtonRunner(
   const runningId = useRunningButtons((state) => state.running[scope] ?? null);
 
   const run = useCallback(
-    async ({ button, target, count }: PendingRun) => {
+    async ({ button, target, count, scope: own }: PendingRun) => {
+      const runScope = own ?? scope;
       const { start, finish } = useRunningButtons.getState();
-      if (!start(scope, button.id)) return;
+      if (!start(runScope, button.id)) return;
       const tr = (key: string, options?: Record<string, unknown>) =>
         t(key, options) as string;
       try {
@@ -56,7 +59,7 @@ export function useButtonRunner(
       } catch (error) {
         toast.error(runErrorMessage(error, tr));
       } finally {
-        finish(scope);
+        finish(runScope);
       }
     },
     [mutateAsync, navigate, projectId, scope, t],
@@ -65,11 +68,12 @@ export function useButtonRunner(
   const request = useCallback(
     (pending: PendingRun) => {
       // The API is authoritative; this only spares a request we know fails.
-      if (!pending.button.state.canRun || runningId) return;
+      const busy = useRunningButtons.getState().running[pending.scope ?? scope];
+      if (!pending.button.state.canRun || busy) return;
       if (shouldConfirm(pending)) setConfirming(pending);
       else void run(pending);
     },
-    [run, runningId, shouldConfirm],
+    [run, scope, shouldConfirm],
   );
 
   const confirm = useCallback(() => {

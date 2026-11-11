@@ -55,6 +55,13 @@ vi.mock("@/components/ui/context-menu", () => ({
   }): React.JSX.Element => <div>{children}</div>,
 }));
 
+vi.mock("@/components/automation/buttons/run-button-submenu", () => ({
+  RunButtonSubmenu: (props: { taskId: string; projectId: string }) => (
+    <div data-testid="run-button-submenu">
+      {props.taskId}:{props.projectId}
+    </div>
+  ),
+}));
 vi.mock("@/hooks/queries/column/use-get-columns", () => ({
   useGetColumns: () => ({
     data: [],
@@ -165,6 +172,13 @@ function renderTask(taskToRender: Task) {
 }
 
 describe("TaskCardContextMenuContent", () => {
+  it("offers the task's card buttons", () => {
+    renderTask(task);
+    expect(screen.getByTestId("run-button-submenu").textContent).toBe(
+      "task-1:project-1",
+    );
+  });
+
   it("hides Mark as planned for planned tasks", () => {
     renderTask({
       ...task,
