@@ -16,6 +16,7 @@ import { setAssignee } from "./set-assignee";
 import { setCustomField } from "./set-custom-field";
 import { setDueDate } from "./set-due-date";
 import { setPriority } from "./set-priority";
+import { sortColumn } from "./sort-column";
 import { unassign } from "./unassign";
 
 type ExecutorMap = {
@@ -25,8 +26,7 @@ type ExecutorMap = {
 };
 
 // Outbound actions (send_email, post_to_channel, call_webhook) arrive with
-// WS-6 and sort_column with WS-5. Until then the runner fails those steps as
-// not yet supported.
+// WS-6. Until then the runner fails those steps as not yet supported.
 const EXECUTORS: ExecutorMap = {
   move_to_column: moveToColumn,
   set_assignee: setAssignee,
@@ -42,6 +42,7 @@ const EXECUTORS: ExecutorMap = {
   add_comment: addComment,
   log_time: logTime,
   notify_members: notifyMembers,
+  sort_column: sortColumn,
 };
 
 export function executorFor(

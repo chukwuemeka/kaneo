@@ -5060,7 +5060,7 @@
                             "offset": {
                               "type": "string",
                               "pattern": "^([+-])(\\d{1,4})([mhdw])$",
-                              "description": "Signed offset such as \"+3d\" or \"-2h\". Units: m (minutes), h (hours), d (days), w (weeks)."
+                              "description": "Signed whole-day offset such as \"+3d\" or \"-1w\"."
                             },
                             "from": {
                               "type": "string",
@@ -5611,6 +5611,143 @@
           "createdAt",
           "updatedAt"
         ]
+      },
+      "AutomationButtonState": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string"
+          },
+          "canRun": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "disabled",
+              "unsupported",
+              "permission",
+              null
+            ]
+          },
+          "blockedActionIndex": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "automationId",
+          "canRun",
+          "reason",
+          "blockedActionIndex"
+        ]
+      },
+      "AutomationRunSummary": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "failed",
+              "skipped",
+              "loop_stopped"
+            ]
+          },
+          "taskCount": {
+            "type": "number",
+            "description": "Tasks the run processed."
+          },
+          "stepResults": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "number"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "succeeded",
+                    "failed",
+                    "skipped"
+                  ]
+                },
+                "taskId": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "index",
+                "type",
+                "status"
+              ]
+            }
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "status",
+          "taskCount",
+          "stepResults",
+          "error"
+        ]
+      },
+      "RunAutomationBody": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "description": "Card buttons: the task to run on."
+          },
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5000,
+            "description": "Board buttons: run on these tasks. More than 500 is rejected. Tasks from another project are rejected."
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "columnId": {
+                "type": "string"
+              },
+              "labelId": {
+                "type": "string"
+              },
+              "assigneeId": {
+                "type": "string"
+              }
+            },
+            "description": "Board buttons: the board's active filter. Omit both taskIds and filter to run on every task on the board. More than 500 matches is rejected."
+          }
+        }
       },
       "PendingInvitation": {
         "type": "object",
@@ -25501,7 +25638,7 @@
                                     "offset": {
                                       "type": "string",
                                       "pattern": "^([+-])(\\d{1,4})([mhdw])$",
-                                      "description": "Signed offset such as \"+3d\" or \"-2h\". Units: m (minutes), h (hours), d (days), w (weeks)."
+                                      "description": "Signed whole-day offset such as \"+3d\" or \"-1w\"."
                                     },
                                     "from": {
                                       "type": "string",
@@ -26203,6 +26340,166 @@
           },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/project/{projectId}/button-states": {
+      "get": {
+        "operationId": "listAutomationButtonStates",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "List button states",
+        "description": "Whether the caller can run each card and board button in the project. A button is disabled when it is turned off, has a step that is not supported yet, or has a step the caller lacks permission for.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One state per button",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationButtonState"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/automation/{id}/run": {
+      "post": {
+        "operationId": "runAutomation",
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Run button",
+        "description": "Run a card button on `taskId`, or a board button on `taskIds` or the board's active filter. The run acts as the caller, and every step must be one the caller may perform. Board runs are synchronous, capped at 500 tasks, and limited per project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunAutomationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The run summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationRunSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a button, turned off, more than 500 tasks, or a task, column or label outside the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing permission for a step",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many board runs in this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }
@@ -26925,7 +27222,7 @@
                                     "offset": {
                                       "type": "string",
                                       "pattern": "^([+-])(\\d{1,4})([mhdw])$",
-                                      "description": "Signed offset such as \"+3d\" or \"-2h\". Units: m (minutes), h (hours), d (days), w (weeks)."
+                                      "description": "Signed whole-day offset such as \"+3d\" or \"-1w\"."
                                     },
                                     "from": {
                                       "type": "string",

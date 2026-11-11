@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { executorContext } from "./executors/test-context";
-import { loadConditionTask } from "./load-condition-task";
+import { loadConditionTask, loadConditionTasks } from "./load-condition-task";
 
 const { fake } = await vi.hoisted(async () => {
   const { queuedDb } = await import("./queued-db");
@@ -16,10 +16,10 @@ describe("loadConditionTask", () => {
       task: { userId: "user-2", priority: "high" },
     });
     fake.queue(
-      { isFinal: true },
-      [{ id: "copy-1", name: "bug" }],
-      [{ id: "label-bug" }],
-      [{ fieldId: "field-1", value: "42" }],
+      [{ id: "column-todo", isFinal: true }],
+      [{ id: "copy-1", name: "bug", taskId: "task-1" }],
+      [{ id: "label-bug", name: "bug" }],
+      [{ taskId: "task-1", fieldId: "field-1", value: "42" }],
     );
 
     expect(await loadConditionTask(task, "ws-1")).toEqual({
@@ -31,6 +31,33 @@ describe("loadConditionTask", () => {
       priority: "high",
       dueDate: null,
       customFieldValues: { "field-1": "42" },
+    });
+  });
+
+  it("loads many tasks with one query per kind of fact", async () => {
+    const a = executorContext({ task: { id: "a" } }).task;
+    const b = executorContext({
+      task: { id: "b", columnId: "column-done" },
+    }).task;
+    fake.queue(
+      [
+        { id: "column-todo", isFinal: false },
+        { id: "column-done", isFinal: true },
+      ],
+      [{ id: "copy-b", name: "bug", taskId: "b" }],
+      [{ id: "label-bug", name: "bug" }],
+      [{ taskId: "a", fieldId: "f", value: "1" }],
+    );
+    const subjects = await loadConditionTasks([a, b], "ws-1");
+    expect(subjects.get("a")).toMatchObject({
+      columnIsFinal: false,
+      labelIds: [],
+      customFieldValues: { f: "1" },
+    });
+    expect(subjects.get("b")).toMatchObject({
+      columnIsFinal: true,
+      labelIds: ["copy-b", "label-bug"],
+      customFieldValues: {},
     });
   });
 

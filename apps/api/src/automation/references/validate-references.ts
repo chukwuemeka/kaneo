@@ -80,6 +80,24 @@ export async function validateReferences(
         ),
       ),
   );
+  if (refs.numberFieldIds.size > 0) {
+    const fields = await db
+      .select({
+        id: customFieldDefinitionTable.id,
+        type: customFieldDefinitionTable.type,
+      })
+      .from(customFieldDefinitionTable)
+      .where(
+        and(
+          inArray(customFieldDefinitionTable.id, [...refs.numberFieldIds]),
+          eq(customFieldDefinitionTable.projectId, projectId),
+        ),
+      );
+    if (fields.some((field) => field.type !== "number"))
+      throw new HTTPException(400, {
+        message: "Sorting by a custom field needs a number field",
+      });
+  }
   await assertAllFound("member", refs.userIds, (ids) =>
     db
       .select({ id: workspaceUserTable.userId })

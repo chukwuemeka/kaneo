@@ -29,6 +29,7 @@ const broadcastMessageSchema = v.object({
         }),
       ),
     ),
+    taskIds: v.optional(v.array(v.string())),
     sourceTaskId: v.optional(v.string()),
     targetTaskId: v.optional(v.string()),
     linksChanged: v.optional(v.boolean()),

@@ -15,6 +15,9 @@ export type AutomationEventContext = {
 export const eventContext = new AsyncLocalStorage<{
   initiatorId: string;
   automation?: AutomationEventContext;
+  // Set by board runs: per-task events skip their WebSocket message and the
+  // run sends one project refresh instead.
+  batchBroadcast?: boolean;
 }>();
 
 /** Automation ids that caused the current change, outermost first. */
@@ -52,6 +55,7 @@ export async function publishEvent(
       ...(store?.automation
         ? { automationChain: [...store.automation.chain] }
         : {}),
+      ...(store?.batchBroadcast ? { batched: true } : {}),
     };
   }
 
