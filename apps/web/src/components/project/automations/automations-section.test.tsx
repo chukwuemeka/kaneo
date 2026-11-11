@@ -1,5 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -9,143 +14,196 @@ import {
   vi,
 } from "vite-plus/test";
 import { AutomationsSection } from "@/components/project/automations/automations-section";
-import type { RepositoryConnection } from "@/components/project/automations/use-repository-connections";
-import type { IntegrationState } from "@/components/project/integrations/get-integration-status";
+import type { Automation } from "@/fetchers/automation/types";
 
 const m = vi.hoisted(() => ({
-  states: {} as Record<string, IntegrationState>,
   canUpdate: true,
+  automations: [] as unknown[],
+  isError: false,
+  setEnabled: vi.fn(),
+  reorder: vi.fn(),
 }));
 
 vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
-    i18n: { language: "en-US" },
+    i18n: { language: "en-US", resolvedLanguage: "en-US" },
   }),
-  Trans: ({
-    i18nKey,
-    values,
-  }: {
-    i18nKey: string;
-    values: Record<string, string>;
-  }) => `${i18nKey} ${JSON.stringify(values)}`,
 }));
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    children,
-    className,
-  }: {
-    children: ReactNode;
-    className?: string;
-  }) => (
-    <a href="/integrations" className={className}>
-      {children}
-    </a>
-  ),
-}));
+vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
 vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({ canUpdateProjects: () => m.canUpdate }),
 }));
-vi.mock("@/components/project/automations/use-repository-connections", () => ({
-  useRepositoryConnections: (): RepositoryConnection[] =>
-    (["github", "gitea", "gitlab"] as const).map((id) => ({
-      id,
-      name: { github: "GitHub", gitea: "Gitea", gitlab: "GitLab" }[id],
-      icon: () => <svg />,
-      iconClassName: "",
-      status: {
-        state: m.states[id] ?? "disconnected",
-        detail: id === "github" ? "acme/website" : undefined,
-      },
-    })),
+vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
+  default: () => ({ data: { id: "w1" } }),
 }));
-vi.mock("@/hooks/queries/column/use-get-columns", () => ({
-  useGetColumns: () => ({
+vi.mock("@/hooks/queries/project/use-get-project", () => ({
+  default: () => ({ data: { slug: "KAN" } }),
+}));
+vi.mock("@/hooks/queries/config/use-get-config", () => ({
+  default: () => ({ data: { hasSmtp: true } }),
+}));
+vi.mock(
+  "@/components/project/automations/references/use-automation-references",
+  () => ({
+    useAutomationReferences: () => ({
+      columns: [],
+      labels: [],
+      members: [],
+      fields: [],
+      channels: [],
+      providers: [],
+      lookup: () => undefined,
+      isLoading: false,
+    }),
+  }),
+);
+vi.mock("@/hooks/queries/automation/use-get-automations", () => ({
+  useGetAutomations: () => ({
     isLoading: false,
-    data: [
-      { id: "c1", name: "To Do", slug: "to-do", icon: null, isFinal: false },
-      { id: "c2", name: "Done", slug: "done", icon: null, isFinal: true },
-    ],
+    isError: m.isError,
+    data: m.automations,
+    refetch: vi.fn(),
   }),
 }));
-vi.mock("@/hooks/queries/workflow-rule/use-get-workflow-rules", () => ({
-  useGetWorkflowRules: () => ({
-    isLoading: false,
-    data: [
-      {
-        id: "r1",
-        integrationType: "github",
-        eventType: "pr_merged",
-        columnId: "c2",
-      },
-    ],
-  }),
+vi.mock("@/hooks/queries/automation/use-get-automation-runs", () => ({
+  useGetAutomationRuns: () => ({ isLoading: false, data: { pages: [] } }),
 }));
-vi.mock("@/hooks/mutations/workflow-rule/use-upsert-workflow-rule", () => ({
-  useUpsertWorkflowRule: () => ({ mutateAsync: vi.fn() }),
+vi.mock("@/hooks/mutations/automation/use-set-automation-enabled", () => ({
+  useSetAutomationEnabled: () => ({ mutate: m.setEnabled }),
 }));
-vi.mock("@/hooks/mutations/workflow-rule/use-delete-workflow-rule", () => ({
-  useDeleteWorkflowRule: () => ({ mutateAsync: vi.fn() }),
+vi.mock("@/hooks/mutations/automation/use-reorder-automations", () => ({
+  useReorderAutomations: () => ({ mutate: m.reorder }),
 }));
+vi.mock("@/hooks/mutations/automation/use-save-automation", () => ({
+  useSaveAutomation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+vi.mock("@/hooks/mutations/automation/use-delete-automation", () => ({
+  useDeleteAutomation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
+function automation(patch: Partial<Automation>): Automation {
+  return {
+    id: "a1",
+    projectId: "p1",
+    name: "Unassign when done",
+    kind: "event",
+    enabled: true,
+    position: 0,
+    trigger: { kind: "event", event: "task.created" },
+    conditions: [],
+    actions: [{ type: "unassign" }],
+    createdBy: null,
+    createdAt: "2026-11-11T00:00:00.000Z",
+    updatedAt: "2026-11-11T00:00:00.000Z",
+    ...patch,
+  } as Automation;
+}
 
 describe("AutomationsSection", () => {
   beforeEach(() => {
-    m.states = {};
+    vi.clearAllMocks();
     m.canUpdate = true;
+    m.isError = false;
+    m.automations = [
+      automation({ id: "a1", name: "First", position: 1 }),
+      automation({ id: "a2", name: "Second", position: 4, enabled: false }),
+      automation({
+        id: "b1",
+        name: "Ship it",
+        kind: "manual_card",
+        trigger: { kind: "manual_card" },
+      }),
+    ];
+    Object.defineProperty(Element.prototype, "getAnimations", {
+      configurable: true,
+      value: () => [],
+    });
   });
   afterEach(cleanup);
 
-  it("explains that automations need a connected repository", () => {
+  it("lists rules with a toggle that turns one off", () => {
+    render(<AutomationsSection projectId="p1" />);
+    const [toggle] = screen.getAllByRole("switch", {
+      name: "settings:automations.row.enable",
+    }) as HTMLElement[];
+    expect(screen.getByText("First")).toBeTruthy();
+    expect(screen.getByText("Second")).toBeTruthy();
+    expect(screen.queryByText("Ship it")).toBeNull();
+
+    fireEvent.click(toggle as HTMLElement);
+    expect(m.setEnabled).toHaveBeenCalledWith(
+      { id: "a1", enabled: false },
+      expect.anything(),
+    );
+  });
+
+  it("reorders from the keyboard, reusing the tab's positions", () => {
+    render(<AutomationsSection projectId="p1" />);
+    const [handle] = screen.getAllByRole("button", {
+      name: "settings:automations.row.dragHandle",
+    });
+    fireEvent.keyDown(handle as HTMLElement, {
+      key: "ArrowDown",
+      altKey: true,
+    });
+    expect(m.reorder).toHaveBeenCalledWith(
+      [
+        { id: "a2", position: 1 },
+        { id: "a1", position: 4 },
+      ],
+      expect.anything(),
+    );
+  });
+
+  it("shows an empty state per tab", () => {
+    m.automations = [];
     render(<AutomationsSection projectId="p1" />);
     expect(
-      screen.getByText("settings:workflowEditor.emptyTitle"),
-    ).toBeInTheDocument();
+      screen.getByText("settings:automations.empty.rulesTitle"),
+    ).toBeTruthy();
     expect(
-      screen.getByRole("link", {
-        name: "settings:workflowEditor.openIntegrations",
+      screen.getAllByRole("button", {
+        name: /settings:automations.create.rule/,
+      }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("is read-only without project:update", () => {
+    m.canUpdate = false;
+    render(<AutomationsSection projectId="p1" />);
+    expect(screen.getByText("settings:automations.readOnly")).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: "settings:automations.row.dragHandle",
       }),
-    ).toBeInTheDocument();
-  });
-
-  it("shows a card per connected provider and lists the others", () => {
-    m.states = { github: "connected" };
-    render(<AutomationsSection projectId="p1" />);
-
-    expect(screen.getByText("GitHub")).toBeInTheDocument();
-    expect(screen.getByText("acme/website")).toBeInTheDocument();
-    expect(
-      screen.getByText("settings:projectIntegrations.statusConnected"),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Gitea")).toBeNull();
-    expect(screen.getAllByRole("combobox")).toHaveLength(5);
-    expect(screen.getByText("Done")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'settings:workflowEditor.connectMore {"providers":"Gitea or GitLab"}',
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("marks paused providers and hides the note when all are set up", () => {
-    m.states = { github: "connected", gitea: "paused", gitlab: "connected" };
-    render(<AutomationsSection projectId="p1" />);
-    expect(
-      screen.getByText("settings:projectIntegrations.statusPaused"),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole("combobox")).toHaveLength(15);
-    expect(
-      screen.queryByText(/settings:workflowEditor.connectMore/),
     ).toBeNull();
   });
 
-  it("disables rule editing without project update permission", () => {
-    m.states = { github: "connected" };
-    m.canUpdate = false;
+  it("opens the builder from a row", () => {
     render(<AutomationsSection projectId="p1" />);
-    for (const select of screen.getAllByRole("combobox")) {
-      expect(select).toHaveAttribute("data-disabled");
-    }
+    const list = screen.getAllByRole("list")[0] as HTMLElement;
+    fireEvent.click(within(list).getByText("First"));
+    expect(
+      screen.getByText("settings:automations.builder.editTitle"),
+    ).toBeTruthy();
+    expect(
+      (
+        screen.getByLabelText(
+          "settings:automations.builder.name",
+        ) as HTMLInputElement
+      ).value,
+    ).toBe("First");
+  });
+
+  it("offers a retry when the list fails to load", () => {
+    m.isError = true;
+    render(<AutomationsSection projectId="p1" />);
+    expect(screen.getByRole("alert").textContent).toContain(
+      "settings:automations.loadError",
+    );
   });
 });

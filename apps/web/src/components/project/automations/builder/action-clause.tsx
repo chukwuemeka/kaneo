@@ -1,0 +1,93 @@
+import { useTranslation } from "react-i18next";
+import type {
+  AutomationAction,
+  AutomationKind,
+} from "@/fetchers/automation/types";
+import {
+  type ActionType,
+  actionTypesFor,
+  defaultAction,
+} from "../model/catalog";
+import { ACTION_KEYS } from "../model/label-keys";
+import { moveItem } from "../model/move-item";
+import { OptionPicker } from "../pickers/option-picker";
+import { ActionStep } from "./action-step";
+import { BuilderClause } from "./builder-clause";
+import { FieldError } from "./field-error";
+import { useListKeys } from "./use-list-keys";
+
+type ActionClauseProps = {
+  automationId?: string;
+  kind: AutomationKind;
+  actions: AutomationAction[];
+  onChange: (actions: AutomationAction[]) => void;
+  errors: Record<string, string>;
+  serverErrors: Record<string, string>;
+};
+
+const NS = "settings:automations.builder";
+
+// "Then 1 … 2 …": steps run in order and the first failure stops the run.
+export function ActionClause({
+  automationId,
+  kind,
+  actions,
+  onChange,
+  errors,
+  serverErrors,
+}: ActionClauseProps) {
+  const { t } = useTranslation();
+  const listKeys = useListKeys(actions.length);
+  const typeOptions = actionTypesFor(kind).map((type) => ({
+    value: type,
+    label: t(ACTION_KEYS[type]),
+  }));
+
+  return (
+    <BuilderClause heading={t(`${NS}.then`)} headingId="automation-then">
+      {actions.length ? (
+        <ol className="flex flex-col gap-3">
+          {actions.map((action, index) => (
+            <ActionStep
+              key={listKeys.keys[index]}
+              automationId={automationId}
+              kind={kind}
+              index={index}
+              count={actions.length}
+              action={action}
+              typeOptions={typeOptions}
+              error={errors[`actions.${index}`]}
+              serverError={serverErrors[`actions.${index}`]}
+              onChange={(next) =>
+                onChange(actions.map((item, i) => (i === index ? next : item)))
+              }
+              onMove={(to) => {
+                listKeys.move(index, to);
+                onChange(moveItem(actions, index, to));
+              }}
+              onRemove={() => {
+                listKeys.remove(index);
+                onChange(actions.filter((_, i) => i !== index));
+              }}
+            />
+          ))}
+        </ol>
+      ) : null}
+      <div>
+        <OptionPicker
+          label={t(`${NS}.addAction`)}
+          placeholder={t(`${NS}.addAction`)}
+          options={typeOptions}
+          value={[]}
+          invalid={!!errors.actions}
+          describedBy={errors.actions ? "automation-actions-error" : undefined}
+          onChange={([type]) =>
+            type && onChange([...actions, defaultAction(type as ActionType)])
+          }
+          className="border-dashed"
+        />
+      </div>
+      <FieldError id="automation-actions-error" error={errors.actions} />
+    </BuilderClause>
+  );
+}

@@ -1,0 +1,194 @@
+import type {
+  AutomationAction,
+  AutomationCondition,
+  AutomationKind,
+  AutomationTrigger,
+} from "@/fetchers/automation/types";
+
+export type ActionType = AutomationAction["type"];
+export type ConditionType = AutomationCondition["type"];
+
+export const AUTOMATION_KINDS: AutomationKind[] = [
+  "event",
+  "manual_card",
+  "manual_board",
+  "due_relative",
+];
+
+export const PRIORITIES = [
+  "no-priority",
+  "low",
+  "medium",
+  "high",
+  "urgent",
+] as const;
+export type Priority = (typeof PRIORITIES)[number];
+
+// "integration" stands for every repository event; the rest are task events.
+export const TRIGGER_EVENTS = [
+  "task.created",
+  "task.moved",
+  "task.status_changed",
+  "task.assignee_changed",
+  "task.priority_changed",
+  "task.due_date_changed",
+  "task.label_assigned",
+  "task.label_unassigned",
+  "comment.created",
+  "task-relation.created",
+  "integration",
+] as const;
+export type TriggerEvent = (typeof TRIGGER_EVENTS)[number];
+
+export const INTEGRATION_EVENTS = [
+  "branch_push",
+  "pr_opened",
+  "pr_merged",
+  "issue_opened",
+  "issue_closed",
+] as const;
+
+export const CONDITION_TYPES: ConditionType[] = [
+  "column_is",
+  "column_is_not",
+  "column_is_final",
+  "has_label",
+  "lacks_label",
+  "assignee_is",
+  "is_unassigned",
+  "priority_is",
+  "due_date_is_set",
+  "due_date_overdue",
+  "due_date_within",
+  "custom_field_equals",
+  "custom_field_is_empty",
+  "triggered_by_user",
+  "not_triggered_by_automation",
+];
+
+const EVENT_ONLY_CONDITIONS = new Set<ConditionType>([
+  "triggered_by_user",
+  "not_triggered_by_automation",
+]);
+
+export const ACTION_TYPES: ActionType[] = [
+  "move_to_column",
+  "set_assignee",
+  "unassign",
+  "set_priority",
+  "set_due_date",
+  "clear_due_date",
+  "add_label",
+  "remove_label",
+  "set_custom_field",
+  "create_subtask",
+  "create_linked_task",
+  "add_comment",
+  "log_time",
+  "notify_members",
+  "send_email",
+  "post_to_channel",
+  "call_webhook",
+  "sort_column",
+];
+
+export function conditionTypesFor(kind: AutomationKind) {
+  return CONDITION_TYPES.filter(
+    (type) => kind === "event" || !EVENT_ONLY_CONDITIONS.has(type),
+  );
+}
+
+export function actionTypesFor(kind: AutomationKind) {
+  return ACTION_TYPES.filter(
+    (type) => type !== "sort_column" || kind === "manual_board",
+  );
+}
+
+export function emptyTrigger(kind: AutomationKind): AutomationTrigger {
+  switch (kind) {
+    case "event":
+      return { kind: "event", event: "task.moved" };
+    case "manual_card":
+      return { kind: "manual_card" };
+    case "manual_board":
+      return { kind: "manual_board" };
+    case "due_relative":
+      return { kind: "due_relative", offset: "-1d" };
+  }
+}
+
+// Values the user must still pick start empty; validation points at them.
+export function defaultCondition(type: ConditionType): AutomationCondition {
+  switch (type) {
+    case "column_is":
+    case "column_is_not":
+      return { type, columnIds: [] };
+    case "column_is_final":
+      return { type, value: true };
+    case "has_label":
+    case "lacks_label":
+      return { type, labelId: "" };
+    case "assignee_is":
+    case "triggered_by_user":
+      return { type, userIds: [] };
+    case "priority_is":
+      return { type, priorities: [] };
+    case "due_date_within":
+      return { type, days: 3 };
+    case "custom_field_equals":
+      return { type, fieldId: "", value: "" };
+    case "custom_field_is_empty":
+      return { type, fieldId: "" };
+    case "is_unassigned":
+    case "due_date_is_set":
+    case "due_date_overdue":
+    case "not_triggered_by_automation":
+      return { type };
+  }
+}
+
+const noRecipients = { assignee: false, watchers: false, userIds: [] };
+
+export function defaultAction(type: ActionType): AutomationAction {
+  switch (type) {
+    case "move_to_column":
+      return { type, columnId: "" };
+    case "set_assignee":
+      return { type, assignee: { kind: "user", userId: "" } };
+    case "set_priority":
+      return { type, priority: "high" };
+    case "set_due_date":
+      return { type, due: { mode: "relative", offset: "+1d", from: "now" } };
+    case "add_label":
+    case "remove_label":
+      return { type, labelId: "" };
+    case "set_custom_field":
+      return { type, fieldId: "", value: "" };
+    case "create_subtask":
+      return { type, titleTemplate: "" };
+    case "create_linked_task":
+      return { type, titleTemplate: "", relationType: "related" };
+    case "add_comment":
+      return { type, template: "" };
+    case "log_time":
+      return { type, durationMinutes: 30 };
+    case "notify_members":
+      return { type, recipients: noRecipients, messageTemplate: "" };
+    case "send_email":
+      return {
+        type,
+        recipients: noRecipients,
+        subjectTemplate: "",
+        bodyTemplate: "",
+      };
+    case "post_to_channel":
+      return { type, integrationId: "", messageTemplate: "" };
+    case "call_webhook":
+      return { type, url: "" };
+    case "sort_column":
+      return { type, by: "due_date", direction: "asc" };
+    case "unassign":
+    case "clear_due_date":
+      return { type };
+  }
+}
