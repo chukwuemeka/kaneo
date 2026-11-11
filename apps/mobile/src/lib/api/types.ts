@@ -462,3 +462,35 @@ export type UpdateTaskBody = {
   position: number;
   userId?: string | null;
 };
+
+/** The fields of an automation the app needs to show a card button. */
+export type AutomationButton = {
+  id: string;
+  projectId: string;
+  name: string;
+  kind: "event" | "manual_card" | "manual_board" | "due_relative";
+  enabled: boolean;
+  position: number;
+  actions: Array<{ type: string; columnId?: string } & Record<string, unknown>>;
+};
+
+export type AutomationButtonState = {
+  automationId: string;
+  canRun: boolean;
+  reason: "disabled" | "unsupported" | "permission" | null;
+  blockedActionIndex: number | null;
+};
+
+export type AutomationRunSummary = {
+  runId: string | null;
+  status: "succeeded" | "failed" | "skipped" | "loop_stopped";
+  taskCount: number;
+  stepResults: Array<{
+    index: number;
+    type: string;
+    status: "succeeded" | "failed" | "skipped";
+    taskId?: string;
+    error?: string;
+  }>;
+  error: string | null;
+};

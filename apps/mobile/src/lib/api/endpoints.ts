@@ -2,6 +2,9 @@ import { ApiError, request } from "./client";
 import type {
   Activity,
   AssignedTasks,
+  AutomationButton,
+  AutomationButtonState,
+  AutomationRunSummary,
   BoardResponse,
   Column,
   CreateTaskBody,
@@ -368,6 +371,20 @@ export const api = {
   // --- Search ---
   search: (q: string, workspaceId: string, type = "all") =>
     get<SearchResponse>("api/search", { q, workspaceId, type, limit: "30" }),
+
+  // --- Automation (card buttons only; the builder is web-only) ---
+  cardButtons: (projectId: string) =>
+    get<AutomationButton[]>(`api/automation/project/${projectId}`, {
+      kind: "manual_card",
+    }),
+  buttonStates: (projectId: string) =>
+    get<AutomationButtonState[]>(
+      `api/automation/project/${projectId}/button-states`,
+    ),
+  runCardButton: (automationId: string, taskId: string) =>
+    post<AutomationRunSummary>(`api/automation/${automationId}/run`, {
+      taskId,
+    }),
 };
 
 export type { Json };

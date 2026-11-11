@@ -18,6 +18,7 @@ import { ConfirmDialog, OptionSheet } from "@/components/sheet";
 import { Txt } from "@/components/text";
 import { useToast } from "@/components/toast";
 import { IconButton, Touch } from "@/components/ui";
+import { CardButtons } from "@/features/task/automation-buttons/card-buttons";
 import { Composer } from "@/features/task/composer";
 import { Properties } from "@/features/task/properties";
 import { DescriptionToolbar } from "@/features/task/rich-editor/description-toolbar";
@@ -234,6 +235,12 @@ export default function TaskScreen() {
               members={members.data ?? []}
               currentUserId={session.userId}
               workspaceId={workspaceId}
+            />
+
+            <CardButtons
+              taskId={task.id}
+              projectId={task.projectId}
+              columns={d.columns}
             />
 
             <InlineDescription
