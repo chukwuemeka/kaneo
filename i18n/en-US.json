@@ -3081,7 +3081,6 @@
 				},
 				"recipients": {
 					"assignee": "the assignee",
-					"watchers": "watchers",
 					"members": "specific members"
 				},
 				"smtpMissing": "Email isn't configured on this instance, so this step will be skipped.",

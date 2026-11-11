@@ -12548,14 +12548,11 @@
 										"assignee": {
 											"type": "string"
 										},
-										"watchers": {
-											"type": "string"
-										},
 										"members": {
 											"type": "string"
 										}
 									},
-									"required": ["assignee", "watchers", "members"]
+									"required": ["assignee", "members"]
 								},
 								"smtpMissing": {
 									"type": "string"

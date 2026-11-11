@@ -87,7 +87,6 @@ describe("describeAutomation", () => {
               type: "notify_members",
               recipients: {
                 assignee: true,
-                watchers: false,
                 userIds: ["gone"],
               },
               messageTemplate: "x",

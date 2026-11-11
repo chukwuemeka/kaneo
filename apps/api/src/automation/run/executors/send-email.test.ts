@@ -19,7 +19,6 @@ const action = {
   type: "send_email" as const,
   recipients: {
     assignee: true,
-    watchers: false,
     userIds: ["user-2", "outsider"],
   },
   subjectTemplate: "Done: {{task.title}}",

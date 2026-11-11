@@ -2851,8 +2851,7 @@
 				"postToChannel": "post to",
 				"recipients": {
 					"assignee": "the assignee",
-					"members": "specific members",
-					"watchers": "watchers"
+					"members": "specific members"
 				},
 				"relations": {
 					"blocks": "blocks",

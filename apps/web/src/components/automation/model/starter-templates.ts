@@ -34,8 +34,8 @@ function draft(
   return { name, trigger, conditions, actions };
 }
 
-const assignee = { assignee: true, watchers: false, userIds: [] };
-const nobody = { assignee: false, watchers: false, userIds: [] };
+const assignee = { assignee: true, userIds: [] };
+const nobody = { assignee: false, userIds: [] };
 const finalColumn: AutomationCondition = {
   type: "column_is_final",
   value: true,

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MemberPicker } from "@/components/automation/pickers/member-picker";
 
-type Recipients = { assignee: boolean; watchers: boolean; userIds: string[] };
+type Recipients = { assignee: boolean; userIds: string[] };
 
 type RecipientsFieldsProps = {
   value: Recipients;

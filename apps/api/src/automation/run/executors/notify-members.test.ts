@@ -17,7 +17,7 @@ vi.mock("../../../notification/controllers/create-notification", () => ({
 
 describe("notificationRecipients", () => {
   it("adds the assignee once and ignores an empty assignee", () => {
-    const recipients = { assignee: true, watchers: false, userIds: ["a", "b"] };
+    const recipients = { assignee: true, userIds: ["a", "b"] };
     expect(notificationRecipients(recipients, "a")).toEqual(["a", "b"]);
     expect(notificationRecipients(recipients, null)).toEqual(["a", "b"]);
   });
@@ -31,7 +31,7 @@ describe("notifyMembers", () => {
     await notifyMembers.execute(
       {
         type: "notify_members",
-        recipients: { assignee: true, watchers: false, userIds: ["user-3"] },
+        recipients: { assignee: true, userIds: ["user-3"] },
         messageTemplate: "{{task.title}} is ready",
       },
       executorContext({ task: { userId: "user-2" } }),
@@ -53,7 +53,7 @@ describe("notifyMembers", () => {
     const result = await notifyMembers.execute(
       {
         type: "notify_members",
-        recipients: { assignee: false, watchers: false, userIds: ["outsider"] },
+        recipients: { assignee: false, userIds: ["outsider"] },
         messageTemplate: "Hi",
       },
       executorContext(),
@@ -66,7 +66,7 @@ describe("notifyMembers", () => {
     const result = await notifyMembers.execute(
       {
         type: "notify_members",
-        recipients: { assignee: true, watchers: false, userIds: [] },
+        recipients: { assignee: true, userIds: [] },
         messageTemplate: "Hi",
       },
       executorContext(),

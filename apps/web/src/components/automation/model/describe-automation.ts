@@ -155,11 +155,10 @@ export function describeCondition(
 
 function recipients(
   ctx: DescribeContext,
-  value: { assignee: boolean; watchers: boolean; userIds: string[] },
+  value: { assignee: boolean; userIds: string[] },
 ) {
   const names = [
     ...(value.assignee ? [ctx.t(`${NS}.actions.recipients.assignee`)] : []),
-    ...(value.watchers ? [ctx.t(`${NS}.actions.recipients.watchers`)] : []),
     ...value.userIds.map((id) => name(ctx, "member", id)),
   ];
   return list(ctx, names);

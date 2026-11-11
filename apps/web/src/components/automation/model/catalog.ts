@@ -175,7 +175,7 @@ export function defaultCondition(type: ConditionType): AutomationCondition {
   }
 }
 
-const noRecipients = { assignee: false, watchers: false, userIds: [] };
+const noRecipients = { assignee: false, userIds: [] };
 
 export function defaultAction(type: ActionType): AutomationAction {
   switch (type) {
