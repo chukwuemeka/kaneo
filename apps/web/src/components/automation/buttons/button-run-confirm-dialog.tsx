@@ -9,8 +9,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { useDescribeAutomation } from "../references/use-describe-automation";
-import type { AutomationButton } from "./merge-button-states";
+import { ButtonRunSteps } from "./button-run-steps";
 import type { PendingRun } from "./use-button-runner";
 
 type ButtonRunConfirmDialogProps = {
@@ -49,7 +48,7 @@ export function ButtonRunConfirmDialog({
               : t(`${NS}.descriptionCard`)}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {pending && <Steps button={pending.button} />}
+        {pending && <ButtonRunSteps button={pending.button} />}
         <p className="px-6 text-muted-foreground text-sm">
           {t(`${NS}.irreversible`)}
         </p>
@@ -63,14 +62,5 @@ export function ButtonRunConfirmDialog({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-}
-
-function Steps({ button }: { button: AutomationButton }) {
-  const sentence = useDescribeAutomation(button);
-  return (
-    <ul className="list-disc px-6 pl-10 text-sm">
-      <li>{sentence}</li>
-    </ul>
   );
 }
