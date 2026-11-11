@@ -1,9 +1,9 @@
 import { resolveRelativeDate } from "../../automation/resolve-relative-date";
 import { DUE_DATE_DURATION_MS } from "../reminder-timing";
 
-// The job runs every 5 minutes. A wider lookback lets a late or skipped tick
-// catch up; the ledger keeps each due date from firing twice.
-export const DUE_TRIGGER_LOOKBACK_MS = 30 * 60 * 1000;
+// The job runs every 5 minutes. A day of lookback lets ticks catch up after
+// an outage or a backlog; the ledger keeps each due date from firing twice.
+export const DUE_TRIGGER_LOOKBACK_MS = 24 * 60 * 60 * 1000;
 
 /**
  * When a `due_relative` rule fires for a stored due date. Like reminders,
