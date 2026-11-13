@@ -2051,7 +2051,7 @@ it("recovers a crashed replica lease and releases it after processing", async ()
   });
   await deferTaskSync(link, integration, ["title"]);
   await db.execute(sql`INSERT INTO job_lease (name, owner, expires_at)
-    VALUES ('deferred-issue-edits', 'crashed-replica', now() - interval '1 minute')`);
+    VALUES ('deferred-issue-edits', 'crashed-replica', timezone('UTC', now()) - interval '1 minute')`);
   await replayDeferredIssueEdits();
   expect(m.read).toHaveBeenCalledTimes(1);
   expect(m.write).toHaveBeenCalledTimes(1);
