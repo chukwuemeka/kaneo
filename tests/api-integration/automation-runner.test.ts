@@ -69,15 +69,32 @@ async function saveAutomation(
   return row;
 }
 
+// What subscribers receive: publishEvent adds the initiator and the
+// automation chain from the event context, so the spy's arguments lack them.
+const delivered: { type: string; data: Record<string, unknown> }[] = [];
+for (const type of [
+  "task.status_changed",
+  "task-relation.refresh",
+  "task.label_assigned",
+  "task.priority_changed",
+  "task.assignee_changed",
+  "comment.created",
+]) {
+  void subscribeToEvent<Record<string, unknown>>(type, async (data) => {
+    delivered.push({ type, data });
+  });
+}
+
 function eventsOfType(type: string) {
-  return published.mock.calls
-    .filter(([name]) => name === type)
-    .map(([, data]) => data as Record<string, unknown>);
+  return delivered
+    .filter((event) => event.type === type)
+    .map((event) => event.data);
 }
 
 beforeEach(async () => {
   await resetTestDatabase();
   published.mockClear();
+  delivered.length = 0;
 });
 
 describe("runAutomation", () => {
@@ -145,11 +162,10 @@ describe("runAutomation", () => {
       expect.objectContaining({ content: "Shipped by Ada", ...chain }),
     ]);
     // Live updates must reach the clicker too: their client changed nothing.
+    expect(delivered).toHaveLength(published.mock.calls.length);
     expect(
-      published.mock.calls.every(
-        ([, data]) =>
-          (data as { initiatorId?: string }).initiatorId ===
-          `automation:${automation.id}`,
+      delivered.every(
+        ({ data }) => data.initiatorId === `automation:${automation.id}`,
       ),
     ).toBe(true);
 
@@ -258,7 +274,9 @@ describe("runAutomation", () => {
       conditions: [],
       actions: [
         { type: "set_priority", priority: "high" },
-        { type: "call_webhook", url: "https://example.test/hook" },
+        // Every known action has an executor; a stored row can still name
+        // one this version does not know.
+        { type: "send_fax" } as never,
       ],
     });
 

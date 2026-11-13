@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import db, { schema } from "../../apps/api/src/database";
+import db, { getDatabase, schema } from "../../apps/api/src/database";
 import { publishEvent } from "../../apps/api/src/events";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
@@ -155,7 +155,8 @@ describe("POST /automation/{id}/run", () => {
     const tooMany = await run(button.id, { taskIds: ids });
     expect(tooMany.status).toBe(400);
 
-    const transaction = vi.spyOn(db, "transaction");
+    // `db` is a proxy over the lazily created instance; spy on the instance.
+    const transaction = vi.spyOn(getDatabase(), "transaction");
     const response = await run(button.id, { taskIds: ids.slice(0, 500) });
 
     expect(response.status).toBe(200);
@@ -408,7 +409,9 @@ describe("GET /automation/project/{projectId}/button-states", () => {
     ]);
     const unsupported = await saveButton(project.id, "manual_card", [
       { type: "unassign" },
-      { type: "call_webhook", url: "https://example.test/hook" },
+      // Every known action has an executor; a stored row can still name one
+      // this version does not know.
+      { type: "send_fax" },
     ]);
 
     const response = await api(`/project/${project.id}/button-states`);
