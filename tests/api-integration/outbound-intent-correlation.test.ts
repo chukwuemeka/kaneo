@@ -56,6 +56,10 @@ it.each([
       release = resolve;
     });
     let remote = "A";
+    let writeStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      writeStarted = resolve;
+    });
     const outbound = syncLatestTaskValue(
       task.id,
       project.id,
@@ -64,6 +68,7 @@ it.each([
       "A",
       async (value) => {
         remote = value;
+        writeStarted();
         await response;
         return "2026-09-30T00:00:01Z";
       },
@@ -78,6 +83,9 @@ it.each([
           .pending,
       ).toBe(true);
     });
+    // Pending is persisted before dispatch; the provider write sets the remote
+    // value later, so wait for it before simulating the newer provider edit.
+    await started;
     const pendingLink = await db.query.externalLinkTable.findFirst({
       where: eq(schema.externalLinkTable.id, link.id),
     });
