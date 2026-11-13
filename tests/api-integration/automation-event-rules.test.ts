@@ -98,6 +98,8 @@ describe("event-triggered automations", () => {
       status: columns.inReview.slug,
       currentUserId: user.id,
     });
+    // Runs reload the task, so let the first move's run see in-review.
+    await drainAutomationRuns();
     await updateTaskStatus({
       id: task.id,
       status: columns.done.slug,
@@ -228,6 +230,14 @@ describe("event-triggered automations", () => {
 
   it("keeps migrated integration rules moving tasks, without a second run", async () => {
     const { user, project, columns, task } = await seed();
+    await db.insert(schema.integrationTable).values({
+      projectId: project.id,
+      type: "github",
+      config: JSON.stringify({
+        repositoryOwner: "owner",
+        repositoryName: "repo",
+      }),
+    });
     const rule = await createRule(project.id, {
       trigger: {
         kind: "event",
