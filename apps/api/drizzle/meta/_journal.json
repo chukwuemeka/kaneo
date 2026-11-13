@@ -533,6 +533,13 @@
       "when": 1794390446763,
       "tag": "0075_automation_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1794594323968,
+      "tag": "0076_task_checklists",
+      "breakpoints": true
     }
   ]
 }

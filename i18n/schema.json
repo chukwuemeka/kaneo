@@ -14636,6 +14636,94 @@
 			"type": "object",
 			"additionalProperties": false,
 			"properties": {
+				"checklists": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"add": {
+							"type": "string"
+						},
+						"titlePlaceholder": {
+							"type": "string"
+						},
+						"rename": {
+							"type": "string"
+						},
+						"delete": {
+							"type": "string"
+						},
+						"deleteConfirm": {
+							"type": "string"
+						},
+						"moveUp": {
+							"type": "string"
+						},
+						"moveDown": {
+							"type": "string"
+						},
+						"progress": {
+							"type": "string"
+						},
+						"progressLabel": {
+							"type": "string"
+						},
+						"addItem": {
+							"type": "string"
+						},
+						"itemPlaceholder": {
+							"type": "string"
+						},
+						"renameItem": {
+							"type": "string"
+						},
+						"completeItem": {
+							"type": "string"
+						},
+						"deleteItem": {
+							"type": "string"
+						},
+						"moveItemUp": {
+							"type": "string"
+						},
+						"moveItemDown": {
+							"type": "string"
+						},
+						"editItemHint": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"add",
+						"titlePlaceholder",
+						"rename",
+						"delete",
+						"deleteConfirm",
+						"moveUp",
+						"moveDown",
+						"progress",
+						"progressLabel",
+						"addItem",
+						"itemPlaceholder",
+						"renameItem",
+						"completeItem",
+						"deleteItem",
+						"moveItemUp",
+						"moveItemDown",
+						"editItemHint",
+						"loadError",
+						"saveError"
+					]
+				},
 				"checklistProgress": {
 					"type": "string"
 				},
@@ -17537,6 +17625,7 @@
 			},
 			"required": [
 				"checklistProgress",
+				"checklists",
 				"title",
 				"status",
 				"priority",
@@ -19964,6 +20053,22 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"checklists": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"progress": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"progress"
+							]
+						},
 						"someone": {
 							"type": "string"
 						},
@@ -20427,6 +20532,7 @@
 					},
 					"required": [
 						"someone",
+						"checklists",
 						"status",
 						"section",
 						"fields",

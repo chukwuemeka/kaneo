@@ -4284,6 +4284,28 @@
 			"noVisibleTasks": "No tasks on the board match the current filter.",
 			"alreadyRunning": "A button is already running on this task.",
 			"runButtonMenu": "Run button"
+		},
+		"checklists": {
+			"add": "Add checklist",
+			"addItem": "Add item",
+			"completeItem": "Complete {{title}}",
+			"delete": "Delete checklist",
+			"deleteConfirm": "Delete the checklist “{{title}}” and all of its items?",
+			"deleteItem": "Delete item",
+			"editItemHint": "Click to edit. Alt+Up or Alt+Down to move.",
+			"itemPlaceholder": "Item",
+			"loadError": "Checklists could not be loaded.",
+			"moveDown": "Move checklist down",
+			"moveItemDown": "Move item down",
+			"moveItemUp": "Move item up",
+			"moveUp": "Move checklist up",
+			"progress": "{{completed}}/{{total}}",
+			"progressLabel": "{{title}} progress",
+			"rename": "Rename checklist",
+			"renameItem": "Rename item",
+			"saveError": "Checklist change could not be saved.",
+			"title": "Checklists",
+			"titlePlaceholder": "Checklist name"
 		}
 	},
 	"invitations": {
@@ -5537,6 +5559,10 @@
 					"skipped": "{{name}} didn't run: conditions didn't match.",
 					"succeeded": "{{name}} ran"
 				}
+			},
+			"checklists": {
+				"progress": "{{completed}}/{{total}}",
+				"title": "Checklists"
 			}
 		},
 		"taskFields": {

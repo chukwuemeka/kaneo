@@ -341,6 +341,22 @@ export type ExternalLink = {
   title?: string | null;
 };
 
+export type ChecklistItem = {
+  id: string;
+  checklistId: string;
+  title: string;
+  isCompleted: boolean;
+  position: number;
+};
+
+export type Checklist = {
+  id: string;
+  taskId: string;
+  title: string;
+  position: number;
+  items: ChecklistItem[];
+};
+
 export type CustomFieldDefinition = {
   id: string;
   projectId: string;

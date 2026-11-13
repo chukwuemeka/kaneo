@@ -218,6 +218,13 @@ export function useProjectWebSocket(projectId: string) {
         if (disposed || activeSocket !== ws) return;
         try {
           const message = JSON.parse(event.data);
+          if (message.type === "TASK_CHECKLIST_UPDATED") {
+            if (message.taskId)
+              void queryClient.invalidateQueries({
+                queryKey: ["checklists", message.taskId],
+              });
+            return;
+          }
           if (message.type === "PROJECT_MEMBERS_UPDATED") {
             void queryClient.invalidateQueries({
               predicate: (query) =>

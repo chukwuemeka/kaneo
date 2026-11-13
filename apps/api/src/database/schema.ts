@@ -1511,6 +1511,65 @@ export const externalLinkTable = pgTable(
   ],
 );
 
+export const taskChecklistTable = pgTable(
+  "task_checklist",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    title: text("title").notNull(),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("task_checklist_task_position_idx").on(table.taskId, table.position),
+  ],
+);
+
+export const taskChecklistItemTable = pgTable(
+  "task_checklist_item",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    checklistId: text("checklist_id")
+      .notNull()
+      .references(() => taskChecklistTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    title: text("title").notNull(),
+    isCompleted: boolean("is_completed").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    completedAt: timestamp("completed_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("task_checklist_item_checklist_position_idx").on(
+      table.checklistId,
+      table.position,
+    ),
+  ],
+);
+
 export const commentTable = pgTable(
   "comment",
   {

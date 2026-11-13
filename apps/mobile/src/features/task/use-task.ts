@@ -4,6 +4,7 @@ import { loadDescription } from "@/lib/api/board";
 import { api } from "@/lib/api/endpoints";
 import type {
   Activity,
+  Checklist,
   Column,
   CustomFieldDefinition,
   CustomFieldValue,
@@ -30,6 +31,7 @@ export type TaskExtras = {
   timeEntries: TimeEntry[];
   relations: TaskRelation[];
   links: ExternalLink[];
+  checklists: Checklist[];
   fields: CustomFieldDefinition[];
   fieldValues: CustomFieldValue[];
 };
@@ -65,15 +67,23 @@ export function useTaskExtras(taskId: string, projectId?: string) {
     queryKey: qk.taskExtras(taskId),
     enabled: !!projectId,
     queryFn: async (): Promise<TaskExtras> => {
-      const [activities, timeEntries, relations, links, fields, fieldValues] =
-        await Promise.all([
-          soft(api.activities(taskId), [] as Activity[]),
-          soft(api.timeEntries(taskId), [] as TimeEntry[]),
-          soft(api.relations(taskId), [] as TaskRelation[]),
-          soft(api.externalLinks(taskId), [] as ExternalLink[]),
-          soft(api.customFields(projectId!), [] as CustomFieldDefinition[]),
-          soft(api.taskCustomFieldValues(taskId), [] as CustomFieldValue[]),
-        ]);
+      const [
+        activities,
+        timeEntries,
+        relations,
+        links,
+        fields,
+        fieldValues,
+        checklists,
+      ] = await Promise.all([
+        soft(api.activities(taskId), [] as Activity[]),
+        soft(api.timeEntries(taskId), [] as TimeEntry[]),
+        soft(api.relations(taskId), [] as TaskRelation[]),
+        soft(api.externalLinks(taskId), [] as ExternalLink[]),
+        soft(api.customFields(projectId!), [] as CustomFieldDefinition[]),
+        soft(api.taskCustomFieldValues(taskId), [] as CustomFieldValue[]),
+        soft(api.checklists(taskId), [] as Checklist[]),
+      ]);
       return {
         activities: [...activities].sort((a, b) =>
           a.createdAt.localeCompare(b.createdAt),
@@ -83,6 +93,7 @@ export function useTaskExtras(taskId: string, projectId?: string) {
         ),
         relations,
         links,
+        checklists,
         fields: [...fields].sort(
           (a, b) => (a.position ?? 0) - (b.position ?? 0),
         ),
