@@ -1219,7 +1219,7 @@
 			"columnsTitle": "Cột",
 			"columnsDescription": "Kéo để sắp xếp lại. Công việc trong cột hoàn thành được tính là đã hoàn thành.",
 			"automationTitle": "Tự động hóa",
-			"automationDescription": "Di chuyển công việc được liên kết khi có sự kiện xảy ra trong kho lưu trữ đã kết nối."
+			"automationDescription": "Quy tắc, nút và tự động hóa theo hạn chót giúp cập nhật công việc cho bạn."
 		},
 		"projectSwitcher": {
 			"selectProject": "Chọn dự án",
@@ -2893,7 +2893,7 @@
 				"customFieldEquals": "{{field}} is",
 				"customFieldEqualsLabel": "custom field is",
 				"dueDateSet": "has a due date",
-				"dueWithin": "is due within {{count}} days",
+				"dueWithin_other": "is due within {{count}} days",
 				"dueWithinLabel": "is due within",
 				"finalChoice": {
 					"no": "not a final column",
@@ -3012,7 +3012,9 @@
 				"if": "if {{conditions}}",
 				"joinAnd": "and",
 				"then": "then {{actions}}",
-				"when": "when {{trigger}}"
+				"when": "when {{trigger}}",
+				"it": "it",
+				"its": "its"
 			},
 			"tabs": {
 				"boardButtons": "Board buttons",
@@ -3089,10 +3091,10 @@
 				"taskPriorityChanged": "a task's priority changes",
 				"taskStatusChanged": "a task's status changes",
 				"units": {
-					"days": "days",
-					"hours": "hours",
-					"minutes": "minutes",
-					"weeks": "weeks"
+					"days_other": "days",
+					"hours_other": "hours",
+					"minutes_other": "minutes",
+					"weeks_other": "weeks"
 				}
 			},
 			"variables": {

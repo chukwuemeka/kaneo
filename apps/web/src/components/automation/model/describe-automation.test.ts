@@ -56,7 +56,7 @@ describe("describeAutomation", () => {
         ctx,
       ),
     ).toBe(
-      "When a task is moved to Done, if priority is Urgent or High and has label Bug, then unassign everyone and add a comment",
+      "When a task is moved to Done, if its priority is Urgent or High and it has label Bug, then unassign everyone and add a comment",
     );
   });
 
@@ -96,7 +96,25 @@ describe("describeAutomation", () => {
         ctx,
       ),
     ).toBe(
-      "2 days before the due date, if is not in a final column, then notify the assignee and Missing member",
+      "2 days before the due date, if it is not in a final column, then notify the assignee and Missing member",
+    );
+  });
+
+  it("uses singular units and reads unassigned as a clause", () => {
+    expect(
+      describeAutomation(
+        {
+          trigger: { kind: "due_relative", offset: "-1d" },
+          conditions: [
+            { type: "is_unassigned" },
+            { type: "due_date_within", days: 1 },
+          ],
+          actions: [{ type: "unassign" }],
+        },
+        ctx,
+      ),
+    ).toBe(
+      "1 day before the due date, if it is unassigned and it is due within 1 day, then unassign everyone",
     );
   });
 

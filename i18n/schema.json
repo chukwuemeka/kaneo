@@ -12207,20 +12207,80 @@
 									"type": "object",
 									"additionalProperties": false,
 									"properties": {
-										"minutes": {
+										"minutes_one": {
 											"type": "string"
 										},
-										"hours": {
+										"minutes_zero": {
 											"type": "string"
 										},
-										"days": {
+										"minutes_two": {
 											"type": "string"
 										},
-										"weeks": {
+										"minutes_few": {
+											"type": "string"
+										},
+										"minutes_many": {
+											"type": "string"
+										},
+										"minutes_other": {
+											"type": "string"
+										},
+										"hours_one": {
+											"type": "string"
+										},
+										"hours_zero": {
+											"type": "string"
+										},
+										"hours_two": {
+											"type": "string"
+										},
+										"hours_few": {
+											"type": "string"
+										},
+										"hours_many": {
+											"type": "string"
+										},
+										"hours_other": {
+											"type": "string"
+										},
+										"days_one": {
+											"type": "string"
+										},
+										"days_zero": {
+											"type": "string"
+										},
+										"days_two": {
+											"type": "string"
+										},
+										"days_few": {
+											"type": "string"
+										},
+										"days_many": {
+											"type": "string"
+										},
+										"days_other": {
+											"type": "string"
+										},
+										"weeks_one": {
+											"type": "string"
+										},
+										"weeks_zero": {
+											"type": "string"
+										},
+										"weeks_two": {
+											"type": "string"
+										},
+										"weeks_few": {
+											"type": "string"
+										},
+										"weeks_many": {
+											"type": "string"
+										},
+										"weeks_other": {
 											"type": "string"
 										}
 									},
-									"required": ["minutes", "hours", "days", "weeks"]
+									"required": []
 								},
 								"before": {
 									"type": "string"
@@ -12292,13 +12352,10 @@
 								"dueWithinLabel": {
 									"type": "string"
 								},
-								"dueWithin": {
+								"dueWithin_one": {
 									"type": "string"
 								},
 								"dueWithin_zero": {
-									"type": "string"
-								},
-								"dueWithin_one": {
 									"type": "string"
 								},
 								"dueWithin_two": {
@@ -12610,9 +12667,15 @@
 								},
 								"joinAnd": {
 									"type": "string"
+								},
+								"it": {
+									"type": "string"
+								},
+								"its": {
+									"type": "string"
 								}
 							},
-							"required": ["when", "if", "then", "joinAnd"]
+							"required": ["when", "if", "then", "joinAnd", "it", "its"]
 						},
 						"templates": {
 							"type": "object",
@@ -14636,94 +14699,6 @@
 			"type": "object",
 			"additionalProperties": false,
 			"properties": {
-				"checklists": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"title": {
-							"type": "string"
-						},
-						"add": {
-							"type": "string"
-						},
-						"titlePlaceholder": {
-							"type": "string"
-						},
-						"rename": {
-							"type": "string"
-						},
-						"delete": {
-							"type": "string"
-						},
-						"deleteConfirm": {
-							"type": "string"
-						},
-						"moveUp": {
-							"type": "string"
-						},
-						"moveDown": {
-							"type": "string"
-						},
-						"progress": {
-							"type": "string"
-						},
-						"progressLabel": {
-							"type": "string"
-						},
-						"addItem": {
-							"type": "string"
-						},
-						"itemPlaceholder": {
-							"type": "string"
-						},
-						"renameItem": {
-							"type": "string"
-						},
-						"completeItem": {
-							"type": "string"
-						},
-						"deleteItem": {
-							"type": "string"
-						},
-						"moveItemUp": {
-							"type": "string"
-						},
-						"moveItemDown": {
-							"type": "string"
-						},
-						"editItemHint": {
-							"type": "string"
-						},
-						"loadError": {
-							"type": "string"
-						},
-						"saveError": {
-							"type": "string"
-						}
-					},
-					"required": [
-						"title",
-						"add",
-						"titlePlaceholder",
-						"rename",
-						"delete",
-						"deleteConfirm",
-						"moveUp",
-						"moveDown",
-						"progress",
-						"progressLabel",
-						"addItem",
-						"itemPlaceholder",
-						"renameItem",
-						"completeItem",
-						"deleteItem",
-						"moveItemUp",
-						"moveItemDown",
-						"editItemHint",
-						"loadError",
-						"saveError"
-					]
-				},
 				"checklistProgress": {
 					"type": "string"
 				},
@@ -17621,11 +17596,98 @@
 						"runButtonMenu",
 						"alreadyRunning"
 					]
+				},
+				"checklists": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"add": {
+							"type": "string"
+						},
+						"titlePlaceholder": {
+							"type": "string"
+						},
+						"rename": {
+							"type": "string"
+						},
+						"delete": {
+							"type": "string"
+						},
+						"deleteConfirm": {
+							"type": "string"
+						},
+						"moveUp": {
+							"type": "string"
+						},
+						"moveDown": {
+							"type": "string"
+						},
+						"progress": {
+							"type": "string"
+						},
+						"progressLabel": {
+							"type": "string"
+						},
+						"addItem": {
+							"type": "string"
+						},
+						"itemPlaceholder": {
+							"type": "string"
+						},
+						"renameItem": {
+							"type": "string"
+						},
+						"completeItem": {
+							"type": "string"
+						},
+						"deleteItem": {
+							"type": "string"
+						},
+						"moveItemUp": {
+							"type": "string"
+						},
+						"moveItemDown": {
+							"type": "string"
+						},
+						"editItemHint": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"add",
+						"titlePlaceholder",
+						"rename",
+						"delete",
+						"deleteConfirm",
+						"moveUp",
+						"moveDown",
+						"progress",
+						"progressLabel",
+						"addItem",
+						"itemPlaceholder",
+						"renameItem",
+						"completeItem",
+						"deleteItem",
+						"moveItemUp",
+						"moveItemDown",
+						"editItemHint",
+						"loadError",
+						"saveError"
+					]
 				}
 			},
 			"required": [
 				"checklistProgress",
-				"checklists",
 				"title",
 				"status",
 				"priority",
@@ -17672,7 +17734,8 @@
 				"shortcuts",
 				"due",
 				"datePicker",
-				"automationButtons"
+				"automationButtons",
+				"checklists"
 			]
 		},
 		"invitations": {
@@ -20053,22 +20116,6 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
-						"checklists": {
-							"type": "object",
-							"additionalProperties": false,
-							"properties": {
-								"title": {
-									"type": "string"
-								},
-								"progress": {
-									"type": "string"
-								}
-							},
-							"required": [
-								"title",
-								"progress"
-							]
-						},
 						"someone": {
 							"type": "string"
 						},
@@ -20528,11 +20575,23 @@
 								}
 							},
 							"required": ["label", "runButton", "reason", "confirm", "toast"]
+						},
+						"checklists": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"progress": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "progress"]
 						}
 					},
 					"required": [
 						"someone",
-						"checklists",
 						"status",
 						"section",
 						"fields",
@@ -20543,7 +20602,8 @@
 						"activity",
 						"menu",
 						"screen",
-						"automationButtons"
+						"automationButtons",
+						"checklists"
 					]
 				},
 				"workspaceNew": {

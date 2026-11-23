@@ -55,7 +55,9 @@ export function OffsetFields({
         label={t(`${NS}.builder.unit`)}
         options={units.map((unit) => ({
           value: unit,
-          label: t(`${NS}.triggers.units.${UNIT_KEYS[unit]}`),
+          label: t(`${NS}.triggers.units.${UNIT_KEYS[unit]}`, {
+            count: parsed.amount,
+          }),
         }))}
         value={[parsed.unit]}
         onChange={([unit]) =>

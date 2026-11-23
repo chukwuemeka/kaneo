@@ -861,7 +861,7 @@
 			"columnsTitle": "Kolommen",
 			"columnsDescription": "Sleep om de volgorde te wijzigen. Taken in een gereed-kolom tellen als voltooid.",
 			"automationTitle": "Automatiseringen",
-			"automationDescription": "Verplaats een gekoppelde taak wanneer er iets gebeurt in een gekoppelde repository."
+			"automationDescription": "Regels, knoppen en automatiseringen op basis van deadlines die taken voor je bijwerken."
 		},
 		"projectSwitcher": {
 			"selectProject": "Project selecteren",
@@ -2942,7 +2942,8 @@
 				"customFieldEquals": "{{field}} is",
 				"customFieldEqualsLabel": "custom field is",
 				"dueDateSet": "has a due date",
-				"dueWithin": "is due within {{count}} days",
+				"dueWithin_one": "is due within {{count}} day",
+				"dueWithin_other": "is due within {{count}} days",
 				"dueWithinLabel": "is due within",
 				"finalChoice": {
 					"no": "not a final column",
@@ -3062,7 +3063,9 @@
 				"if": "if {{conditions}}",
 				"joinAnd": "and",
 				"then": "then {{actions}}",
-				"when": "when {{trigger}}"
+				"when": "when {{trigger}}",
+				"it": "it",
+				"its": "its"
 			},
 			"tabs": {
 				"boardButtons": "Board buttons",
@@ -3139,10 +3142,14 @@
 				"taskPriorityChanged": "a task's priority changes",
 				"taskStatusChanged": "a task's status changes",
 				"units": {
-					"days": "days",
-					"hours": "hours",
-					"minutes": "minutes",
-					"weeks": "weeks"
+					"days_one": "day",
+					"days_other": "days",
+					"hours_one": "hour",
+					"hours_other": "hours",
+					"minutes_one": "minute",
+					"minutes_other": "minutes",
+					"weeks_one": "week",
+					"weeks_other": "weeks"
 				}
 			},
 			"variables": {

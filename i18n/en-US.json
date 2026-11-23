@@ -1921,7 +1921,7 @@
 			"columnsTitle": "Columns",
 			"columnsDescription": "Drag to reorder. Tasks in a done column count as completed.",
 			"automationTitle": "Automations",
-			"automationDescription": "Move a linked task when something happens in a connected repository."
+			"automationDescription": "Rules, buttons and due-date automations that update tasks for you."
 		},
 		"projectSwitcher": {
 			"selectProject": "Select project",
@@ -2998,10 +2998,14 @@
 				"offset": "{{count}} {{unit}} {{direction}} {{base}}",
 				"dueDate": "the due date",
 				"units": {
-					"minutes": "minutes",
-					"hours": "hours",
-					"days": "days",
-					"weeks": "weeks"
+					"minutes_one": "minute",
+					"minutes_other": "minutes",
+					"hours_one": "hour",
+					"hours_other": "hours",
+					"days_one": "day",
+					"days_other": "days",
+					"weeks_one": "week",
+					"weeks_other": "weeks"
 				},
 				"before": "before",
 				"after": "after"
@@ -3019,7 +3023,8 @@
 				"dueDateSet": "has a due date",
 				"isOverdue": "is overdue",
 				"dueWithinLabel": "is due within",
-				"dueWithin": "is due within {{count}} days",
+				"dueWithin_one": "is due within {{count}} day",
+				"dueWithin_other": "is due within {{count}} days",
 				"customFieldEqualsLabel": "custom field is",
 				"customFieldEquals": "{{field}} is",
 				"customFieldEmptyLabel": "custom field is empty",
@@ -3090,7 +3095,9 @@
 				"when": "when {{trigger}}",
 				"if": "if {{conditions}}",
 				"then": "then {{actions}}",
-				"joinAnd": "and"
+				"joinAnd": "and",
+				"it": "it",
+				"its": "its"
 			},
 			"templates": {
 				"title": "Start from a template",

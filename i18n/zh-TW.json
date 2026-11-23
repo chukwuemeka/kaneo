@@ -1218,7 +1218,7 @@
 			"columnsTitle": "欄位",
 			"columnsDescription": "拖曳以調整順序。完成欄中的任務會視為已完成。",
 			"automationTitle": "自動化",
-			"automationDescription": "已連接的 Repo 發生事件時，移動已連結的任務。"
+			"automationDescription": "自動為你更新任務的規則、按鈕和截止日期自動化。"
 		},
 		"projectSwitcher": {
 			"selectProject": "選擇專案",
@@ -2893,7 +2893,7 @@
 				"customFieldEquals": "{{field}} is",
 				"customFieldEqualsLabel": "custom field is",
 				"dueDateSet": "has a due date",
-				"dueWithin": "is due within {{count}} days",
+				"dueWithin_other": "is due within {{count}} days",
 				"dueWithinLabel": "is due within",
 				"finalChoice": {
 					"no": "not a final column",
@@ -3012,7 +3012,9 @@
 				"if": "if {{conditions}}",
 				"joinAnd": "and",
 				"then": "then {{actions}}",
-				"when": "when {{trigger}}"
+				"when": "when {{trigger}}",
+				"it": "it",
+				"its": "its"
 			},
 			"tabs": {
 				"boardButtons": "Board buttons",
@@ -3089,10 +3091,10 @@
 				"taskPriorityChanged": "a task's priority changes",
 				"taskStatusChanged": "a task's status changes",
 				"units": {
-					"days": "days",
-					"hours": "hours",
-					"minutes": "minutes",
-					"weeks": "weeks"
+					"days_other": "days",
+					"hours_other": "hours",
+					"minutes_other": "minutes",
+					"weeks_other": "weeks"
 				}
 			},
 			"variables": {

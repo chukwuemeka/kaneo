@@ -1219,7 +1219,7 @@
 			"columnsTitle": "列",
 			"columnsDescription": "拖动以重新排序。完成列中的任务会计为已完成。",
 			"automationTitle": "自动化",
-			"automationDescription": "当已连接的仓库中发生事件时，移动关联的任务。"
+			"automationDescription": "自动为你更新任务的规则、按钮和截止日期自动化。"
 		},
 		"projectSwitcher": {
 			"selectProject": "选择项目",
@@ -2893,7 +2893,7 @@
 				"customFieldEquals": "{{field}} is",
 				"customFieldEqualsLabel": "custom field is",
 				"dueDateSet": "has a due date",
-				"dueWithin": "is due within {{count}} days",
+				"dueWithin_other": "is due within {{count}} days",
 				"dueWithinLabel": "is due within",
 				"finalChoice": {
 					"no": "not a final column",
@@ -3012,7 +3012,9 @@
 				"if": "if {{conditions}}",
 				"joinAnd": "and",
 				"then": "then {{actions}}",
-				"when": "when {{trigger}}"
+				"when": "when {{trigger}}",
+				"it": "it",
+				"its": "its"
 			},
 			"tabs": {
 				"boardButtons": "Board buttons",
@@ -3089,10 +3091,10 @@
 				"taskPriorityChanged": "a task's priority changes",
 				"taskStatusChanged": "a task's status changes",
 				"units": {
-					"days": "days",
-					"hours": "hours",
-					"minutes": "minutes",
-					"weeks": "weeks"
+					"days_other": "days",
+					"hours_other": "hours",
+					"minutes_other": "minutes",
+					"weeks_other": "weeks"
 				}
 			},
 			"variables": {

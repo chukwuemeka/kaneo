@@ -1237,7 +1237,7 @@
 			"columnsTitle": "Colonne",
 			"columnsDescription": "Trascina per riordinare. Le attività nelle colonne completate contano come concluse.",
 			"automationTitle": "Automazioni",
-			"automationDescription": "Sposta un'attività collegata quando succede qualcosa in un repository connesso."
+			"automationDescription": "Regole, pulsanti e automazioni sulle scadenze che aggiornano le attività per te."
 		},
 		"projectSwitcher": {
 			"selectProject": "Seleziona progetto",
@@ -2991,7 +2991,9 @@
 				"customFieldEquals": "{{field}} is",
 				"customFieldEqualsLabel": "custom field is",
 				"dueDateSet": "has a due date",
-				"dueWithin": "is due within {{count}} days",
+				"dueWithin_one": "is due within {{count}} day",
+				"dueWithin_many": "is due within {{count}} days",
+				"dueWithin_other": "is due within {{count}} days",
 				"dueWithinLabel": "is due within",
 				"finalChoice": {
 					"no": "not a final column",
@@ -3112,7 +3114,9 @@
 				"if": "if {{conditions}}",
 				"joinAnd": "and",
 				"then": "then {{actions}}",
-				"when": "when {{trigger}}"
+				"when": "when {{trigger}}",
+				"it": "it",
+				"its": "its"
 			},
 			"tabs": {
 				"boardButtons": "Board buttons",
@@ -3189,10 +3193,18 @@
 				"taskPriorityChanged": "a task's priority changes",
 				"taskStatusChanged": "a task's status changes",
 				"units": {
-					"days": "days",
-					"hours": "hours",
-					"minutes": "minutes",
-					"weeks": "weeks"
+					"days_one": "day",
+					"days_many": "days",
+					"days_other": "days",
+					"hours_one": "hour",
+					"hours_many": "hours",
+					"hours_other": "hours",
+					"minutes_one": "minute",
+					"minutes_many": "minutes",
+					"minutes_other": "minutes",
+					"weeks_one": "week",
+					"weeks_many": "weeks",
+					"weeks_other": "weeks"
 				}
 			},
 			"variables": {

@@ -61,7 +61,9 @@ function offsetText(ctx: DescribeContext, offset: string, base: string) {
   if (!parsed) return PLACEHOLDER;
   return ctx.t(`${NS}.triggers.offset`, {
     count: parsed.amount,
-    unit: ctx.t(`${NS}.triggers.units.${UNIT_KEYS[parsed.unit]}`),
+    unit: ctx.t(`${NS}.triggers.units.${UNIT_KEYS[parsed.unit]}`, {
+      count: parsed.amount,
+    }),
     direction: ctx.t(`${NS}.triggers.${parsed.direction}`),
     base,
   });
@@ -101,6 +103,32 @@ export function describeTrigger(
     );
   }
   return parts.join(" ");
+}
+
+// In the "if …" clause, verb phrases ("is unassigned") read after "it" and
+// noun phrases ("priority is") after "its".
+const CONDITION_SUBJECT: Partial<
+  Record<AutomationCondition["type"], "it" | "its">
+> = {
+  column_is: "its",
+  column_is_not: "its",
+  assignee_is: "its",
+  priority_is: "its",
+  custom_field_equals: "its",
+  custom_field_is_empty: "its",
+  column_is_final: "it",
+  has_label: "it",
+  lacks_label: "it",
+  is_unassigned: "it",
+  due_date_is_set: "it",
+  due_date_overdue: "it",
+  due_date_within: "it",
+};
+
+function conditionClause(condition: AutomationCondition, ctx: DescribeContext) {
+  const text = describeCondition(condition, ctx);
+  const subject = CONDITION_SUBJECT[condition.type];
+  return subject ? `${ctx.t(`${NS}.sentence.${subject}`)} ${text}` : text;
 }
 
 export function describeCondition(
@@ -254,7 +282,7 @@ export function describeAutomation(
     parts.push(
       ctx.t(`${NS}.sentence.if`, {
         conditions: definition.conditions
-          .map((condition) => describeCondition(condition, ctx))
+          .map((condition) => conditionClause(condition, ctx))
           .join(and),
       }),
     );
