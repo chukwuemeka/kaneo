@@ -12,6 +12,9 @@ export type AutomationReferences = {
   userIds: Set<string>;
   projectIds: Set<string>;
   integrationIds: Set<string>;
+  // columnId -> projectId for a move's target column. Kept apart from
+  // columnIds, which is checked against the rule's own project.
+  targetColumns: Map<string, string>;
 };
 
 export function collectReferences(
@@ -25,6 +28,7 @@ export function collectReferences(
     userIds: new Set(),
     projectIds: new Set(),
     integrationIds: new Set(),
+    targetColumns: new Map(),
   };
   const add = (set: Set<string>, id: string | undefined) => {
     if (id) set.add(id);
@@ -85,6 +89,11 @@ export function collectReferences(
         break;
       case "create_linked_task":
         add(refs.projectIds, action.targetProjectId);
+        break;
+      case "move_to_project":
+        add(refs.projectIds, action.targetProjectId);
+        if (action.targetColumnId)
+          refs.targetColumns.set(action.targetColumnId, action.targetProjectId);
         break;
       case "post_to_channel":
         add(refs.integrationIds, action.integrationId);

@@ -7,7 +7,9 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import { addWorkspaceMember } from "./helpers/project-access/add-workspace-member";
 import { projectAccessApi } from "./helpers/project-access/project-access-api";
+import { restrictToProjects } from "./helpers/project-access/restrict-to-projects";
 
 beforeEach(resetTestDatabase);
 
@@ -288,6 +290,99 @@ describe("automation workspace boundaries", () => {
       },
     });
     expect(response.status).toBe(400);
+  });
+
+  describe("move_to_project", () => {
+    const save = (projectId: string, action: Record<string, unknown>) =>
+      api(`/project/${projectId}`, {
+        method: "POST",
+        body: createBody([{ type: "move_to_project", ...action }]),
+      });
+
+    it("accepts a sibling project, with and without its column", async () => {
+      const { owner, project } = await ownerProject();
+      const target = await createProjectFixture({
+        workspaceId: owner.workspace.id,
+      });
+      expect(
+        (await save(project.id, { targetProjectId: target.project.id })).status,
+      ).toBe(200);
+      expect(
+        (
+          await save(project.id, {
+            targetProjectId: target.project.id,
+            targetColumnId: target.columns.done.id,
+          })
+        ).status,
+      ).toBe(200);
+    });
+
+    it("rejects a target project from another workspace", async () => {
+      const foreign = await foreignWorkspace();
+      const { project } = await ownerProject();
+      const response = await save(project.id, {
+        targetProjectId: foreign.project.id,
+      });
+      expect(response.status).toBe(400);
+      expect(await response.text()).toContain(
+        "Unknown project for this project",
+      );
+    });
+
+    it("rejects the rule's own project", async () => {
+      const { project } = await ownerProject();
+      const response = await save(project.id, { targetProjectId: project.id });
+      expect(response.status).toBe(400);
+      expect(await response.text()).toContain("move_to_column");
+    });
+
+    it("rejects a column of a third project or of the rule's own project", async () => {
+      const { owner, project, columns } = await ownerProject();
+      const target = await createProjectFixture({
+        workspaceId: owner.workspace.id,
+      });
+      const third = await createProjectFixture({
+        workspaceId: owner.workspace.id,
+      });
+      for (const targetColumnId of [third.columns.done.id, columns.done.id]) {
+        const response = await save(project.id, {
+          targetProjectId: target.project.id,
+          targetColumnId,
+        });
+        expect(response.status).toBe(400);
+        expect(await response.text()).toContain(
+          `Unknown column for this project: ${targetColumnId}`,
+        );
+      }
+    });
+
+    it("rejects a target project the saving member cannot see", async () => {
+      const { owner, project } = await ownerProject();
+      const hidden = await createProjectFixture({
+        workspaceId: owner.workspace.id,
+      });
+      const member = await addWorkspaceMember(owner.workspace.id, "admin");
+      const visible = await createProjectFixture({
+        workspaceId: owner.workspace.id,
+      });
+      await restrictToProjects(owner.workspace.id, member.id, [
+        project.id,
+        visible.project.id,
+      ]);
+      mockAuthenticatedSession(member);
+      const response = await save(project.id, {
+        targetProjectId: hidden.project.id,
+      });
+      expect(response.status).toBe(400);
+      expect(await response.text()).toContain(
+        "Unknown project for this project",
+      );
+      // Control: the same member can save a move to a project they can see.
+      expect(
+        (await save(project.id, { targetProjectId: visible.project.id }))
+          .status,
+      ).toBe(200);
+    });
   });
 
   it("hides another workspace's automations and runs", async () => {

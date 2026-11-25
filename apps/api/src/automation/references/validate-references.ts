@@ -51,6 +51,20 @@ export async function validateReferences(
 ) {
   const refs = collectReferences(definition);
 
+  if (refs.projectIds.has(projectId)) {
+    // Only move_to_project can reach here for the rule's own project;
+    // create_linked_task into the same project stays allowed.
+    const selfMove = definition.actions.some(
+      (action) =>
+        action.type === "move_to_project" &&
+        action.targetProjectId === projectId,
+    );
+    if (selfMove)
+      throw new HTTPException(400, {
+        message: "Use move_to_column to move a task within this project.",
+      });
+  }
+
   await assertAllFound("column", refs.columnIds, (ids) =>
     db
       .select({ id: columnTable.id })
@@ -129,6 +143,21 @@ export async function validateReferences(
     throw new HTTPException(400, {
       message: `Unknown project for this project: ${hidden.join(", ")}`,
     });
+  }
+  if (refs.targetColumns.size > 0) {
+    const ids = [...refs.targetColumns.keys()];
+    const rows = await db
+      .select({ id: columnTable.id, projectId: columnTable.projectId })
+      .from(columnTable)
+      .where(inArray(columnTable.id, ids));
+    const projectOf = new Map(rows.map((row) => [row.id, row.projectId]));
+    const bad = ids.filter(
+      (id) => projectOf.get(id) !== refs.targetColumns.get(id),
+    );
+    if (bad.length > 0)
+      throw new HTTPException(400, {
+        message: `Unknown column for this project: ${bad.join(", ")}`,
+      });
   }
   await assertAllFound("integration", refs.integrationIds, (ids) =>
     db
