@@ -7,6 +7,7 @@ import { createLinkedTaskActionSchema } from "./create-linked-task";
 import { createSubtaskActionSchema } from "./create-subtask";
 import { logTimeActionSchema } from "./log-time";
 import { moveToColumnActionSchema } from "./move-to-column";
+import { moveToProjectActionSchema } from "./move-to-project";
 import { notifyMembersActionSchema } from "./notify-members";
 import { postToChannelActionSchema } from "./post-to-channel";
 import { removeLabelActionSchema } from "./remove-label";
@@ -30,6 +31,7 @@ export const actionSchemas = [
   setCustomFieldActionSchema,
   createSubtaskActionSchema,
   createLinkedTaskActionSchema,
+  moveToProjectActionSchema,
   addCommentActionSchema,
   logTimeActionSchema,
   notifyMembersActionSchema,

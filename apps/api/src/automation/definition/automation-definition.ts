@@ -15,7 +15,27 @@ export const automationDefinitionSchema = z
   .superRefine((definition, ctx) => {
     const kind = definition.trigger.kind;
 
+    const lastIndex = definition.actions.length - 1;
+    let seenMoveToProject = false;
+
     definition.actions.forEach((action, index) => {
+      if (action.type === "move_to_project") {
+        if (seenMoveToProject) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["actions", index, "type"],
+            message: "Only one move_to_project action is allowed.",
+          });
+        }
+        seenMoveToProject = true;
+        if (index !== lastIndex) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["actions", index, "type"],
+            message: "move_to_project must be the last action.",
+          });
+        }
+      }
       if (!ACTION_REGISTRY[action.type].kinds.includes(kind)) {
         ctx.addIssue({
           code: "custom",

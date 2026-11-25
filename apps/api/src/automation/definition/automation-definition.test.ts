@@ -123,4 +123,50 @@ describe("automationDefinitionSchema", () => {
       }).success,
     ).toBe(false);
   });
+
+  describe("move_to_project", () => {
+    const trigger = { kind: "manual_card" };
+    const move = { type: "move_to_project", targetProjectId: "proj1" };
+
+    it("accepts the action with and without targetColumnId", () => {
+      expect(parse({ trigger, actions: [move] }).success).toBe(true);
+      expect(
+        parse({
+          trigger,
+          actions: [{ ...move, targetColumnId: "col1" }],
+        }).success,
+      ).toBe(true);
+    });
+
+    it("rejects a missing targetProjectId", () => {
+      expect(
+        parse({ trigger, actions: [{ type: "move_to_project" }] }).success,
+      ).toBe(false);
+    });
+
+    it("accepts the move as the last of several actions", () => {
+      expect(
+        parse({ trigger, actions: [{ type: "unassign" }, move] }).success,
+      ).toBe(true);
+    });
+
+    it("rejects a move that is not the last action", () => {
+      const result = parse({ trigger, actions: [move, { type: "unassign" }] });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]?.message).toBe(
+        "move_to_project must be the last action.",
+      );
+    });
+
+    it("rejects two moves", () => {
+      const result = parse({ trigger, actions: [move, move] });
+      expect(result.success).toBe(false);
+      expect(
+        result.error?.issues.some(
+          (issue) =>
+            issue.message === "Only one move_to_project action is allowed.",
+        ),
+      ).toBe(true);
+    });
+  });
 });
