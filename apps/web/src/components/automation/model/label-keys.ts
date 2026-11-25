@@ -47,6 +47,7 @@ export const ACTION_KEYS: Record<ActionType, string> = {
   set_custom_field: `${NS}.actions.setCustomFieldLabel`,
   create_subtask: `${NS}.actions.createSubtask`,
   create_linked_task: `${NS}.actions.createLinkedTask`,
+  move_to_project: `${NS}.actions.moveToProject`,
   add_comment: `${NS}.actions.addComment`,
   log_time: `${NS}.actions.logTime`,
   notify_members: `${NS}.actions.notifyMembers`,

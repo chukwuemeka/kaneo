@@ -196,6 +196,8 @@ export function defaultAction(type: ActionType): AutomationAction {
       return { type, titleTemplate: "" };
     case "create_linked_task":
       return { type, titleTemplate: "", relationType: "related" };
+    case "move_to_project":
+      return { type, targetProjectId: "" };
     case "add_comment":
       return { type, template: "" };
     case "log_time":

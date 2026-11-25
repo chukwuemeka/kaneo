@@ -12470,6 +12470,9 @@
 								"createLinkedTask": {
 									"type": "string"
 								},
+								"moveToProject": {
+									"type": "string"
+								},
 								"addComment": {
 									"type": "string"
 								},
@@ -12633,6 +12636,7 @@
 								"emptyValue",
 								"createSubtask",
 								"createLinkedTask",
+								"moveToProject",
 								"addComment",
 								"logTime",
 								"notifyMembers",

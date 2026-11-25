@@ -3051,6 +3051,7 @@
 				"emptyValue": "empty",
 				"createSubtask": "create a subtask",
 				"createLinkedTask": "create a linked task",
+				"moveToProject": "move to another project",
 				"addComment": "add a comment",
 				"logTime": "log time",
 				"minutes": "{{count}} min",

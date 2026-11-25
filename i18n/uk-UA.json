@@ -2930,6 +2930,7 @@
 				"callWebhook": "call a webhook",
 				"clearDueDate": "clear the due date",
 				"createLinkedTask": "create a linked task",
+				"moveToProject": "move to another project",
 				"createSubtask": "create a subtask",
 				"dueFrom": {
 					"dueDate": "from the due date",
