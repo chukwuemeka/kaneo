@@ -169,21 +169,33 @@ export function ActionInlineValue({
       );
     case "create_linked_task":
       return (
-        <OptionPicker
-          label={t(`${NS}.fields.relation`)}
-          options={(["related", "blocks"] as const).map((relation) => ({
-            value: relation,
-            label: t(`${NS}.actions.relations.${relation}`),
-          }))}
-          value={[action.relationType]}
-          onChange={([relationType]) =>
-            relationType &&
-            onChange({
-              ...action,
-              relationType: relationType as "related" | "blocks",
-            })
-          }
-        />
+        <>
+          <OptionPicker
+            label={t(`${NS}.fields.relation`)}
+            options={(["related", "blocks"] as const).map((relation) => ({
+              value: relation,
+              label: t(`${NS}.actions.relations.${relation}`),
+            }))}
+            value={[action.relationType]}
+            onChange={([relationType]) =>
+              relationType &&
+              onChange({
+                ...action,
+                relationType: relationType as "related" | "blocks",
+              })
+            }
+          />
+          <ProjectPicker
+            emptyOption={t(`${NS}.actions.thisProject`)}
+            value={[action.targetProjectId ?? ""]}
+            onChange={([targetProjectId]) =>
+              onChange({
+                ...action,
+                targetProjectId: targetProjectId || undefined,
+              })
+            }
+          />
+        </>
       );
     case "log_time":
       return (

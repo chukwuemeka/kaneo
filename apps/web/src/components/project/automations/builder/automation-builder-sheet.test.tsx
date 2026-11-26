@@ -369,4 +369,62 @@ describe("AutomationBuilderSheet", () => {
       );
     });
   });
+  describe("linked task project", () => {
+    const PROJECT = /^settings:automations.references.project/;
+    const THIS = "settings:automations.actions.thisProject";
+    const linkedRule = (targetProjectId?: string): AutomationDraft => ({
+      id: "a1",
+      name: "Linked",
+      trigger: { kind: "event", event: "task.created" },
+      conditions: [],
+      actions: [
+        {
+          type: "create_linked_task",
+          titleTemplate: "Follow up",
+          relationType: "related",
+          targetProjectId,
+        },
+      ],
+    });
+    const pick = async (option: string) => {
+      fireEvent.click(screen.getByRole("button", { name: PROJECT }));
+      fireEvent.click(await screen.findByRole("option", { name: option }));
+    };
+    const savedAction = () =>
+      (m.save.mock.calls[0] as [{ data: { actions: unknown[] } }])[0].data
+        .actions[0] as Record<string, unknown>;
+
+    it("saves the chosen project", async () => {
+      m.save.mockResolvedValue({});
+      open(linkedRule());
+      await pick("Beta");
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(savedAction().targetProjectId).toBe("p2");
+    });
+
+    it("omits the project when 'this project' is chosen", async () => {
+      m.save.mockResolvedValue({});
+      open(linkedRule("p2"));
+      await pick(THIS);
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(JSON.parse(JSON.stringify(savedAction()))).not.toHaveProperty(
+        "targetProjectId",
+      );
+    });
+
+    it("shows 'this project' for older rules and saves without the field", async () => {
+      m.save.mockResolvedValue({});
+      open(linkedRule());
+      expect(
+        screen.getByRole("button", { name: PROJECT }).textContent,
+      ).toContain(THIS);
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(JSON.parse(JSON.stringify(savedAction()))).not.toHaveProperty(
+        "targetProjectId",
+      );
+    });
+  });
 });

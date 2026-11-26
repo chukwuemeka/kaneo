@@ -2832,6 +2832,8 @@
 				"callWebhook": "call a webhook",
 				"clearDueDate": "clear the due date",
 				"createLinkedTask": "create a linked task",
+				"thisProject": "this project",
+				"inProject": "in {{project}}",
 				"moveToProject": "move to another project",
 				"createSubtask": "create a subtask",
 				"dueFrom": {

@@ -183,3 +183,36 @@ describe("move_to_project sentence", () => {
     ).toBe("Move to another project Website › …");
   });
 });
+
+describe("create_linked_task sentence", () => {
+  const sentence = (targetProjectId: string | undefined, found = true) =>
+    describeAutomation(
+      {
+        trigger: { kind: "manual_card" },
+        conditions: [],
+        actions: [
+          {
+            type: "create_linked_task",
+            titleTemplate: "Follow up",
+            relationType: "related",
+            targetProjectId,
+          },
+        ],
+      },
+      { ...ctx, lookup: () => (found ? "Website" : undefined) },
+    );
+
+  it("is unchanged without a target project", () => {
+    expect(sentence(undefined)).toBe("Create a linked task");
+  });
+
+  it("names the target project", () => {
+    expect(sentence("p1")).toBe("Create a linked task in Website");
+  });
+
+  it("flags a deleted target project", () => {
+    expect(sentence("gone", false)).toBe(
+      "Create a linked task in Missing project",
+    );
+  });
+});

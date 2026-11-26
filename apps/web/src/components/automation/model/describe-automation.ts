@@ -244,6 +244,12 @@ export function describeAction(action: AutomationAction, ctx: DescribeContext) {
       return `${ctx.t(`${NS}.actions.setCustomField`, {
         field: name(ctx, "field", action.fieldId),
       })} ${action.value || ctx.t(`${NS}.actions.emptyValue`)}`;
+    case "create_linked_task":
+      return action.targetProjectId
+        ? `${label} ${ctx.t(`${NS}.actions.inProject`, {
+            project: name(ctx, "project", action.targetProjectId),
+          })}`
+        : label;
     case "log_time":
       return `${label} ${ctx.t(`${NS}.actions.minutes`, {
         count: action.durationMinutes,

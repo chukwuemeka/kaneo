@@ -3057,6 +3057,8 @@
 				"sameColumnIfExists": "same column if it exists",
 				"createSubtask": "create a subtask",
 				"createLinkedTask": "create a linked task",
+				"thisProject": "this project",
+				"inProject": "in {{project}}",
 				"moveToProject": "move to another project",
 				"addComment": "add a comment",
 				"logTime": "log time",

@@ -65,6 +65,9 @@ export function referenceKinds(definition: Definition): Set<ReferenceKind> {
   for (const action of definition.actions) {
     const kind = ACTION_KINDS[action.type];
     if (kind) kinds.add(kind);
+    if (action.type === "create_linked_task" && action.targetProjectId) {
+      kinds.add("project");
+    }
     if (action.type === "sort_column") {
       if (action.columnId) kinds.add("column");
       if (action.fieldId) kinds.add("field");

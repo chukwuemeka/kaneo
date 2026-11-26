@@ -54,3 +54,23 @@ describe("move_to_project references", () => {
     expect(moveTargetProjectId(withColumn)).toBe("p1");
   });
 });
+
+describe("create_linked_task references", () => {
+  const rule = (targetProjectId?: string) => ({
+    trigger: { kind: "manual_card" } as const,
+    conditions: [],
+    actions: [
+      {
+        type: "create_linked_task" as const,
+        titleTemplate: "Follow up",
+        relationType: "related" as const,
+        targetProjectId,
+      },
+    ],
+  });
+
+  it("loads projects only when a target project is set", () => {
+    expect(referenceKinds(rule())).toEqual(new Set());
+    expect(referenceKinds(rule("p1"))).toEqual(new Set(["project"]));
+  });
+});

@@ -12499,6 +12499,12 @@
 								"createLinkedTask": {
 									"type": "string"
 								},
+								"thisProject": {
+									"type": "string"
+								},
+								"inProject": {
+									"type": "string"
+								},
 								"moveToProject": {
 									"type": "string"
 								},
@@ -12666,6 +12672,8 @@
 								"sameColumnIfExists",
 								"createSubtask",
 								"createLinkedTask",
+								"thisProject",
+								"inProject",
 								"moveToProject",
 								"addComment",
 								"logTime",
