@@ -16,6 +16,7 @@ import {
   loadProjectTasks,
   loadUserName,
   loadWorkspaceId,
+  loadWorkspaceTask,
   reloadTask,
 } from "./run-queries";
 import { stepErrorMessage } from "./step-error-message";
@@ -42,6 +43,8 @@ export type RunAutomationInput = (
     // when the run starts outside the publishing async context.
     automationChain?: readonly string[];
   };
+  // Only for "left the project" event rules: the task is already elsewhere.
+  taskLeftProject?: true;
   now?: Date;
 };
 
@@ -155,7 +158,14 @@ export async function runAutomation(
     actingUserId = candidate;
   }
 
-  const tasks = await loadProjectTasks(requestedIds, automation.projectId);
+  // A "left" rule runs after the task moved out, so look it up by workspace.
+  let tasks: TaskRow[];
+  if (input.taskLeftProject && !isBoard) {
+    const moved = await loadWorkspaceTask(input.task.id, workspaceId);
+    tasks = moved ? [moved] : [];
+  } else {
+    tasks = await loadProjectTasks(requestedIds, automation.projectId);
+  }
   if (!isBoard && tasks.length === 0)
     return finish("failed", [], "Task not found");
 

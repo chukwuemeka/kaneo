@@ -12,6 +12,7 @@ import {
   listenForInvalidations,
 } from "./event-rules/invalidation-fanout";
 import { loadEventRules } from "./event-rules/load-event-rules";
+import { readProjectChangeSubjects } from "./event-rules/read-project-change-subjects";
 import { createRunQueue } from "./event-rules/run-queue";
 import { triggerMatches } from "./event-rules/trigger-matches";
 import { runAutomation } from "./run";
@@ -46,6 +47,10 @@ async function runMatchingRules(subject: EventSubject) {
         event: subject.event,
         automationChain: subject.automationChain,
       },
+      // The task is no longer in the rule's project when it has left.
+      ...(subject.projectChange?.direction === "left"
+        ? { taskLeftProject: true as const }
+        : {}),
     });
   }
 }
@@ -58,6 +63,17 @@ function listen(published: string, event: SubscribedEvent) {
     eventContext.exit(() =>
       queue.enqueue(subject.projectId, () => runMatchingRules(subject)),
     );
+  });
+}
+
+// A project move is published once as `task.moved`; each side of it is its
+// own subject, queued under its own project.
+function listenForProjectChanges() {
+  void subscribeToEvent("task.moved", async (payload: unknown) => {
+    for (const subject of readProjectChangeSubjects(payload))
+      eventContext.exit(() =>
+        queue.enqueue(subject.projectId, () => runMatchingRules(subject)),
+      );
   });
 }
 
@@ -75,6 +91,7 @@ export function registerAutomationSubscriber() {
   for (const event of SUBSCRIBED_EVENTS) listen(event, event);
   for (const [published, event] of Object.entries(EVENT_ALIASES))
     listen(published, event);
+  listenForProjectChanges();
 
   void subscribeToEvent("automation.changed", async (payload: unknown) => {
     const projectId = (payload as { projectId?: unknown } | null)?.projectId;

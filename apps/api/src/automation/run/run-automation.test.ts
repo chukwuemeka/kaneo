@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   queries: {
     loadWorkspaceId: vi.fn(),
     loadProjectTasks: vi.fn(),
+    loadWorkspaceTask: vi.fn(),
     reloadTask: vi.fn(),
     loadUserName: vi.fn(),
     canActInProject: vi.fn(),
@@ -104,6 +105,47 @@ beforeEach(() => {
 });
 
 describe("runAutomation", () => {
+  describe("taskLeftProject", () => {
+    beforeEach(() => {
+      mocks.queries.loadProjectTasks.mockResolvedValue([]);
+      mocks.queries.loadWorkspaceTask.mockImplementation(async (id: string) =>
+        task(id),
+      );
+    });
+
+    it("loads the task by workspace instead of project", async () => {
+      const summary = await runAutomation(automation([priority]), {
+        task: { id: "a" },
+        actor: member,
+        taskLeftProject: true,
+      });
+      expect(mocks.queries.loadWorkspaceTask).toHaveBeenCalledWith("a", "ws-1");
+      expect(summary.status).toBe("succeeded");
+    });
+
+    it("is not found when the task is outside the workspace", async () => {
+      mocks.queries.loadWorkspaceTask.mockResolvedValue(null);
+      const summary = await runAutomation(automation([priority]), {
+        task: { id: "a" },
+        actor: member,
+        taskLeftProject: true,
+      });
+      expect(summary).toMatchObject({
+        status: "failed",
+        error: "Task not found",
+      });
+    });
+
+    it("is not found without the flag", async () => {
+      const summary = await runAutomation(automation([priority]), {
+        task: { id: "a" },
+        actor: member,
+      });
+      expect(mocks.queries.loadWorkspaceTask).not.toHaveBeenCalled();
+      expect(summary.error).toBe("Task not found");
+    });
+  });
+
   it("sorts once, after every task's other steps, on board runs", async () => {
     mocks.executors.set("sort_column", {
       ...executor("sort"),

@@ -33,6 +33,21 @@ export async function loadProjectTasks(
     .where(and(inArray(taskTable.id, ids), eq(taskTable.projectId, projectId)));
 }
 
+/** The task when its project is in `workspaceId`; null when gone or elsewhere. */
+export async function loadWorkspaceTask(
+  id: string,
+  workspaceId: string,
+): Promise<TaskRow | null> {
+  const [row] = await db
+    .select({ task: taskTable })
+    .from(taskTable)
+    .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+    .where(
+      and(eq(taskTable.id, id), eq(projectTable.workspaceId, workspaceId)),
+    );
+  return row?.task ?? null;
+}
+
 export async function reloadTask(id: string): Promise<TaskRow | undefined> {
   const [task] = await db.select().from(taskTable).where(eq(taskTable.id, id));
   return task;
