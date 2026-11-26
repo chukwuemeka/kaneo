@@ -4,7 +4,12 @@ import type {
   AutomationTrigger,
 } from "@/fetchers/automation/types";
 import { type AutomationDraft, isButtonKind } from "./automation-draft";
-import { isIntegrationTrigger } from "./catalog";
+import {
+  ACTIONS_AFTER_LEAVING,
+  CONDITIONS_BLOCKED_AFTER_LEAVING,
+  isIntegrationTrigger,
+  isLeavingTrigger,
+} from "./catalog";
 import { parseOffset } from "./relative-offset";
 
 // Values are keys under settings:automations.builder.validation.
@@ -127,6 +132,18 @@ export function validateDraft(draft: AutomationDraft): DraftErrors {
     draft.actions.forEach((action, index) => {
       if (action.type !== "move_to_column") {
         errors[`actions.${index}`] = "integrationMoveOnly";
+      }
+    });
+  }
+  if (isLeavingTrigger(draft.trigger)) {
+    draft.conditions.forEach((condition, index) => {
+      if (CONDITIONS_BLOCKED_AFTER_LEAVING.includes(condition.type)) {
+        errors[`conditions.${index}`] = "conditionNotAfterLeaving";
+      }
+    });
+    draft.actions.forEach((action, index) => {
+      if (!ACTIONS_AFTER_LEAVING.includes(action.type)) {
+        errors[`actions.${index}`] = "notAfterLeaving";
       }
     });
   }

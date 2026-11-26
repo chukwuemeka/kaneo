@@ -58,6 +58,9 @@ export function referenceKinds(definition: Definition): Set<ReferenceKind> {
   if (trigger.kind === "event" && trigger.event === "task.moved") {
     if (trigger.toColumnId || trigger.fromColumnId) kinds.add("column");
   }
+  if (trigger.kind === "event" && trigger.event === "task.project_changed") {
+    if (trigger.otherProjectId) kinds.add("project");
+  }
   for (const condition of definition.conditions) {
     const kind = CONDITION_KINDS[condition.type];
     if (kind) kinds.add(kind);

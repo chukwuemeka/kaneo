@@ -2945,7 +2945,9 @@
 					"integrationMoveOnly": "Repository rules can only move the task to a column",
 					"pickProject": "Pick a project",
 					"moveMustBeLast": "Moving to another project must be the last step",
-					"oneMoveOnly": "Only one step can move the task to another project"
+					"oneMoveOnly": "Only one step can move the task to another project",
+					"notAfterLeaving": "This step can't run after the task has left the project",
+					"conditionNotAfterLeaving": "This can't be checked after the task has left the project"
 				}
 			},
 			"variables": {
@@ -2975,7 +2977,7 @@
 			},
 			"triggers": {
 				"taskCreated": "a task is created",
-				"taskMoved": "a task is moved",
+				"taskMoved": "a task moves to a column",
 				"taskStatusChanged": "a task's status changes",
 				"taskAssigneeChanged": "a task's assignee changes",
 				"taskPriorityChanged": "a task's priority changes",
@@ -3014,7 +3016,11 @@
 				},
 				"before": "before",
 				"after": "after",
-				"projectChanged": "a task moves between projects"
+				"projectChanged": "a task moves between projects",
+				"projectArrived": "a task arrives from another project",
+				"projectLeft": "a task moves to another project",
+				"projectArrivedFrom": "a task arrives from {{project}}",
+				"projectLeftTo": "a task moves to {{project}}"
 			},
 			"conditions": {
 				"columnIs": "column is",

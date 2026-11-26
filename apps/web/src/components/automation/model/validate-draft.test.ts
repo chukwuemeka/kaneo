@@ -147,3 +147,44 @@ describe("move_to_project", () => {
     expect(canAddActionAfter([move()])).toBe(false);
   });
 });
+
+describe("validateDraft after leaving a project", () => {
+  const leaving = () => {
+    const draft = newDraft("event");
+    draft.trigger = {
+      kind: "event",
+      event: "task.project_changed",
+      direction: "left",
+    };
+    return draft;
+  };
+
+  it("flags steps that need the task in the project", () => {
+    const draft = leaving();
+    draft.conditions = [{ type: "column_is", columnIds: ["c1"] }];
+    draft.actions = [{ type: "move_to_column", columnId: "c1" }];
+    expect(validateDraft(draft)).toEqual({
+      "conditions.0": "conditionNotAfterLeaving",
+      "actions.0": "notAfterLeaving",
+    });
+  });
+
+  it("accepts a rule that only comments and notifies", () => {
+    const draft = leaving();
+    draft.conditions = [defaultCondition("is_unassigned")];
+    draft.actions = [{ type: "add_comment", template: "x" }];
+    expect(validateDraft(draft)).toEqual({});
+  });
+
+  it("accepts anything when the task arrived", () => {
+    const draft = leaving();
+    draft.trigger = {
+      kind: "event",
+      event: "task.project_changed",
+      direction: "arrived",
+    };
+    draft.conditions = [{ type: "column_is", columnIds: ["c1"] }];
+    draft.actions = [{ type: "move_to_column", columnId: "c1" }];
+    expect(validateDraft(draft)).toEqual({});
+  });
+});

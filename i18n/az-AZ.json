@@ -2935,7 +2935,9 @@
 					"integrationNoConditions": "Repository rules can't have conditions yet",
 					"pickProject": "Pick a project",
 					"moveMustBeLast": "Moving to another project must be the last step",
-					"oneMoveOnly": "Only one step can move the task to another project"
+					"oneMoveOnly": "Only one step can move the task to another project",
+					"conditionNotAfterLeaving": "This can't be checked after the task has left the project",
+					"notAfterLeaving": "This step can't run after the task has left the project"
 				},
 				"when": "When",
 				"moveIsLast": "No more steps can follow a move to another project"
@@ -3160,7 +3162,11 @@
 					"weeks_one": "week",
 					"weeks_other": "weeks"
 				},
-				"projectChanged": "a task moves between projects"
+				"projectChanged": "a task moves between projects",
+				"projectArrived": "a task arrives from another project",
+				"projectArrivedFrom": "a task arrives from {{project}}",
+				"projectLeft": "a task moves to another project",
+				"projectLeftTo": "a task moves to {{project}}"
 			},
 			"variables": {
 				"actorName": "Who triggered it",

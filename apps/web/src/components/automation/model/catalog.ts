@@ -28,6 +28,7 @@ export type Priority = (typeof PRIORITIES)[number];
 export const TRIGGER_EVENTS = [
   "task.created",
   "task.moved",
+  "task.project_changed",
   "task.status_changed",
   "task.assignee_changed",
   "task.priority_changed",
@@ -38,10 +39,7 @@ export const TRIGGER_EVENTS = [
   "task-relation.created",
   "integration",
 ] as const;
-// task.project_changed is not offered by the trigger picker yet.
-export type TriggerEvent =
-  | (typeof TRIGGER_EVENTS)[number]
-  | "task.project_changed";
+export type TriggerEvent = (typeof TRIGGER_EVENTS)[number];
 
 export const INTEGRATION_EVENTS = [
   "branch_push",
@@ -96,6 +94,32 @@ export const ACTION_TYPES: ActionType[] = [
   "sort_column",
 ];
 
+// After a task has left the project, only these steps can still run: the task
+// is gone, so nothing can read or change it, but messages and webhooks work.
+export const ACTIONS_AFTER_LEAVING: ActionType[] = [
+  "add_comment",
+  "notify_members",
+  "send_email",
+  "post_to_channel",
+  "call_webhook",
+];
+
+export const CONDITIONS_BLOCKED_AFTER_LEAVING: ConditionType[] = [
+  "column_is",
+  "column_is_not",
+  "column_is_final",
+  "custom_field_equals",
+  "custom_field_is_empty",
+];
+
+export function isLeavingTrigger(trigger: AutomationTrigger) {
+  return (
+    trigger.kind === "event" &&
+    trigger.event === "task.project_changed" &&
+    trigger.direction === "left"
+  );
+}
+
 // Forge sync applies only an integration rule's column move, so the API
 // rejects conditions and other actions on those rules.
 export function isIntegrationTrigger(trigger: AutomationTrigger) {
@@ -105,13 +129,17 @@ export function isIntegrationTrigger(trigger: AutomationTrigger) {
 export function conditionTypesFor(trigger: AutomationTrigger) {
   if (isIntegrationTrigger(trigger)) return [];
   const kind = trigger.kind;
+  const leaving = isLeavingTrigger(trigger);
   return CONDITION_TYPES.filter(
-    (type) => kind === "event" || !EVENT_ONLY_CONDITIONS.has(type),
+    (type) =>
+      (kind === "event" || !EVENT_ONLY_CONDITIONS.has(type)) &&
+      !(leaving && CONDITIONS_BLOCKED_AFTER_LEAVING.includes(type)),
   );
 }
 
 export function actionTypesFor(trigger: AutomationTrigger) {
   if (isIntegrationTrigger(trigger)) return ["move_to_column"] as ActionType[];
+  if (isLeavingTrigger(trigger)) return ACTIONS_AFTER_LEAVING;
   const kind = trigger.kind;
   return ACTION_TYPES.filter(
     (type) => type !== "sort_column" || kind === "manual_board",

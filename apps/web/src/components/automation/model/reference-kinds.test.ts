@@ -74,3 +74,22 @@ describe("create_linked_task references", () => {
     expect(referenceKinds(rule("p1"))).toEqual(new Set(["project"]));
   });
 });
+
+describe("project_changed references", () => {
+  const kinds = (otherProjectId?: string) =>
+    referenceKinds({
+      trigger: {
+        kind: "event",
+        event: "task.project_changed",
+        direction: "arrived",
+        otherProjectId,
+      },
+      conditions: [],
+      actions: [{ type: "unassign" }],
+    });
+
+  it("loads projects only when a project is named", () => {
+    expect(kinds()).toEqual(new Set());
+    expect(kinds("p1")).toEqual(new Set(["project"]));
+  });
+});

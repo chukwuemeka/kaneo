@@ -97,6 +97,18 @@ export function describeTrigger(
       }),
     });
   }
+  if (trigger.event === "task.project_changed") {
+    const arrived = trigger.direction === "arrived";
+    if (!trigger.otherProjectId) {
+      return ctx.t(
+        `${NS}.triggers.${arrived ? "projectArrived" : "projectLeft"}`,
+      );
+    }
+    return ctx.t(
+      `${NS}.triggers.${arrived ? "projectArrivedFrom" : "projectLeftTo"}`,
+      { project: name(ctx, "project", trigger.otherProjectId) },
+    );
+  }
   const text = ctx.t(TRIGGER_KEYS[trigger.event]);
   if (trigger.event !== "task.moved") return text;
   const parts = [text];

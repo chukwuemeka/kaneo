@@ -11962,6 +11962,12 @@
 										},
 										"oneMoveOnly": {
 											"type": "string"
+										},
+										"notAfterLeaving": {
+											"type": "string"
+										},
+										"conditionNotAfterLeaving": {
+											"type": "string"
 										}
 									},
 									"required": [
@@ -11977,7 +11983,9 @@
 										"integrationMoveOnly",
 										"pickProject",
 										"moveMustBeLast",
-										"oneMoveOnly"
+										"oneMoveOnly",
+										"notAfterLeaving",
+										"conditionNotAfterLeaving"
 									]
 								}
 							},
@@ -12123,9 +12131,6 @@
 									"type": "string"
 								},
 								"taskMoved": {
-									"type": "string"
-								},
-								"projectChanged": {
 									"type": "string"
 								},
 								"taskStatusChanged": {
@@ -12316,11 +12321,25 @@
 								},
 								"after": {
 									"type": "string"
+								},
+								"projectChanged": {
+									"type": "string"
+								},
+								"projectArrived": {
+									"type": "string"
+								},
+								"projectLeft": {
+									"type": "string"
+								},
+								"projectArrivedFrom": {
+									"type": "string"
+								},
+								"projectLeftTo": {
+									"type": "string"
 								}
 							},
 							"required": [
 								"taskCreated",
-								"projectChanged",
 								"taskMoved",
 								"taskStatusChanged",
 								"taskAssigneeChanged",
@@ -12339,7 +12358,12 @@
 								"dueDate",
 								"units",
 								"before",
-								"after"
+								"after",
+								"projectChanged",
+								"projectArrived",
+								"projectLeft",
+								"projectArrivedFrom",
+								"projectLeftTo"
 							]
 						},
 						"conditions": {

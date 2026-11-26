@@ -56,7 +56,7 @@ describe("describeAutomation", () => {
         ctx,
       ),
     ).toBe(
-      "When a task is moved to Done, if its priority is Urgent or High and it has label Bug, then unassign everyone and add a comment",
+      "When a task moves to a column to Done, if its priority is Urgent or High and it has label Bug, then unassign everyone and add a comment",
     );
   });
 
@@ -214,5 +214,37 @@ describe("create_linked_task sentence", () => {
     expect(sentence("gone", false)).toBe(
       "Create a linked task in Missing project",
     );
+  });
+});
+
+describe("project change triggers", () => {
+  const sentence = (
+    trigger: Parameters<typeof describeAutomation>[0]["trigger"],
+  ) =>
+    describeAutomation(
+      { trigger, conditions: [], actions: [{ type: "unassign" }] },
+      ctx,
+    );
+  const base = { kind: "event", event: "task.project_changed" } as const;
+
+  it("describes all four trigger sentences", () => {
+    expect(sentence({ ...base, direction: "arrived" })).toBe(
+      "When a task arrives from another project, then unassign everyone",
+    );
+    expect(sentence({ ...base, direction: "left" })).toBe(
+      "When a task moves to another project, then unassign everyone",
+    );
+    expect(
+      sentence({ ...base, direction: "arrived", otherProjectId: "bug" }),
+    ).toBe("When a task arrives from Bug, then unassign everyone");
+    expect(
+      sentence({ ...base, direction: "left", otherProjectId: "bug" }),
+    ).toBe("When a task moves to Bug, then unassign everyone");
+  });
+
+  it("names a deleted project as missing", () => {
+    expect(
+      sentence({ ...base, direction: "left", otherProjectId: "gone" }),
+    ).toBe("When a task moves to Missing project, then unassign everyone");
   });
 });
