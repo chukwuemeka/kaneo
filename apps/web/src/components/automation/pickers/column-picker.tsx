@@ -7,15 +7,19 @@ type ColumnPickerProps = Omit<OptionPickerProps, "options" | "label"> & {
   label?: string;
   // Adds an option with an empty value, e.g. "any column".
   emptyOption?: string;
+  // Lists another project's columns, e.g. a move target. Empty means none
+  // chosen yet.
+  projectId?: string;
 };
 
 export function ColumnPicker({
   emptyOption,
   label,
+  projectId,
   ...props
 }: ColumnPickerProps) {
   const { t } = useTranslation();
-  const { items: columns } = useReferenceColumns();
+  const { items: columns } = useReferenceColumns(true, projectId);
   const options = [
     ...(emptyOption ? [{ value: "", label: emptyOption, pinned: true }] : []),
     ...columns.map((column) => ({

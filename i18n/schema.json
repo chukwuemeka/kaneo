@@ -11724,6 +11724,9 @@
 								"column": {
 									"type": "string"
 								},
+								"project": {
+									"type": "string"
+								},
 								"label": {
 									"type": "string"
 								},
@@ -11737,7 +11740,7 @@
 									"type": "string"
 								}
 							},
-							"required": ["column", "label", "member", "field", "channel"]
+							"required": ["column", "project", "label", "member", "field", "channel"]
 						},
 						"deleteDialog": {
 							"type": "object",

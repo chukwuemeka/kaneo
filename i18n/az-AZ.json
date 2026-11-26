@@ -3008,6 +3008,7 @@
 			"references": {
 				"channel": "channel",
 				"column": "column",
+				"project": "project",
 				"field": "field",
 				"label": "label",
 				"member": "member"

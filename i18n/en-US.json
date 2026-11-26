@@ -2872,6 +2872,7 @@
 			},
 			"references": {
 				"column": "column",
+				"project": "project",
 				"label": "label",
 				"member": "member",
 				"field": "field",
