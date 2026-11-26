@@ -4610,6 +4610,42 @@
                   "event": {
                     "type": "string",
                     "enum": [
+                      "task.project_changed"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "arrived",
+                      "left"
+                    ],
+                    "description": "arrived: a task moved into this project. left: a task moved out of this project."
+                  },
+                  "otherProjectId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Only fire when the task came from (arrived) or went to (left) this project."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event",
+                  "direction"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "event"
+                    ]
+                  },
+                  "event": {
+                    "type": "string",
+                    "enum": [
                       "integration"
                     ]
                   },
@@ -5348,6 +5384,33 @@
                     "type",
                     "titleTemplate",
                     "relationType"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "move_to_project"
+                      ]
+                    },
+                    "targetProjectId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Project in the same workspace to move the task to."
+                    },
+                    "targetColumnId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Column in the target project. Omitted: the column with the same name, else the first column."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "targetProjectId"
                   ]
                 },
                 {
@@ -26045,6 +26108,42 @@
                           "event": {
                             "type": "string",
                             "enum": [
+                              "task.project_changed"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "arrived",
+                              "left"
+                            ],
+                            "description": "arrived: a task moved into this project. left: a task moved out of this project."
+                          },
+                          "otherProjectId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "description": "Only fire when the task came from (arrived) or went to (left) this project."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event",
+                          "direction"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
                               "integration"
                             ]
                           },
@@ -26783,6 +26882,33 @@
                             "type",
                             "titleTemplate",
                             "relationType"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "move_to_project"
+                              ]
+                            },
+                            "targetProjectId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Project in the same workspace to move the task to."
+                            },
+                            "targetColumnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Column in the target project. Omitted: the column with the same name, else the first column."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "targetProjectId"
                           ]
                         },
                         {
@@ -27706,6 +27832,42 @@
                           "event": {
                             "type": "string",
                             "enum": [
+                              "task.project_changed"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "arrived",
+                              "left"
+                            ],
+                            "description": "arrived: a task moved into this project. left: a task moved out of this project."
+                          },
+                          "otherProjectId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "description": "Only fire when the task came from (arrived) or went to (left) this project."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "event",
+                          "direction"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event"
+                            ]
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
                               "integration"
                             ]
                           },
@@ -28444,6 +28606,33 @@
                             "type",
                             "titleTemplate",
                             "relationType"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "move_to_project"
+                              ]
+                            },
+                            "targetProjectId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Project in the same workspace to move the task to."
+                            },
+                            "targetColumnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Column in the target project. Omitted: the column with the same name, else the first column."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "targetProjectId"
                           ]
                         },
                         {

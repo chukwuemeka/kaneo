@@ -33,7 +33,8 @@ Rules can listen to these events:
 | Event | Fires when |
 |---|---|
 | `task.created` | A task is created |
-| `task.moved` | A task moves column; optionally only from or to specific columns |
+| `task.moved` | A task moves to a column; optionally only from or to specific columns |
+| `task.project_changed` | A task moves between projects. [See below.](#task-moves-between-projects) |
 | `task.status_changed` | A task's status changes |
 | `task.assignee_changed` | A task is assigned or unassigned |
 | `task.priority_changed` | A task's priority changes |
@@ -44,6 +45,19 @@ Rules can listen to these events:
 | `integration` | A connected GitHub, Gitea, or GitLab repository reports an event, such as a merged pull request. These rules can only move the task and take no conditions. |
 
 Due-date rules take an offset such as `-2d` (two days before) or `+1h` (one hour after). Offsets use `m`, `h`, `d`, or `w`.
+
+### Task moves between projects
+
+The **Task moves between projects** trigger (`task.project_changed`) fires when a task changes project. Choose a direction:
+
+- **Arrives from** (`arrived`) runs in the project the task moved to. Optionally pick the project it came from.
+- **Moves to** (`left`) runs in the project the task left, after the move. Optionally pick the project it went to.
+
+The project filter is optional; without it the rule runs for every move in that direction.
+
+A `left` rule can only add a comment, notify members, send email, post to a channel, or call a webhook, because the task no longer belongs to the project. It cannot use column or custom-field conditions.
+
+The [loop guard](#the-loop-guard) applies, so rules that keep moving a task back and forth are stopped.
 
 ## Conditions
 
@@ -64,6 +78,7 @@ Due-date rules take an offset such as `-2d` (two days before) or `+1h` (one hour
 | Action | Does |
 |---|---|
 | `move_to_column` | Moves the task to a column |
+| `move_to_project` | Moves the task to another project in the workspace. [See below.](#move-to-another-project) |
 | `set_assignee` | Assigns a chosen member, or **who triggered it**: the member who clicked the button or whose change fired the rule. Not available for due-date rules. |
 | `unassign` | Removes the assignee |
 | `set_priority` | Sets the priority |
@@ -81,6 +96,19 @@ Due-date rules take an offset such as `-2d` (two days before) or `+1h` (one hour
 | `sort_column` | Sorts a column by due date, priority, creation date, or a number custom field (board buttons only) |
 
 Text fields accept `{{task.title}}`, `{{task.number}}`, `{{task.url}}`, and `{{actor.name}}`. Templates have no logic, and unknown placeholders are left as they are.
+
+### Move to another project
+
+**Move to another project** moves the task to a project in the same workspace.
+
+- Choose a column in the target project. Without one, the task lands in the column with the same name, or the first column if none matches.
+- It must be the last step, and an automation can have only one. Repository (integration) rules cannot use it.
+- The task gets the next number in the target project.
+- An assignee who cannot access the target project is unassigned.
+- The step fails with "Project not found" if the member running it cannot see the target project.
+- If the target project or column is deleted, or the target project moves to another workspace, the automation is turned off automatically.
+
+**Create a linked task** can also choose a project, so the new task can be created in another project in the workspace.
 
 Every column, label, custom field, member, and integration an automation uses must belong to its project or workspace; Kaneo refuses to save one that points elsewhere.
 
