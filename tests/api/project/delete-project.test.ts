@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   retryStorageCleanup: vi.fn(),
   publishEvent: vi.fn(),
   getProjectSubtaskParentProjects: vi.fn(),
+  disableAutomationsTargetingProject: vi.fn(),
+  publishAutomationChanged: vi.fn(),
 }));
 vi.mock("../../../apps/api/src/database", () => ({
   default: {
@@ -24,6 +26,16 @@ vi.mock("../../../apps/api/src/events", () => ({
 }));
 vi.mock("../../../apps/api/src/task/get-subtask-parent-projects", () => ({
   getProjectSubtaskParentProjects: mocks.getProjectSubtaskParentProjects,
+}));
+vi.mock(
+  "../../../apps/api/src/automation/references/disable-stale-automations",
+  () => ({
+    disableAutomationsTargetingProject:
+      mocks.disableAutomationsTargetingProject,
+  }),
+);
+vi.mock("../../../apps/api/src/automation/publish-automation-changed", () => ({
+  publishAutomationChanged: mocks.publishAutomationChanged,
 }));
 import deleteProject from "../../../apps/api/src/project/controllers/delete-project";
 function seed(backgroundObjectKey: string | null, assets: string[] = []) {
@@ -57,6 +69,7 @@ describe("deleteProject", () => {
       { projectId: "parent-project" },
     ]);
     mocks.retryStorageCleanup.mockResolvedValue({ degraded: false });
+    mocks.disableAutomationsTargetingProject.mockResolvedValue([]);
   });
   it("queues all attachment keys and the background before the cascade", async () => {
     seed("background", ["attachment-a", "attachment-b"]);
@@ -72,6 +85,14 @@ describe("deleteProject", () => {
     expect(mocks.publishEvent).toHaveBeenCalledWith("subtask-parents.refresh", {
       projects: [{ projectId: "parent-project" }],
     });
+    expect(mocks.disableAutomationsTargetingProject).toHaveBeenCalledWith(
+      expect.anything(),
+      "workspace-1",
+      "project-1",
+    );
+    expect(
+      mocks.disableAutomationsTargetingProject.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.delete.mock.invocationCallOrder[0]);
   });
   it("still succeeds while durable cleanup waits for storage recovery", async () => {
     seed("background");
@@ -81,5 +102,14 @@ describe("deleteProject", () => {
     await expect(
       deleteProject("project-1", "workspace-1"),
     ).resolves.toMatchObject({ id: "project-1" });
+  });
+  it("publishes automation changes for projects whose automations were disabled", async () => {
+    seed(null);
+    mocks.disableAutomationsTargetingProject.mockResolvedValue([
+      { id: "a1", projectId: "p2" },
+    ]);
+    await deleteProject("project-1", "workspace-1");
+    expect(mocks.publishAutomationChanged).toHaveBeenCalledTimes(1);
+    expect(mocks.publishAutomationChanged).toHaveBeenCalledWith("p2");
   });
 });
