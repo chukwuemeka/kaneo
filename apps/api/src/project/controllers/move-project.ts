@@ -1,7 +1,10 @@
 import { and, eq, inArray, isNotNull, max, notInArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { publishAutomationChanged } from "../../automation/publish-automation-changed";
-import { disableAutomationsUsingWorkspaceIds } from "../../automation/references/disable-stale-automations";
+import {
+  disableAutomationsTargetingProject,
+  disableAutomationsUsingWorkspaceIds,
+} from "../../automation/references/disable-stale-automations";
 import createActivities from "../../activity/controllers/create-activities";
 import db from "../../database";
 import {
@@ -34,6 +37,7 @@ async function moveProject(
     });
   }
 
+  let affectedProjectIds: string[] = [];
   const { movedProject, unassignedTasks } = await db.transaction(async (tx) => {
     // Use a stable order for both workspaces before locking the project row.
     // This also keeps source reorders from updating a project after it moves.
@@ -248,6 +252,14 @@ async function moveProject(
       );
 
     await disableAutomationsUsingWorkspaceIds(tx, id);
+    const disabledInSource = await disableAutomationsTargetingProject(
+      tx,
+      sourceWorkspaceId,
+      id,
+    );
+    affectedProjectIds = [
+      ...new Set(disabledInSource.map((row) => row.projectId)),
+    ];
 
     // Keep history atomic with the move while bounding each insert's size.
     await createActivities(
@@ -269,6 +281,8 @@ async function moveProject(
   await publishEvent("integration.sync_labels_changed", { projectId: id });
   await publishEvent("project.updated", { projectId: id });
   await publishAutomationChanged(id);
+  for (const projectId of affectedProjectIds)
+    await publishAutomationChanged(projectId);
 
   if (unassignedTasks.length > 0) {
     await publishEvent("task.bulk_unassigned", {

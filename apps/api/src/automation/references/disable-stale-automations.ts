@@ -1,6 +1,6 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type db from "../../database";
-import { automationTable } from "../../database/schema";
+import { automationTable, projectTable } from "../../database/schema";
 import {
   type AutomationReferences,
   collectReferences,
@@ -29,6 +29,66 @@ async function disableWhere(
       .where(inArray(automationTable.id, ids));
   }
   return ids;
+}
+
+// Same as `disableWhere`, but across every project in a workspace. Used when a
+// deleted or moved target breaks rules that live in other projects.
+async function disableInWorkspaceWhere(
+  tx: Tx,
+  workspaceId: string,
+  isStale: (row: typeof automationTable.$inferSelect) => boolean,
+) {
+  const rows = await tx
+    .select({ automation: automationTable })
+    .from(automationTable)
+    .innerJoin(projectTable, eq(projectTable.id, automationTable.projectId))
+    .where(
+      and(
+        eq(projectTable.workspaceId, workspaceId),
+        eq(automationTable.enabled, true),
+      ),
+    );
+  const stale = rows
+    .map((row) => row.automation)
+    .filter((automation) => isStale(automation));
+  if (stale.length > 0) {
+    await tx
+      .update(automationTable)
+      .set({ enabled: false })
+      .where(
+        inArray(
+          automationTable.id,
+          stale.map((automation) => automation.id),
+        ),
+      );
+  }
+  return stale.map(({ id, projectId }) => ({ id, projectId }));
+}
+
+// Rules in other projects whose actions target `projectId`.
+export function disableAutomationsTargetingProject(
+  tx: Tx,
+  workspaceId: string,
+  projectId: string,
+) {
+  return disableInWorkspaceWhere(
+    tx,
+    workspaceId,
+    (automation) =>
+      automation.projectId !== projectId &&
+      collectReferences(automation).projectIds.has(projectId),
+  );
+}
+
+// Rules anywhere in the workspace whose move target is `columnId`.
+export function disableAutomationsTargetingColumn(
+  tx: Tx,
+  workspaceId: string,
+  columnId: string,
+) {
+  return disableInWorkspaceWhere(tx, workspaceId, (automation) =>
+    collectReferences(automation).targetColumns.has(columnId),
+  );
 }
 
 export function disableAutomationsUsingColumn(

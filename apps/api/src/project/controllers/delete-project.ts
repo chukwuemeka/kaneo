@@ -1,6 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
+import { publishAutomationChanged } from "../../automation/publish-automation-changed";
+import { disableAutomationsTargetingProject } from "../../automation/references/disable-stale-automations";
 import { projectTable, assetTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { queueStorageCleanup } from "../../storage/cleanup-queue";
@@ -12,6 +14,7 @@ async function deleteProject(id: string, workspaceId: string) {
 
   const parents = await getProjectSubtaskParentProjects(id);
 
+  let affectedProjectIds: string[] = [];
   const deletedProject = await db.transaction(async (tx) => {
     // Lock the owner before collecting keys so uploads cannot race the cascade.
     const [project] = await tx
@@ -31,12 +34,18 @@ async function deleteProject(id: string, workspaceId: string) {
       ...assets.map((asset) => asset.objectKey),
       ...(project.backgroundObjectKey ? [project.backgroundObjectKey] : []),
     ]);
+    const disabled = await disableAutomationsTargetingProject(
+      tx,
+      workspaceId,
+      id,
+    );
     const [deleted] = await tx
       .delete(projectTable)
       .where(
         and(eq(projectTable.id, id), eq(projectTable.workspaceId, workspaceId)),
       )
       .returning();
+    affectedProjectIds = [...new Set(disabled.map((row) => row.projectId))];
     return deleted;
   });
   if (!deletedProject) {
@@ -44,6 +53,9 @@ async function deleteProject(id: string, workspaceId: string) {
       message: "Failed to delete project",
     });
   }
+
+  for (const projectId of affectedProjectIds)
+    await publishAutomationChanged(projectId);
 
   await publishEvent("subtask-parents.refresh", {
     projects: parents.filter((parent) => parent.projectId !== id),

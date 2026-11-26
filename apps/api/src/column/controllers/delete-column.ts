@@ -1,10 +1,13 @@
 import { publishEvent } from "../../events";
 import { eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import { disableAutomationsUsingColumn } from "../../automation/references/disable-stale-automations";
+import {
+  disableAutomationsTargetingColumn,
+  disableAutomationsUsingColumn,
+} from "../../automation/references/disable-stale-automations";
 import { publishAutomationChanged } from "../../automation/publish-automation-changed";
 import db from "../../database";
-import { columnTable, taskTable } from "../../database/schema";
+import { columnTable, projectTable, taskTable } from "../../database/schema";
 
 async function deleteColumn(id: string) {
   const existing = await db.transaction(async (tx) => {
@@ -38,14 +41,24 @@ async function deleteColumn(id: string) {
       column.projectId,
       id,
     );
-    return { ...column, automationsDisabled: disabled.length > 0 };
+    const [project] = await tx
+      .select({ workspaceId: projectTable.workspaceId })
+      .from(projectTable)
+      .where(eq(projectTable.id, column.projectId))
+      .limit(1);
+    const targeting = project
+      ? await disableAutomationsTargetingColumn(tx, project.workspaceId, id)
+      : [];
+    const affectedProjectIds = new Set(targeting.map((row) => row.projectId));
+    if (disabled.length > 0) affectedProjectIds.add(column.projectId);
+    return { ...column, affectedProjectIds };
   });
 
   await publishEvent("project.updated", { projectId: existing.projectId });
-  if (existing.automationsDisabled)
-    await publishAutomationChanged(existing.projectId);
+  for (const projectId of existing.affectedProjectIds)
+    await publishAutomationChanged(projectId);
 
-  const { automationsDisabled: _, ...column } = existing;
+  const { affectedProjectIds: _, ...column } = existing;
   return column;
 }
 
