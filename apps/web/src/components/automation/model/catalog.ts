@@ -38,7 +38,10 @@ export const TRIGGER_EVENTS = [
   "task-relation.created",
   "integration",
 ] as const;
-export type TriggerEvent = (typeof TRIGGER_EVENTS)[number];
+// task.project_changed is not offered by the trigger picker yet.
+export type TriggerEvent =
+  | (typeof TRIGGER_EVENTS)[number]
+  | "task.project_changed";
 
 export const INTEGRATION_EVENTS = [
   "branch_push",

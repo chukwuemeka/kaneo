@@ -12125,6 +12125,9 @@
 								"taskMoved": {
 									"type": "string"
 								},
+								"projectChanged": {
+									"type": "string"
+								},
 								"taskStatusChanged": {
 									"type": "string"
 								},
@@ -12317,6 +12320,7 @@
 							},
 							"required": [
 								"taskCreated",
+								"projectChanged",
 								"taskMoved",
 								"taskStatusChanged",
 								"taskAssigneeChanged",

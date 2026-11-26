@@ -12,6 +12,15 @@ export function triggerMatches(
 ): boolean {
   if (trigger.kind !== "event") return false;
   if (trigger.event === "integration") return false;
+  if (trigger.event === "task.project_changed") {
+    const change = subject.projectChange;
+    if (subject.event !== "task.project_changed" || !change) return false;
+    if (trigger.direction !== change.direction) return false;
+    return (
+      !trigger.otherProjectId ||
+      trigger.otherProjectId === change.otherProjectId
+    );
+  }
   if (trigger.event !== "task.moved") return trigger.event === subject.event;
 
   if (subject.event !== "task.status_changed") return false;

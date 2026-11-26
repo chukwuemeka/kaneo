@@ -169,4 +169,75 @@ describe("automationDefinitionSchema", () => {
       ).toBe(true);
     });
   });
+
+  describe("task.project_changed", () => {
+    const left = {
+      kind: "event",
+      event: "task.project_changed",
+      direction: "left",
+    };
+    const arrived = { ...left, direction: "arrived", otherProjectId: "p2" };
+
+    it("accepts arrived and left triggers", () => {
+      expect(
+        parse({ trigger: arrived, actions: [{ type: "unassign" }] }).success,
+      ).toBe(true);
+      expect(
+        parse({
+          trigger: left,
+          actions: [{ type: "add_comment", template: "Moved" }],
+        }).success,
+      ).toBe(true);
+    });
+
+    it("rejects an unknown direction", () => {
+      expect(
+        parse({
+          trigger: { ...left, direction: "sideways" },
+          actions: [{ type: "unassign" }],
+        }).success,
+      ).toBe(false);
+    });
+
+    it("limits a left trigger to actions that don't touch the task", () => {
+      for (const action of [
+        { type: "move_to_column", columnId: "c" },
+        { type: "set_priority", priority: "high" },
+      ])
+        expect(parse({ trigger: left, actions: [action] }).success).toBe(false);
+    });
+
+    it("rejects project-scoped conditions on a left trigger", () => {
+      const result = parse({
+        trigger: left,
+        conditions: [{ type: "column_is", columnIds: ["c"] }],
+        actions: [{ type: "add_comment", template: "Moved" }],
+      });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]?.path).toEqual(["conditions", 0, "type"]);
+    });
+
+    it("accepts a left trigger with a task-level condition", () => {
+      expect(
+        parse({
+          trigger: left,
+          conditions: [{ type: "priority_is", priorities: ["high"] }],
+          actions: [{ type: "add_comment", template: "Moved" }],
+        }).success,
+      ).toBe(true);
+    });
+
+    it("lets an arrived trigger use any action and condition", () => {
+      expect(
+        parse({
+          trigger: arrived,
+          conditions: [{ type: "column_is", columnIds: ["c"] }],
+          actions: [
+            { type: "move_to_column", columnId: "c" },
+            { type: "set_priority", priority: "high" },
+          ],
+        }).success,
+      ).toBe(true);
+    });
+  });
 });

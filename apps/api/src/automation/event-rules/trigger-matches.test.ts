@@ -69,4 +69,49 @@ describe("triggerMatches", () => {
     ).toBe(false);
     expect(triggerMatches({ kind: "manual_card" }, subject())).toBe(false);
   });
+
+  describe("task.project_changed", () => {
+    const arrived = {
+      kind: "event",
+      event: "task.project_changed",
+      direction: "arrived",
+    } as const;
+    const change = (overrides: Partial<EventSubject> = {}) =>
+      subject({
+        event: "task.project_changed",
+        fromColumnId: undefined,
+        toColumnId: undefined,
+        projectChange: { direction: "arrived", otherProjectId: "other" },
+        ...overrides,
+      });
+
+    it("matches on direction", () => {
+      expect(triggerMatches(arrived, change())).toBe(true);
+      expect(triggerMatches({ ...arrived, direction: "left" }, change())).toBe(
+        false,
+      );
+    });
+
+    it("filters by the other project", () => {
+      expect(
+        triggerMatches({ ...arrived, otherProjectId: "other" }, change()),
+      ).toBe(true);
+      expect(
+        triggerMatches({ ...arrived, otherProjectId: "nope" }, change()),
+      ).toBe(false);
+    });
+
+    it("needs a project-change subject", () => {
+      expect(triggerMatches(arrived, subject())).toBe(false);
+      expect(
+        triggerMatches(arrived, change({ projectChange: undefined })),
+      ).toBe(false);
+    });
+
+    it("is never matched by the column task.moved trigger", () => {
+      expect(
+        triggerMatches({ kind: "event", event: "task.moved" }, change()),
+      ).toBe(false);
+    });
+  });
 });

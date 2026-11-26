@@ -30,6 +30,8 @@ function triggerFor(event: TriggerEvent, providers: string[]): EventTrigger {
       eventType: "pr_merged",
     };
   }
+  if (event === "task.project_changed")
+    return { kind: "event", event, direction: "arrived" };
   if (event === "task.moved") return { kind: "event", event };
   return { kind: "event", event };
 }

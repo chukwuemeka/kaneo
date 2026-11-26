@@ -3214,7 +3214,8 @@
 					"weeks_one": "week",
 					"weeks_many": "weeks",
 					"weeks_other": "weeks"
-				}
+				},
+				"projectChanged": "a task moves between projects"
 			},
 			"variables": {
 				"actorName": "Who triggered it",

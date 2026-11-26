@@ -51,6 +51,15 @@ export async function validateReferences(
 ) {
   const refs = collectReferences(definition);
 
+  if (
+    definition.trigger.kind === "event" &&
+    definition.trigger.event === "task.project_changed" &&
+    definition.trigger.otherProjectId === projectId
+  )
+    throw new HTTPException(400, {
+      message: "A task can't move between a project and itself.",
+    });
+
   if (refs.projectIds.has(projectId)) {
     // Only move_to_project can reach here for the rule's own project;
     // create_linked_task into the same project stays allowed.

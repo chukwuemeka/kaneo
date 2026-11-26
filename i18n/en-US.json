@@ -3013,7 +3013,8 @@
 					"weeks_other": "weeks"
 				},
 				"before": "before",
-				"after": "after"
+				"after": "after",
+				"projectChanged": "a task moves between projects"
 			},
 			"conditions": {
 				"columnIs": "column is",

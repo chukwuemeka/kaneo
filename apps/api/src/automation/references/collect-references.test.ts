@@ -47,4 +47,18 @@ describe("collectReferences", () => {
     expect([...refs.targetColumns]).toEqual([["col-9", "proj-2"]]);
     expect(refs.columnIds.size).toBe(0);
   });
+
+  it("collects a project-change trigger's other project", () => {
+    const refs = collectReferences({
+      trigger: {
+        kind: "event",
+        event: "task.project_changed",
+        direction: "arrived",
+        otherProjectId: "proj-3",
+      },
+      conditions: [],
+      actions: [{ type: "unassign" }],
+    } as never);
+    expect([...refs.projectIds]).toEqual(["proj-3"]);
+  });
 });

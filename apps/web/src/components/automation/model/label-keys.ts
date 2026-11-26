@@ -6,6 +6,7 @@ const NS = "settings:automations";
 export const TRIGGER_KEYS: Record<TriggerEvent, string> = {
   "task.created": `${NS}.triggers.taskCreated`,
   "task.moved": `${NS}.triggers.taskMoved`,
+  "task.project_changed": `${NS}.triggers.projectChanged`,
   "task.status_changed": `${NS}.triggers.taskStatusChanged`,
   "task.assignee_changed": `${NS}.triggers.taskAssigneeChanged`,
   "task.priority_changed": `${NS}.triggers.taskPriorityChanged`,

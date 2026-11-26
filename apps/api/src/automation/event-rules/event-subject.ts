@@ -7,7 +7,7 @@ import {
 // `task.moved` rules: a status is the slug of the task's column.
 export const SUBSCRIBED_EVENTS = SIMPLE_TRIGGER_EVENTS;
 
-export type SubscribedEvent = SimpleTriggerEvent;
+export type SubscribedEvent = SimpleTriggerEvent | "task.project_changed";
 
 // Published events that reach rules under another trigger name: removing
 // the assignee is an assignee change too.
@@ -27,6 +27,9 @@ export type EventSubject = {
   // Only for column changes; undefined when the publisher did not say.
   fromColumnId?: string | null;
   toColumnId?: string | null;
+  // Only for project changes: which side of the move the rule's project is
+  // on, and the project at the other end.
+  projectChange?: { direction: "arrived" | "left"; otherProjectId: string };
 };
 
 const text = (value: unknown) =>

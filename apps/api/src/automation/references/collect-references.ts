@@ -39,6 +39,9 @@ export function collectReferences(
     add(refs.columnIds, trigger.fromColumnId);
     add(refs.columnIds, trigger.toColumnId);
   }
+  if (trigger.kind === "event" && trigger.event === "task.project_changed") {
+    add(refs.projectIds, trigger.otherProjectId);
+  }
 
   for (const condition of definition.conditions) {
     switch (condition.type) {

@@ -292,6 +292,64 @@ describe("automation workspace boundaries", () => {
     expect(response.status).toBe(400);
   });
 
+  describe("task.project_changed", () => {
+    const save = (
+      projectId: string,
+      trigger: Record<string, unknown>,
+      actions: unknown[] = [{ type: "add_comment", template: "Moved" }],
+    ) =>
+      api(`/project/${projectId}`, {
+        method: "POST",
+        body: {
+          ...createBody(actions),
+          trigger: { kind: "event", event: "task.project_changed", ...trigger },
+        },
+      });
+
+    it("rejects an other project from another workspace", async () => {
+      const foreign = await foreignWorkspace();
+      const { project } = await ownerProject();
+      const response = await save(project.id, {
+        direction: "arrived",
+        otherProjectId: foreign.project.id,
+      });
+      expect(response.status).toBe(400);
+    });
+
+    it("rejects the rule's own project as the other project", async () => {
+      const { project } = await ownerProject();
+      const response = await save(project.id, {
+        direction: "arrived",
+        otherProjectId: project.id,
+      });
+      expect(response.status).toBe(400);
+      expect(await response.text()).toContain(
+        "A task can't move between a project and itself.",
+      );
+    });
+
+    it("rejects a left rule that moves the task", async () => {
+      const { project } = await ownerProject();
+      const response = await save(project.id, { direction: "left" }, [
+        { type: "move_to_column", columnId: "any" },
+      ]);
+      expect(response.status).toBe(400);
+      expect(await response.text()).toContain("has left the project");
+    });
+
+    it("accepts a sibling project as the other project", async () => {
+      const { owner, project } = await ownerProject();
+      const sibling = await createProjectFixture({
+        workspaceId: owner.workspace.id,
+      });
+      const response = await save(project.id, {
+        direction: "left",
+        otherProjectId: sibling.project.id,
+      });
+      expect(response.status).toBe(200);
+    });
+  });
+
   describe("move_to_project", () => {
     const save = (projectId: string, action: Record<string, unknown>) =>
       api(`/project/${projectId}`, {
