@@ -11740,7 +11740,14 @@
 									"type": "string"
 								}
 							},
-							"required": ["column", "project", "label", "member", "field", "channel"]
+							"required": [
+								"column",
+								"project",
+								"label",
+								"member",
+								"field",
+								"channel"
+							]
 						},
 						"deleteDialog": {
 							"type": "object",
@@ -11848,6 +11855,9 @@
 									"type": "string"
 								},
 								"addAction": {
+									"type": "string"
+								},
+								"moveIsLast": {
 									"type": "string"
 								},
 								"removeCondition": {
@@ -11986,6 +11996,7 @@
 								"runsOnHint",
 								"addCondition",
 								"addAction",
+								"moveIsLast",
 								"removeCondition",
 								"removeAction",
 								"moveActionUp",
@@ -12479,6 +12490,9 @@
 								"emptyValue": {
 									"type": "string"
 								},
+								"sameColumnIfExists": {
+									"type": "string"
+								},
 								"createSubtask": {
 									"type": "string"
 								},
@@ -12649,6 +12663,7 @@
 								"setCustomFieldLabel",
 								"setCustomField",
 								"emptyValue",
+								"sameColumnIfExists",
 								"createSubtask",
 								"createLinkedTask",
 								"moveToProject",

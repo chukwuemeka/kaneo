@@ -10,6 +10,7 @@ import { ColumnPicker } from "@/components/automation/pickers/column-picker";
 import { CustomFieldPicker } from "@/components/automation/pickers/custom-field-picker";
 import { LabelPicker } from "@/components/automation/pickers/label-picker";
 import { MemberPicker } from "@/components/automation/pickers/member-picker";
+import { ProjectPicker } from "@/components/automation/pickers/project-picker";
 import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { PriorityPicker } from "@/components/automation/pickers/priority-picker";
 import { DueDateActionFields } from "./due-date-action-fields";
@@ -46,6 +47,35 @@ export function ActionInlineValue({
           onChange={([columnId = ""]) => onChange({ ...action, columnId })}
           {...slot}
         />
+      );
+    case "move_to_project":
+      return (
+        <>
+          <ProjectPicker
+            value={[action.targetProjectId]}
+            onChange={([targetProjectId = ""]) =>
+              onChange({
+                ...action,
+                targetProjectId,
+                targetColumnId: undefined,
+              })
+            }
+            {...slot}
+          />
+          {action.targetProjectId ? (
+            <ColumnPicker
+              projectId={action.targetProjectId}
+              emptyOption={t(`${NS}.actions.sameColumnIfExists`)}
+              value={[action.targetColumnId ?? ""]}
+              onChange={([targetColumnId]) =>
+                onChange({
+                  ...action,
+                  targetColumnId: targetColumnId || undefined,
+                })
+              }
+            />
+          ) : null}
+        </>
       );
     case "set_assignee": {
       // Due-date rules have no actor to assign.

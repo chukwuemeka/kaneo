@@ -15,6 +15,7 @@ import {
 } from "vite-plus/test";
 import { HttpError } from "@/lib/http-error";
 import type { AutomationDraft } from "@/components/automation/model/automation-draft";
+import { AutomationScopeContext } from "@/components/automation/references/automation-references";
 import { AutomationBuilderSheet } from "./automation-builder-sheet";
 
 const m = vi.hoisted(() => ({ save: vi.fn() }));
@@ -37,7 +38,26 @@ vi.mock("@/components/automation/references/use-reference-providers", () => ({
   useReferenceProviders: () => ({ items: ["github"], isLoading: false }),
 }));
 vi.mock("@/components/automation/references/use-reference-columns", () => ({
-  useReferenceColumns: () => ({ items: [], isLoading: false }),
+  useReferenceColumns: (_enabled?: boolean, projectId?: string) => ({
+    items: projectId
+      ? [
+          {
+            id: "c9",
+            name: "Review",
+            slug: "review",
+            isFinal: false,
+            icon: null,
+          },
+        ]
+      : [],
+    isLoading: false,
+  }),
+}));
+vi.mock("@/components/automation/references/use-reference-projects", () => ({
+  useReferenceProjects: () => ({
+    items: [{ id: "p2", name: "Beta", icon: "Layout" }],
+    isLoading: false,
+  }),
 }));
 vi.mock("@/hooks/mutations/automation/use-save-automation", () => ({
   useSaveAutomation: () => ({ mutateAsync: m.save, isPending: false }),
@@ -50,12 +70,16 @@ const V = "settings:automations.builder.validation";
 
 function open(draft: AutomationDraft, onClose = vi.fn()) {
   render(
-    <AutomationBuilderSheet
-      projectId="p1"
-      draft={draft}
-      draftKey="1"
-      onClose={onClose}
-    />,
+    <AutomationScopeContext.Provider
+      value={{ projectId: "p1", workspaceId: "w1" }}
+    >
+      <AutomationBuilderSheet
+        projectId="p1"
+        draft={draft}
+        draftKey="1"
+        onClose={onClose}
+      />
+    </AutomationScopeContext.Provider>,
   );
   return onClose;
 }
@@ -219,5 +243,130 @@ describe("AutomationBuilderSheet", () => {
         name: "settings:automations.builder.removeAction",
       }),
     ).toHaveLength(1);
+  });
+
+  describe("move to another project", () => {
+    const PROJECT = /^settings:automations\.references\.project/;
+    const COLUMN = /^settings:automations\.references\.column/;
+    const moveRule = (
+      actions: AutomationDraft["actions"],
+    ): AutomationDraft => ({
+      id: "a1",
+      name: "Move",
+      trigger: { kind: "event", event: "task.created" },
+      conditions: [],
+      actions,
+    });
+    const pick = async (trigger: RegExp, option: string) => {
+      fireEvent.click(screen.getByRole("button", { name: trigger }));
+      fireEvent.click(await screen.findByRole("option", { name: option }));
+    };
+    const savedActions = () =>
+      (m.save.mock.calls[0] as [{ data: { actions: unknown[] } }])[0].data
+        .actions;
+
+    it("shows the project picker, then the column picker once chosen", async () => {
+      open(moveRule([{ type: "unassign" }]));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "settings:automations.builder.addAction",
+        }),
+      );
+      fireEvent.click(
+        await screen.findByRole("option", {
+          name: "settings:automations.actions.moveToProject",
+        }),
+      );
+      expect(screen.getByRole("button", { name: PROJECT })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: COLUMN })).toBeNull();
+      await pick(PROJECT, "Beta");
+      expect(screen.getByRole("button", { name: COLUMN })).toBeTruthy();
+    });
+
+    it("clears the column when the project changes", async () => {
+      m.save.mockResolvedValue({});
+      open(
+        moveRule([
+          {
+            type: "move_to_project",
+            targetProjectId: "p2",
+            targetColumnId: "c9",
+          },
+        ]),
+      );
+      await pick(PROJECT, "Beta");
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(savedActions()).toEqual([
+        { type: "move_to_project", targetProjectId: "p2" },
+      ]);
+    });
+
+    it("replaces the add-action picker with a note after a move", () => {
+      open(moveRule([{ type: "move_to_project", targetProjectId: "p2" }]));
+      expect(
+        screen.queryByRole("button", {
+          name: "settings:automations.builder.addAction",
+        }),
+      ).toBeNull();
+      expect(
+        screen.getByText("settings:automations.builder.moveIsLast"),
+      ).toBeTruthy();
+    });
+
+    it("blocks saving without a project", () => {
+      open(moveRule([{ type: "move_to_project", targetProjectId: "" }]));
+      expect(screen.getByText(`${V}.pickProject`)).toBeTruthy();
+      expect(saveButton().disabled).toBe(true);
+      fireEvent.click(saveButton());
+      expect(m.save).not.toHaveBeenCalled();
+    });
+
+    it("round-trips a saved move unchanged", async () => {
+      m.save.mockResolvedValue({});
+      open(
+        moveRule([
+          {
+            type: "move_to_project",
+            targetProjectId: "p2",
+            targetColumnId: "c9",
+          },
+        ]),
+      );
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(savedActions()).toEqual([
+        {
+          type: "move_to_project",
+          targetProjectId: "p2",
+          targetColumnId: "c9",
+        },
+      ]);
+    });
+
+    it("omits targetColumnId when 'same column' is chosen", async () => {
+      m.save.mockResolvedValue({});
+      open(
+        moveRule([
+          {
+            type: "move_to_project",
+            targetProjectId: "p2",
+            targetColumnId: "c9",
+          },
+        ]),
+      );
+      await pick(COLUMN, "settings:automations.actions.sameColumnIfExists");
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      const [action] = savedActions() as Record<string, unknown>[];
+      expect(action).toEqual({
+        type: "move_to_project",
+        targetProjectId: "p2",
+      });
+      // undefined is dropped when the request body is serialized.
+      expect(JSON.parse(JSON.stringify(action))).not.toHaveProperty(
+        "targetColumnId",
+      );
+    });
   });
 });

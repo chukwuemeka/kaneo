@@ -7,6 +7,7 @@ import type {
 import {
   type ActionType,
   actionTypesFor,
+  canAddActionAfter,
   defaultAction,
 } from "@/components/automation/model/catalog";
 import { ACTION_KEYS } from "@/components/automation/model/label-keys";
@@ -76,20 +77,26 @@ export function ActionClause({
           ))}
         </ol>
       ) : null}
-      <div>
-        <OptionPicker
-          label={t(`${NS}.addAction`)}
-          placeholder={t(`${NS}.addAction`)}
-          options={typeOptions}
-          value={[]}
-          invalid={!!errors.actions}
-          describedBy={errors.actions ? "automation-actions-error" : undefined}
-          onChange={([type]) =>
-            type && onChange([...actions, defaultAction(type as ActionType)])
-          }
-          className="border-dashed"
-        />
-      </div>
+      {canAddActionAfter(actions) ? (
+        <div>
+          <OptionPicker
+            label={t(`${NS}.addAction`)}
+            placeholder={t(`${NS}.addAction`)}
+            options={typeOptions}
+            value={[]}
+            invalid={!!errors.actions}
+            describedBy={
+              errors.actions ? "automation-actions-error" : undefined
+            }
+            onChange={([type]) =>
+              type && onChange([...actions, defaultAction(type as ActionType)])
+            }
+            className="border-dashed"
+          />
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">{t(`${NS}.moveIsLast`)}</p>
+      )}
       <FieldError id="automation-actions-error" error={errors.actions} />
     </BuilderClause>
   );

@@ -2927,7 +2927,8 @@
 					"asc": "ascending",
 					"desc": "descending"
 				},
-				"unassign": "unassign everyone"
+				"unassign": "unassign everyone",
+				"sameColumnIfExists": "same column if it exists"
 			},
 			"builder": {
 				"actionType": "Action",
@@ -2983,7 +2984,8 @@
 					"moveMustBeLast": "Moving to another project must be the last step",
 					"oneMoveOnly": "Only one step can move the task to another project"
 				},
-				"when": "When"
+				"when": "When",
+				"moveIsLast": "No more steps can follow a move to another project"
 			},
 			"conditions": {
 				"assigneeIs": "assignee is",
