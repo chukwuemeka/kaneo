@@ -121,7 +121,17 @@ export function AutomationBuilderForm({
           trigger={draft.trigger}
           error={errors.trigger}
           onChange={(trigger) =>
-            setDraft((current) => pruneForTrigger({ ...current, trigger }))
+            setDraft((current) => {
+              const next = { ...current, trigger };
+              // Flipping a project-change rule's direction keeps its steps;
+              // validation flags the ones that can't run after leaving.
+              const sameEvent =
+                current.trigger.kind === "event" &&
+                trigger.kind === "event" &&
+                current.trigger.event === "task.project_changed" &&
+                trigger.event === "task.project_changed";
+              return sameEvent ? next : pruneForTrigger(next);
+            })
           }
         />
         {isIntegrationTrigger(draft.trigger) ? null : (

@@ -11987,6 +11987,12 @@
 										"notAfterLeaving",
 										"conditionNotAfterLeaving"
 									]
+								},
+								"moveDirection": {
+									"type": "string"
+								},
+								"anyProject": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -12025,7 +12031,9 @@
 								"amount",
 								"unit",
 								"direction",
-								"validation"
+								"validation",
+								"moveDirection",
+								"anyProject"
 							]
 						},
 						"variables": {
@@ -12336,6 +12344,19 @@
 								},
 								"projectLeftTo": {
 									"type": "string"
+								},
+								"directions": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"arrived": {
+											"type": "string"
+										},
+										"left": {
+											"type": "string"
+										}
+									},
+									"required": ["arrived", "left"]
 								}
 							},
 							"required": [
@@ -12363,7 +12384,8 @@
 								"projectArrived",
 								"projectLeft",
 								"projectArrivedFrom",
-								"projectLeftTo"
+								"projectLeftTo",
+								"directions"
 							]
 						},
 						"conditions": {

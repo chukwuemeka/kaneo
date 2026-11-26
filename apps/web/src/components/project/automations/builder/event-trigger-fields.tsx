@@ -8,6 +8,7 @@ import {
 import { TRIGGER_KEYS } from "@/components/automation/model/label-keys";
 import { ColumnPicker } from "@/components/automation/pickers/column-picker";
 import { OptionPicker } from "@/components/automation/pickers/option-picker";
+import { ProjectPicker } from "@/components/automation/pickers/project-picker";
 import { useReferenceProviders } from "@/components/automation/references/use-reference-providers";
 
 type EventTrigger = Extract<AutomationTrigger, { kind: "event" }>;
@@ -20,6 +21,7 @@ type EventTriggerFieldsProps = {
 };
 
 const NS = "settings:automations";
+const DIRECTIONS = ["arrived", "left"] as const;
 
 function triggerFor(event: TriggerEvent, providers: string[]): EventTrigger {
   if (event === "integration") {
@@ -87,6 +89,32 @@ export function EventTriggerFields({
             value={[trigger.fromColumnId ?? ""]}
             onChange={([id]) =>
               onChange({ ...trigger, fromColumnId: id || undefined })
+            }
+          />
+        </>
+      ) : null}
+      {trigger.event === "task.project_changed" ? (
+        <>
+          <OptionPicker
+            label={t(`${NS}.builder.moveDirection`)}
+            options={DIRECTIONS.map((direction) => ({
+              value: direction,
+              label: t(`${NS}.triggers.directions.${direction}`),
+            }))}
+            value={[trigger.direction]}
+            onChange={([direction]) =>
+              direction &&
+              onChange({
+                ...trigger,
+                direction: direction as (typeof DIRECTIONS)[number],
+              })
+            }
+          />
+          <ProjectPicker
+            emptyOption={t(`${NS}.builder.anyProject`)}
+            value={[trigger.otherProjectId ?? ""]}
+            onChange={([id]) =>
+              onChange({ ...trigger, otherProjectId: id || undefined })
             }
           />
         </>

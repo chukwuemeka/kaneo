@@ -3046,7 +3046,9 @@
 					"notAfterLeaving": "This step can't run after the task has left the project"
 				},
 				"when": "When",
-				"moveIsLast": "No more steps can follow a move to another project"
+				"moveIsLast": "No more steps can follow a move to another project",
+				"moveDirection": "Direction",
+				"anyProject": "any other project"
 			},
 			"conditions": {
 				"assigneeIs": "assignee is",
@@ -3284,7 +3286,11 @@
 				"projectArrived": "a task arrives from another project",
 				"projectArrivedFrom": "a task arrives from {{project}}",
 				"projectLeft": "a task moves to another project",
-				"projectLeftTo": "a task moves to {{project}}"
+				"projectLeftTo": "a task moves to {{project}}",
+				"directions": {
+					"arrived": "arrives from",
+					"left": "moves to"
+				}
 			},
 			"variables": {
 				"actorName": "Who triggered it",

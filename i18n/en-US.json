@@ -2948,7 +2948,9 @@
 					"oneMoveOnly": "Only one step can move the task to another project",
 					"notAfterLeaving": "This step can't run after the task has left the project",
 					"conditionNotAfterLeaving": "This can't be checked after the task has left the project"
-				}
+				},
+				"moveDirection": "Direction",
+				"anyProject": "any other project"
 			},
 			"variables": {
 				"taskTitle": "Task title",
@@ -3020,7 +3022,11 @@
 				"projectArrived": "a task arrives from another project",
 				"projectLeft": "a task moves to another project",
 				"projectArrivedFrom": "a task arrives from {{project}}",
-				"projectLeftTo": "a task moves to {{project}}"
+				"projectLeftTo": "a task moves to {{project}}",
+				"directions": {
+					"arrived": "arrives from",
+					"left": "moves to"
+				}
 			},
 			"conditions": {
 				"columnIs": "column is",

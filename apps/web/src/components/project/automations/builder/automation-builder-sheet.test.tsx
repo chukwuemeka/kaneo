@@ -427,4 +427,112 @@ describe("AutomationBuilderSheet", () => {
       );
     });
   });
+
+  describe("project change trigger", () => {
+    const TRIGGER = /^settings:automations.builder.triggerType/;
+    const DIRECTION = /^settings:automations.builder.moveDirection/;
+    const PROJECT = /^settings:automations.references.project/;
+    const ANY = "settings:automations.builder.anyProject";
+    const comment = { type: "add_comment", template: "Hi" } as const;
+    const rule = (
+      trigger: AutomationDraft["trigger"],
+      actions: AutomationDraft["actions"] = [comment],
+    ): AutomationDraft => ({
+      id: "a1",
+      name: "Moved",
+      trigger,
+      conditions: [],
+      actions,
+    });
+    const pick = async (button: RegExp, option: string) => {
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      fireEvent.click(await screen.findByRole("option", { name: option }));
+    };
+    const savedTrigger = () =>
+      (m.save.mock.calls[0] as [{ data: { trigger: unknown } }])[0].data
+        .trigger;
+
+    it("shows the direction and project pickers with defaults", async () => {
+      open(rule({ kind: "event", event: "task.created" }));
+      await pick(TRIGGER, "settings:automations.triggers.projectChanged");
+      expect(
+        screen.getByRole("button", { name: DIRECTION }).textContent,
+      ).toContain("settings:automations.triggers.directions.arrived");
+      expect(
+        screen.getByRole("button", { name: PROJECT }).textContent,
+      ).toContain(ANY);
+    });
+
+    it("saves the chosen project and direction", async () => {
+      m.save.mockResolvedValue({});
+      open(
+        rule({
+          kind: "event",
+          event: "task.project_changed",
+          direction: "arrived",
+        }),
+      );
+      await pick(PROJECT, "Beta");
+      await pick(DIRECTION, "settings:automations.triggers.directions.left");
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(savedTrigger()).toEqual({
+        kind: "event",
+        event: "task.project_changed",
+        direction: "left",
+        otherProjectId: "p2",
+      });
+    });
+
+    it("leaves otherProjectId out for 'any other project'", async () => {
+      m.save.mockResolvedValue({});
+      open(
+        rule({
+          kind: "event",
+          event: "task.project_changed",
+          direction: "arrived",
+          otherProjectId: "p2",
+        }),
+      );
+      await pick(PROJECT, ANY);
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(JSON.parse(JSON.stringify(savedTrigger()))).toEqual({
+        kind: "event",
+        event: "task.project_changed",
+        direction: "arrived",
+      });
+    });
+
+    it("flags steps that cannot run after leaving and blocks saving", async () => {
+      open(
+        rule(
+          {
+            kind: "event",
+            event: "task.project_changed",
+            direction: "arrived",
+          },
+          [{ type: "move_to_column", columnId: "c1" }],
+        ),
+      );
+      await pick(DIRECTION, "settings:automations.triggers.directions.left");
+      expect(await screen.findByText(`${V}.notAfterLeaving`)).toBeTruthy();
+      fireEvent.click(saveButton());
+      expect(m.save).not.toHaveBeenCalled();
+    });
+
+    it("round-trips a saved rule unchanged", async () => {
+      m.save.mockResolvedValue({});
+      const trigger = {
+        kind: "event",
+        event: "task.project_changed",
+        direction: "left",
+        otherProjectId: "p2",
+      } as const;
+      open(rule(trigger));
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(savedTrigger()).toEqual(trigger);
+    });
+  });
 });
