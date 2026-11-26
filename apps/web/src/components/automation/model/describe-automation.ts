@@ -11,7 +11,15 @@ export type Translate = (
   options?: Record<string, unknown>,
 ) => string;
 
-export type ReferenceKind = "column" | "label" | "member" | "field" | "channel";
+export type ReferenceKind =
+  | "column"
+  | "label"
+  | "member"
+  | "field"
+  | "channel"
+  | "project"
+  // A column of a move's target project, not of the rule's own project.
+  | "targetColumn";
 
 // Resolves an id to its display name; undefined means it no longer exists.
 export type ReferenceLookup = (
@@ -40,7 +48,9 @@ function name(ctx: DescribeContext, kind: ReferenceKind, id?: string) {
   return (
     ctx.lookup(kind, id) ??
     ctx.t(`${NS}.row.missingReference`, {
-      thing: ctx.t(`${NS}.references.${kind}`),
+      thing: ctx.t(
+        `${NS}.references.${kind === "targetColumn" ? "column" : kind}`,
+      ),
     })
   );
 }
@@ -197,6 +207,12 @@ export function describeAction(action: AutomationAction, ctx: DescribeContext) {
   switch (action.type) {
     case "move_to_column":
       return `${label} ${name(ctx, "column", action.columnId)}`;
+    case "move_to_project": {
+      const project = `${label} ${name(ctx, "project", action.targetProjectId)}`;
+      return action.targetColumnId
+        ? `${project} › ${name(ctx, "targetColumn", action.targetColumnId)}`
+        : project;
+    }
     case "set_assignee":
       return `${label} ${
         action.assignee.kind === "actor"

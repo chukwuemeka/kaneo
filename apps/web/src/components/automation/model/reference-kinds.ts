@@ -26,6 +26,7 @@ const CONDITION_KINDS: Partial<
 
 const ACTION_KINDS: Partial<Record<AutomationAction["type"], ReferenceKind>> = {
   move_to_column: "column",
+  move_to_project: "project",
   set_assignee: "member",
   add_label: "label",
   remove_label: "label",
@@ -34,6 +35,21 @@ const ACTION_KINDS: Partial<Record<AutomationAction["type"], ReferenceKind>> = {
   send_email: "member",
   post_to_channel: "channel",
 };
+
+// The project whose columns name a move's target column, if the sentence
+// shows one. At most one move is allowed per rule.
+export function moveTargetProjectId(definition: Definition) {
+  for (const action of definition.actions) {
+    if (
+      action.type === "move_to_project" &&
+      action.targetColumnId &&
+      action.targetProjectId
+    ) {
+      return action.targetProjectId;
+    }
+  }
+  return undefined;
+}
 
 // The reference lists a sentence needs, so only those get loaded.
 export function referenceKinds(definition: Definition): Set<ReferenceKind> {
@@ -54,5 +70,6 @@ export function referenceKinds(definition: Definition): Set<ReferenceKind> {
       if (action.fieldId) kinds.add("field");
     }
   }
+  if (moveTargetProjectId(definition)) kinds.add("targetColumn");
   return kinds;
 }

@@ -4,7 +4,7 @@ import {
   type DescribeContext,
   describeAutomation,
 } from "../model/describe-automation";
-import { referenceKinds } from "../model/reference-kinds";
+import { moveTargetProjectId, referenceKinds } from "../model/reference-kinds";
 import { useReferenceLookup } from "./use-reference-lookup";
 
 type Definition = Parameters<typeof describeAutomation>[0];
@@ -18,7 +18,7 @@ export function useDescribeAutomation(definition: Definition) {
     () => new Set(kindKey ? kindKey.split(",") : []),
     [kindKey],
   ) as ReadonlySet<Parameters<DescribeContext["lookup"]>[0]>;
-  const lookup = useReferenceLookup(kinds);
+  const lookup = useReferenceLookup(kinds, moveTargetProjectId(definition));
   const ctx: DescribeContext = {
     t: (key, options) => t(key, options) as string,
     lookup,

@@ -4,6 +4,7 @@ import {
   actionTypesFor,
   conditionTypesFor,
   defaultAction,
+  canAddActionAfter,
   defaultCondition,
   pruneForTrigger,
 } from "./catalog";
@@ -97,5 +98,52 @@ describe("pruneForTrigger", () => {
     ]);
     expect(conditionTypesFor(pruned.trigger)).toEqual([]);
     expect(actionTypesFor(pruned.trigger)).toEqual(["move_to_column"]);
+  });
+});
+
+describe("move_to_project", () => {
+  const move = (targetProjectId = "p2") => ({
+    type: "move_to_project" as const,
+    targetProjectId,
+  });
+
+  it("accepts a single move as the last action", () => {
+    const draft = newDraft("event");
+    draft.actions = [defaultAction("unassign"), move()];
+    expect(validateDraft(draft)).toEqual({});
+  });
+
+  it("asks for a project when blank", () => {
+    const draft = newDraft("event");
+    draft.actions = [move("  ")];
+    expect(validateDraft(draft)).toEqual({ "actions.0": "pickProject" });
+  });
+
+  it("requires the move to be last and unique", () => {
+    const draft = newDraft("event");
+    draft.actions = [move(), defaultAction("unassign")];
+    expect(validateDraft(draft)).toEqual({ "actions.0": "moveMustBeLast" });
+    draft.actions = [move(), move()];
+    expect(validateDraft(draft)).toEqual({
+      "actions.0": "moveMustBeLast",
+      "actions.1": "oneMoveOnly",
+    });
+  });
+
+  it("is not offered for integration rules and ends the action list", () => {
+    expect(actionTypesFor({ kind: "manual_card" })).toContain(
+      "move_to_project",
+    );
+    expect(
+      actionTypesFor({
+        kind: "event",
+        event: "integration",
+        integrationType: "github",
+        eventType: "pr_merged",
+      }),
+    ).toEqual(["move_to_column"]);
+    expect(canAddActionAfter([defaultAction("unassign")])).toBe(true);
+    expect(canAddActionAfter([])).toBe(true);
+    expect(canAddActionAfter([move()])).toBe(false);
   });
 });

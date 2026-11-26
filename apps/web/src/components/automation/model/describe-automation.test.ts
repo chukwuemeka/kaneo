@@ -136,3 +136,50 @@ describe("describeAutomation", () => {
     ).toBe("When a pull request is merged (GitHub), then move to …");
   });
 });
+
+describe("move_to_project sentence", () => {
+  const sentence = (
+    action: { targetProjectId: string; targetColumnId?: string },
+    lookup: DescribeContext["lookup"],
+  ) =>
+    describeAutomation(
+      {
+        trigger: { kind: "manual_card" },
+        conditions: [],
+        actions: [{ type: "move_to_project", ...action }],
+      },
+      { ...ctx, lookup },
+    );
+  const lookup: DescribeContext["lookup"] = (kind, id) =>
+    ({ project: { p1: "Website" }, targetColumn: { c1: "Backlog" } })[
+      kind as "project" | "targetColumn"
+    ]?.[id as "p1"];
+
+  it("names the project, and the column when set", () => {
+    expect(sentence({ targetProjectId: "p1" }, lookup)).toBe(
+      "Move to another project Website",
+    );
+    expect(
+      sentence({ targetProjectId: "p1", targetColumnId: "c1" }, lookup),
+    ).toBe("Move to another project Website › Backlog");
+  });
+
+  it("flags a deleted target column as a missing column", () => {
+    expect(
+      sentence({ targetProjectId: "p1", targetColumnId: "gone" }, (kind, id) =>
+        kind === "targetColumn" ? undefined : lookup(kind, id),
+      ),
+    ).toBe("Move to another project Website › Missing column");
+  });
+
+  it("flags a deleted project and shows … while the column loads", () => {
+    expect(sentence({ targetProjectId: "gone" }, lookup)).toBe(
+      "Move to another project Missing project",
+    );
+    expect(
+      sentence({ targetProjectId: "p1", targetColumnId: "c1" }, (kind, id) =>
+        kind === "targetColumn" ? "…" : lookup(kind, id),
+      ),
+    ).toBe("Move to another project Website › …");
+  });
+});

@@ -3035,7 +3035,10 @@
 					"textRequired": "Enter the text",
 					"urlInvalid": "Enter an http or https URL",
 					"integrationMoveOnly": "Repository rules can only move the task to a column",
-					"integrationNoConditions": "Repository rules can't have conditions yet"
+					"integrationNoConditions": "Repository rules can't have conditions yet",
+					"pickProject": "Pick a project",
+					"moveMustBeLast": "Moving to another project must be the last step",
+					"oneMoveOnly": "Only one step can move the task to another project"
 				},
 				"when": "When"
 			},

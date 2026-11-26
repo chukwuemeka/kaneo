@@ -60,6 +60,8 @@ function actionError(action: AutomationAction): string | null {
   switch (action.type) {
     case "move_to_column":
       return isBlank(action.columnId) ? "pickColumn" : null;
+    case "move_to_project":
+      return isBlank(action.targetProjectId) ? "pickProject" : null;
     case "set_assignee":
       return action.assignee.kind === "user" && isBlank(action.assignee.userId)
         ? "required"
@@ -129,6 +131,14 @@ export function validateDraft(draft: AutomationDraft): DraftErrors {
     });
   }
   if (draft.actions.length === 0) errors.actions = "noActions";
+  const lastIndex = draft.actions.length - 1;
+  let moves = 0;
+  draft.actions.forEach((action, index) => {
+    if (action.type !== "move_to_project") return;
+    moves += 1;
+    if (moves > 1) errors[`actions.${index}`] = "oneMoveOnly";
+    else if (index !== lastIndex) errors[`actions.${index}`] = "moveMustBeLast";
+  });
   draft.actions.forEach((action, index) => {
     const error = actionError(action);
     if (error) errors[`actions.${index}`] ??= error;

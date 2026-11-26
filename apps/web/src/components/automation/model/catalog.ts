@@ -83,6 +83,7 @@ export const ACTION_TYPES: ActionType[] = [
   "set_custom_field",
   "create_subtask",
   "create_linked_task",
+  "move_to_project",
   "add_comment",
   "log_time",
   "notify_members",
@@ -112,6 +113,11 @@ export function actionTypesFor(trigger: AutomationTrigger) {
   return ACTION_TYPES.filter(
     (type) => type !== "sort_column" || kind === "manual_board",
   );
+}
+
+// The task leaves the rule's project, so no step can run after a move.
+export function canAddActionAfter(actions: AutomationAction[]) {
+  return actions.at(-1)?.type !== "move_to_project";
 }
 
 export function emptyTrigger(kind: AutomationKind): AutomationTrigger {

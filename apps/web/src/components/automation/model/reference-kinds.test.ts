@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { referenceKinds } from "./reference-kinds";
+import { moveTargetProjectId, referenceKinds } from "./reference-kinds";
 
 describe("referenceKinds", () => {
   it("lists only the lists a sentence names", () => {
@@ -23,5 +23,34 @@ describe("referenceKinds", () => {
         ],
       }),
     ).toEqual(new Set(["column", "label", "channel"]));
+  });
+});
+
+describe("move_to_project references", () => {
+  const trigger = { kind: "manual_card" } as const;
+
+  it("loads projects, and the target's columns only for a column", () => {
+    expect(
+      referenceKinds({
+        trigger,
+        conditions: [],
+        actions: [{ type: "move_to_project", targetProjectId: "p1" }],
+      }),
+    ).toEqual(new Set(["project"]));
+    const withColumn = {
+      trigger,
+      conditions: [],
+      actions: [
+        {
+          type: "move_to_project" as const,
+          targetProjectId: "p1",
+          targetColumnId: "c1",
+        },
+      ],
+    };
+    expect(referenceKinds(withColumn)).toEqual(
+      new Set(["project", "targetColumn"]),
+    );
+    expect(moveTargetProjectId(withColumn)).toBe("p1");
   });
 });
