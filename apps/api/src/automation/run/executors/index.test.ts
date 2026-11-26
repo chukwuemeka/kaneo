@@ -5,6 +5,9 @@ describe("executorFor", () => {
   it("registers task, sort and outbound actions", () => {
     expect(executorFor({ type: "unassign" })).toBeDefined();
     expect(
+      executorFor({ type: "move_to_project", targetProjectId: "project-2" }),
+    ).toBeDefined();
+    expect(
       executorFor({ type: "sort_column", by: "priority", direction: "asc" }),
     ).toBeDefined();
     expect(
