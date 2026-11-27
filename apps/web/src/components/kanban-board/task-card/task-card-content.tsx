@@ -201,6 +201,9 @@ function TaskCardContent({
                 taskIsCompleted && "opacity-70",
               )}
             >
+              {showLabels && (
+                <LabelChips task={task} workspaceId={workspaceId} />
+              )}
               {showPriority && hasPriority && <PriorityChip task={task} />}
               {showDueDates && (
                 <DueDateChip task={task} isCompleted={taskIsCompleted} />
@@ -215,9 +218,6 @@ function TaskCardContent({
                     className={cn(taskChipClass, "bg-transparent font-normal")}
                   />
                 </>
-              )}
-              {showLabels && (
-                <LabelChips task={task} workspaceId={workspaceId} />
               )}
               {!taskIsCompleted && (
                 <CardFieldList

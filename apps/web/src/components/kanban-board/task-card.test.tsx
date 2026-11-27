@@ -219,6 +219,19 @@ it("shows labels, priority and due date on a completed card", () => {
 });
 
 it.each([
+  ["an open", false],
+  ["a completed", true],
+])("orders labels, priority, due date on %s card", (_name, isFinalColumn) => {
+  render(<TaskCard task={task} isFinalColumn={isFinalColumn} />, { wrapper });
+  const label = screen.getByText("Regression label");
+  const priority = screen.getByTitle(priorityTitle);
+  const due = screen.getByTitle(dueTitle);
+  const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+  expect(label.compareDocumentPosition(priority) & follows).toBeTruthy();
+  expect(priority.compareDocumentPosition(due) & follows).toBeTruthy();
+});
+
+it.each([
   ["showLabels", () => screen.queryByText("Regression label")],
   ["showPriority", () => screen.queryByTitle(priorityTitle)],
   ["showDueDates", () => screen.queryByTitle(dueTitle)],
