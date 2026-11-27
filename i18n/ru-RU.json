@@ -3726,6 +3726,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Дата начала",
+			"noDate": "Без даты",
+			"condition": "Условие по дате",
+			"exact": "Точная дата",
+			"range": "Диапазон дат",
+			"before": "До",
+			"after": "После",
+			"apply": "Применить фильтр по дате",
+			"exactValue": "На {{date}}",
+			"beforeValue": "До {{date}}",
+			"afterValue": "После {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Задачи",
 		"status": {
 			"label": "Статус",
@@ -4473,6 +4487,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Время ещё не записано.",
+			"loadError": "Не удалось загрузить записи времени.",
+			"retry": "Повторить",
+			"running": "Идёт отсчёт",
+			"start": "Запустить таймер",
+			"startError": "Не удалось запустить таймер.",
+			"stop": "Остановить таймер",
+			"stopError": "Не удалось остановить таймер.",
+			"title": "Учёт времени",
+			"unknownUser": "Неизвестно",
+			"durationSeconds": "{{seconds, number}} с",
+			"durationMinutes": "{{minutes, number}} мин",
+			"durationHoursMinutes": "{{hours, number}} ч {{minutes, number}} мин"
 		}
 	},
 	"invitations": {

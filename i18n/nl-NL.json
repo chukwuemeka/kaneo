@@ -3598,6 +3598,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Startdatum",
+			"noDate": "Geen datum",
+			"condition": "Datumvoorwaarde",
+			"exact": "Exacte datum",
+			"range": "Datumbereik",
+			"before": "Vóór",
+			"after": "Na",
+			"apply": "Datumfilter toepassen",
+			"exactValue": "Op {{date}}",
+			"beforeValue": "Vóór {{date}}",
+			"afterValue": "Na {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Taken",
 		"status": {
 			"label": "Status",
@@ -4259,6 +4273,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Nog geen tijd geregistreerd.",
+			"loadError": "Kan de tijdregistraties niet laden.",
+			"retry": "Opnieuw proberen",
+			"running": "Actief",
+			"start": "Timer starten",
+			"startError": "Kan de timer niet starten.",
+			"stop": "Timer stoppen",
+			"stopError": "Kan de timer niet stoppen.",
+			"title": "Tijdregistratie",
+			"unknownUser": "Onbekend",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} u {{minutes, number}} min"
 		}
 	},
 	"invitations": {

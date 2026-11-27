@@ -3598,6 +3598,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "आरंभ तिथि",
+			"noDate": "कोई तिथि नहीं",
+			"condition": "तिथि की शर्त",
+			"exact": "निश्चित तिथि",
+			"range": "तिथि सीमा",
+			"before": "से पहले",
+			"after": "के बाद",
+			"apply": "तिथि फ़िल्टर लागू करें",
+			"exactValue": "{{date}} को",
+			"beforeValue": "{{date}} से पहले",
+			"afterValue": "{{date}} के बाद",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "कार्य",
 		"status": {
 			"label": "स्थिति",
@@ -4259,6 +4273,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "अभी तक कोई समय दर्ज नहीं किया गया है।",
+			"loadError": "समय प्रविष्टियाँ लोड नहीं हो सकीं।",
+			"retry": "फिर से प्रयास करें",
+			"running": "चल रहा है",
+			"start": "टाइमर शुरू करें",
+			"startError": "टाइमर शुरू नहीं हो सका।",
+			"stop": "टाइमर रोकें",
+			"stopError": "टाइमर रोका नहीं जा सका।",
+			"title": "समय ट्रैकिंग",
+			"unknownUser": "अज्ञात",
+			"durationSeconds": "{{seconds, number}} से",
+			"durationMinutes": "{{minutes, number}} मि",
+			"durationHoursMinutes": "{{hours, number}} घं {{minutes, number}} मि"
 		}
 	},
 	"invitations": {

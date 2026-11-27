@@ -3658,6 +3658,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Data di inizio",
+			"noDate": "Nessuna data",
+			"condition": "Condizione sulla data",
+			"exact": "Data esatta",
+			"range": "Intervallo di date",
+			"before": "Prima di",
+			"after": "Dopo",
+			"apply": "Applica filtro per data",
+			"exactValue": "Il {{date}}",
+			"beforeValue": "Prima del {{date}}",
+			"afterValue": "Dopo il {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Attività",
 		"status": {
 			"label": "Stato",
@@ -4340,6 +4354,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Nessun tempo ancora registrato.",
+			"loadError": "Impossibile caricare le registrazioni di tempo.",
+			"retry": "Riprova",
+			"running": "In corso",
+			"start": "Avvia timer",
+			"startError": "Impossibile avviare il timer.",
+			"stop": "Ferma timer",
+			"stopError": "Impossibile fermare il timer.",
+			"title": "Monitoraggio del tempo",
+			"unknownUser": "Sconosciuto",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} h {{minutes, number}} min"
 		}
 	},
 	"invitations": {

@@ -3598,6 +3598,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Почетен датум",
+			"noDate": "Без датум",
+			"condition": "Услов за датум",
+			"exact": "Точен датум",
+			"range": "Опсег на датуми",
+			"before": "Пред",
+			"after": "По",
+			"apply": "Примени филтер за датум",
+			"exactValue": "На {{date}}",
+			"beforeValue": "Пред {{date}}",
+			"afterValue": "По {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Задачи",
 		"status": {
 			"label": "Статус",
@@ -4259,6 +4273,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Сè уште нема забележано време.",
+			"loadError": "Неуспешно вчитување на временските записи.",
+			"retry": "Обиди се повторно",
+			"running": "Во тек",
+			"start": "Вклучи тајмер",
+			"startError": "Неуспешно стартување на тајмерот.",
+			"stop": "Запри го тајмерот",
+			"stopError": "Неуспешно запирање на тајмерот.",
+			"title": "Следење на време",
+			"unknownUser": "Непознат",
+			"durationSeconds": "{{seconds, number}} с",
+			"durationMinutes": "{{minutes, number}} мин",
+			"durationHoursMinutes": "{{hours, number}} ч {{minutes, number}} мин"
 		}
 	},
 	"invitations": {

@@ -3538,6 +3538,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Tanggal mulai",
+			"noDate": "Tanpa tanggal",
+			"condition": "Kondisi tanggal",
+			"exact": "Tanggal tertentu",
+			"range": "Rentang tanggal",
+			"before": "Sebelum",
+			"after": "Setelah",
+			"apply": "Terapkan filter tanggal",
+			"exactValue": "Pada {{date}}",
+			"beforeValue": "Sebelum {{date}}",
+			"afterValue": "Setelah {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Tugas",
 		"status": {
 			"label": "Status",
@@ -4178,6 +4192,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Belum ada waktu yang dicatat.",
+			"loadError": "Gagal memuat catatan waktu.",
+			"retry": "Coba lagi",
+			"running": "Berjalan",
+			"start": "Mulai timer",
+			"startError": "Gagal memulai pengatur waktu.",
+			"stop": "Hentikan pengatur waktu",
+			"stopError": "Gagal menghentikan pengatur waktu.",
+			"title": "Pelacakan waktu",
+			"unknownUser": "Tidak diketahui",
+			"durationSeconds": "{{seconds, number}} dtk",
+			"durationMinutes": "{{minutes, number}} mnt",
+			"durationHoursMinutes": "{{hours, number}} j {{minutes, number}} mnt"
 		}
 	},
 	"invitations": {

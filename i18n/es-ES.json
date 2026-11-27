@@ -3658,6 +3658,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Fecha de inicio",
+			"noDate": "Sin fecha",
+			"condition": "Condición de fecha",
+			"exact": "Fecha exacta",
+			"range": "Intervalo de fechas",
+			"before": "Antes de",
+			"after": "Después de",
+			"apply": "Aplicar filtro de fecha",
+			"exactValue": "El {{date}}",
+			"beforeValue": "Antes del {{date}}",
+			"afterValue": "Después del {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Tareas",
 		"status": {
 			"label": "Estado",
@@ -4340,6 +4354,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Aún no se ha registrado tiempo.",
+			"loadError": "No se pudieron cargar los registros de tiempo.",
+			"retry": "Reintentar",
+			"running": "En marcha",
+			"start": "Iniciar temporizador",
+			"startError": "No se pudo iniciar el temporizador.",
+			"stop": "Detener temporizador",
+			"stopError": "No se pudo detener el temporizador.",
+			"title": "Seguimiento del tiempo",
+			"unknownUser": "Desconocido",
+			"durationSeconds": "{{seconds, number}} s",
+			"durationMinutes": "{{minutes, number}} min",
+			"durationHoursMinutes": "{{hours, number}} h {{minutes, number}} min"
 		}
 	},
 	"invitations": {

@@ -4259,6 +4259,35 @@
 			"editItemHint": "Click to edit. Alt+Up or Alt+Down to move.",
 			"loadError": "Checklists could not be loaded.",
 			"saveError": "Checklist change could not be saved."
+		},
+		"dateFilter": {
+			"startDate": "Start date",
+			"noDate": "No date",
+			"condition": "Date condition",
+			"exact": "On",
+			"range": "Between",
+			"before": "Before",
+			"after": "After",
+			"apply": "Apply date filter",
+			"exactValue": "On {{date}}",
+			"beforeValue": "Before {{date}}",
+			"afterValue": "After {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
+		"timeTracking": {
+			"title": "Time tracking",
+			"start": "Start timer",
+			"stop": "Stop timer",
+			"running": "Running",
+			"empty": "No time logged yet.",
+			"unknownUser": "Unknown",
+			"startError": "Failed to start the timer.",
+			"stopError": "Failed to stop the timer.",
+			"loadError": "Failed to load time entries.",
+			"retry": "Retry",
+			"durationSeconds": "{{seconds, number}}s",
+			"durationMinutes": "{{minutes, number}}m",
+			"durationHoursMinutes": "{{hours, number}}h {{minutes, number}}m"
 		}
 	},
 	"invitations": {

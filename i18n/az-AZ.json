@@ -3598,6 +3598,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Başlama tarixi",
+			"noDate": "Tarix yoxdur",
+			"condition": "Tarix şərti",
+			"exact": "Dəqiq tarix",
+			"range": "Tarix aralığı",
+			"before": "Əvvəl",
+			"after": "Sonra",
+			"apply": "Tarix filtrini tətbiq et",
+			"exactValue": "{{date}} tarixində",
+			"beforeValue": "{{date}} tarixindən əvvəl",
+			"afterValue": "{{date}} tarixindən sonra",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Tapşırıqlar",
 		"status": {
 			"label": "Vəziyyət",
@@ -4259,6 +4273,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Hələ vaxt qeydə alınmayıb.",
+			"loadError": "Vaxt qeydlərini yükləmək mümkün olmadı.",
+			"retry": "Yenidən cəhd et",
+			"running": "İşləyir",
+			"start": "Taymeri başlat",
+			"startError": "Taymeri başlatmaq mümkün olmadı.",
+			"stop": "Taymeri dayandır",
+			"stopError": "Taymeri dayandırmaq mümkün olmadı.",
+			"title": "Vaxtın izlənməsi",
+			"unknownUser": "Naməlum",
+			"durationSeconds": "{{seconds, number}} san",
+			"durationMinutes": "{{minutes, number}} dəq",
+			"durationHoursMinutes": "{{hours, number}} saat {{minutes, number}} dəq"
 		}
 	},
 	"invitations": {

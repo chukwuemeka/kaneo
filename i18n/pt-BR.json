@@ -3658,6 +3658,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Data de início",
+			"noDate": "Sem data",
+			"condition": "Condição de data",
+			"exact": "Data exata",
+			"range": "Intervalo de datas",
+			"before": "Antes de",
+			"after": "Depois de",
+			"apply": "Aplicar filtro de data",
+			"exactValue": "Em {{date}}",
+			"beforeValue": "Antes de {{date}}",
+			"afterValue": "Depois de {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Tarefas",
 		"status": {
 			"label": "Status",
@@ -4340,6 +4354,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Nenhum tempo registrado ainda.",
+			"loadError": "Não foi possível carregar os registros de tempo.",
+			"retry": "Tentar novamente",
+			"running": "Em andamento",
+			"start": "Iniciar cronômetro",
+			"startError": "Não foi possível iniciar o cronômetro.",
+			"stop": "Parar cronômetro",
+			"stopError": "Não foi possível parar o cronômetro.",
+			"title": "Controle de tempo",
+			"unknownUser": "Desconhecido",
+			"durationSeconds": "{{seconds, number}}s",
+			"durationMinutes": "{{minutes, number}}min",
+			"durationHoursMinutes": "{{hours, number}}h {{minutes, number}}min"
 		}
 	},
 	"invitations": {

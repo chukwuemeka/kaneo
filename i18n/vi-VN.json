@@ -3538,6 +3538,20 @@
 		}
 	},
 	"tasks": {
+		"dateFilter": {
+			"startDate": "Ngày bắt đầu",
+			"noDate": "Không có ngày",
+			"condition": "Điều kiện ngày",
+			"exact": "Ngày cụ thể",
+			"range": "Khoảng ngày",
+			"before": "Trước",
+			"after": "Sau",
+			"apply": "Áp dụng bộ lọc ngày",
+			"exactValue": "Vào {{date}}",
+			"beforeValue": "Trước {{date}}",
+			"afterValue": "Sau {{date}}",
+			"rangeValue": "{{date}} – {{end}}"
+		},
 		"title": "Nhiệm vụ",
 		"status": {
 			"label": "Trạng thái",
@@ -4178,6 +4192,21 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
+		},
+		"timeTracking": {
+			"empty": "Chưa có thời gian nào được ghi lại.",
+			"loadError": "Không thể tải các mục thời gian.",
+			"retry": "Thử lại",
+			"running": "Đang chạy",
+			"start": "Bắt đầu hẹn giờ",
+			"startError": "Không thể bắt đầu bộ hẹn giờ.",
+			"stop": "Dừng bộ hẹn giờ",
+			"stopError": "Không thể dừng bộ hẹn giờ.",
+			"title": "Theo dõi thời gian",
+			"unknownUser": "Không xác định",
+			"durationSeconds": "{{seconds, number}} giây",
+			"durationMinutes": "{{minutes, number}} phút",
+			"durationHoursMinutes": "{{hours, number}} giờ {{minutes, number}} phút"
 		}
 	},
 	"invitations": {
