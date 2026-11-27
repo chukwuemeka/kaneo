@@ -68,8 +68,16 @@ vi.mock(
     default: () => null,
   }),
 );
+const defaultPrefs = {
+  showAssignees: true,
+  showDueDates: true,
+  showLabels: true,
+  showPriority: true,
+  showTaskNumbers: true,
+};
+const prefs = vi.hoisted(() => ({ current: {} as Record<string, boolean> }));
 vi.mock("@/store/user-preferences", () => ({
-  useUserPreferencesStore: () => ({ showLabels: true, showTaskNumbers: true }),
+  useUserPreferencesStore: () => prefs.current,
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -112,6 +120,7 @@ const project: ProjectWithTasks = {
 };
 
 beforeEach(() => {
+  prefs.current = { ...defaultPrefs };
   useProjectStore.setState({ project });
   useBacklogBulkSelectionStore.setState(
     useBacklogBulkSelectionStore.getInitialState(),
@@ -300,4 +309,46 @@ describe("backlog row subscriptions", () => {
     expect(screen.getByText("Updated title")).toBeVisible();
     expect(screen.getByText("Bug")).toBeVisible();
   });
+});
+
+describe("backlog row card details", () => {
+  const detailed: Task = {
+    ...task,
+    priority: "high",
+    dueDate: "2020-01-01T00:00:00.000Z",
+    labels: [{ id: "label-1", name: "Bug", color: "red" }],
+  };
+  const queries = {
+    showLabels: () => screen.queryByText("Bug"),
+    showPriority: () => screen.queryByTitle(/tasks:priority\.label/),
+    showDueDates: () => screen.queryByTitle(/tasks:due\.fullDate/),
+  };
+
+  it("shows labels, priority and an overdue due date on an open row", () => {
+    render(<BacklogTaskRow task={detailed} />);
+
+    expect(queries.showLabels()).toBeVisible();
+    expect(queries.showPriority()).toBeVisible();
+    expect(queries.showDueDates()).toHaveClass("text-due-overdue");
+  });
+
+  it("shows labels, priority and a non-overdue due date on a completed row", () => {
+    render(<BacklogTaskRow task={{ ...detailed, status: "done" }} />);
+
+    expect(queries.showLabels()).toBeVisible();
+    expect(queries.showPriority()).toBeVisible();
+    const due = queries.showDueDates();
+    expect(due).toBeVisible();
+    expect(due).not.toHaveClass("text-due-overdue");
+  });
+
+  it.each(Object.keys(queries) as (keyof typeof queries)[])(
+    "hides its element when %s is off",
+    (pref) => {
+      prefs.current = { ...defaultPrefs, [pref]: false };
+      render(<BacklogTaskRow task={{ ...detailed, status: "done" }} />);
+
+      expect(queries[pref]()).not.toBeInTheDocument();
+    },
+  );
 });
