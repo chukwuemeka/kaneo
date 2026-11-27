@@ -34,22 +34,24 @@ export function LabelChips({ task, workspaceId, max = 2 }: LabelChipsProps) {
         className="group/labels inline-flex min-w-0 max-w-full cursor-pointer flex-wrap items-center gap-1 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-board-card-ring"
         {...stopCardEvents}
       >
-        {visible.map((label) => (
-          <span
-            key={label.id}
-            className={cn(
-              taskChipClass,
-              "max-w-36 gap-1.5 group-hover/labels:border-chip-border-hover group-hover/labels:bg-chip-hover group-data-popup-open/labels:border-chip-border-open group-data-popup-open/labels:bg-chip-open",
-            )}
-          >
+        {visible.map((label) => {
+          const color = resolveLabelColor(label.color);
+          return (
             <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full"
-              style={{ backgroundColor: resolveLabelColor(label.color) }}
-            />
-            <span className="truncate">{label.name}</span>
-          </span>
-        ))}
+              key={label.id}
+              className={cn(
+                taskChipClass,
+                "max-w-36 group-hover/labels:brightness-95 group-data-popup-open/labels:brightness-95",
+              )}
+              style={{
+                backgroundColor: `color-mix(in srgb, ${color} 22%, transparent)`,
+                borderColor: `color-mix(in srgb, ${color} 45%, transparent)`,
+              }}
+            >
+              <span className="truncate">{label.name}</span>
+            </span>
+          );
+        })}
         {hidden > 0 && (
           <span
             className={cn(
