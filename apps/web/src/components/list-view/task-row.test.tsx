@@ -41,6 +41,7 @@ const { navigate } = vi.hoisted(() => ({
 }));
 
 beforeEach(() => {
+  prefs.current = { ...defaultPrefs };
   useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
 });
 
@@ -99,13 +100,17 @@ vi.mock("@/store/project", () => {
   };
 });
 
+const defaultPrefs = {
+  showAssignees: true,
+  showDueDates: true,
+  showLabels: true,
+  showPriority: true,
+  showTaskNumbers: true,
+};
+const prefs = vi.hoisted(() => ({ current: {} as Record<string, boolean> }));
+
 vi.mock("@/store/user-preferences", () => ({
-  useUserPreferencesStore: () => ({
-    showAssignees: true,
-    showDueDates: true,
-    showLabels: true,
-    showTaskNumbers: true,
-  }),
+  useUserPreferencesStore: () => prefs.current,
 }));
 
 const interpolations: Record<string, unknown>[] = [];
@@ -358,6 +363,40 @@ describe("TaskRow", () => {
     ).toHaveTextContent("2/5");
     expect(useExternalLinks).not.toHaveBeenCalled();
     expect(useGetLabelsByTask).not.toHaveBeenCalled();
+  });
+
+  describe("completed row", () => {
+    const completedTask: Task = {
+      ...task,
+      status: "done",
+      priority: "high",
+      dueDate: "2020-01-01T00:00:00.000Z",
+    };
+    const queries = {
+      showLabels: () => screen.queryByText("Bug"),
+      showPriority: () => screen.queryByTitle(/tasks:priority\.label/),
+      showDueDates: () => screen.queryByTitle(/tasks:due\.fullDate/),
+    };
+
+    it("shows labels, priority and a non-overdue due date", () => {
+      render(<TaskRow task={completedTask} projectSlug="kan" />);
+
+      expect(queries.showLabels()).toBeVisible();
+      expect(queries.showPriority()).toBeVisible();
+      const due = queries.showDueDates();
+      expect(due).toBeVisible();
+      expect(due).not.toHaveClass("text-due-overdue");
+    });
+
+    it.each(Object.keys(queries) as (keyof typeof queries)[])(
+      "hides its element when %s is off",
+      (pref) => {
+        prefs.current = { ...defaultPrefs, [pref]: false };
+        render(<TaskRow task={completedTask} projectSlug="kan" />);
+
+        expect(queries[pref]()).not.toBeInTheDocument();
+      },
+    );
   });
 
   it("shows no subtask toggle when the task has no children", () => {
