@@ -614,6 +614,34 @@
 					},
 					"required": ["createProject", "createWorkspace", "createTask"]
 				},
+				"plugins": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"failedToLoad": {
+							"type": "string"
+						},
+						"unavailable": {
+							"type": "string"
+						},
+						"commandFailed": {
+							"type": "string"
+						},
+						"openTaskFailed": {
+							"type": "string"
+						},
+						"layoutPageTitle": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"failedToLoad",
+						"unavailable",
+						"commandFailed",
+						"openTaskFailed",
+						"layoutPageTitle"
+					]
+				},
 				"editor": {
 					"type": "object",
 					"additionalProperties": false,
@@ -653,6 +681,7 @@
 				"people",
 				"error",
 				"modals",
+				"plugins",
 				"editor"
 			]
 		},
@@ -3842,6 +3871,9 @@
 								"instanceSettingsUpdated": {
 									"type": "string"
 								},
+								"pluginDataPurged": {
+									"type": "string"
+								},
 								"webhookCreated": {
 									"type": "string"
 								},
@@ -3884,6 +3916,7 @@
 								"roleUpdated",
 								"roleDeleted",
 								"instanceSettingsUpdated",
+								"pluginDataPurged",
 								"webhookCreated",
 								"webhookUpdated",
 								"webhookDeleted",
@@ -4724,9 +4757,6 @@
 						"list": {
 							"type": "string"
 						},
-						"gantt": {
-							"type": "string"
-						},
 						"priorityIcons": {
 							"type": "string"
 						},
@@ -4798,7 +4828,6 @@
 						"selectViewMode",
 						"board",
 						"list",
-						"gantt",
 						"priorityIcons",
 						"priorityIconsDescription",
 						"priorityIconsMarks",
@@ -6101,6 +6130,150 @@
 						"emptyTitle",
 						"emptyDescription",
 						"loadError"
+					]
+				},
+				"workspacePlugins": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"enable": {
+							"type": "string"
+						},
+						"builtIn": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"link": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "description", "link"]
+						},
+						"status": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"loading": {
+									"type": "string"
+								},
+								"loaded": {
+									"type": "string"
+								},
+								"failed": {
+									"type": "string"
+								}
+							},
+							"required": ["loading", "loaded", "failed"]
+						},
+						"form": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"save": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"selectPlaceholder": {
+									"type": "string"
+								},
+								"secretPlaceholder": {
+									"type": "string"
+								},
+								"secretConfigured": {
+									"type": "string"
+								},
+								"secretReplace": {
+									"type": "string"
+								},
+								"secretClear": {
+									"type": "string"
+								},
+								"secretCancel": {
+									"type": "string"
+								},
+								"secretUndo": {
+									"type": "string"
+								},
+								"secretWillClear": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"save",
+								"none",
+								"selectPlaceholder",
+								"secretPlaceholder",
+								"secretConfigured",
+								"secretReplace",
+								"secretClear",
+								"secretCancel",
+								"secretUndo",
+								"secretWillClear"
+							]
+						},
+						"toast": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"enabled": {
+									"type": "string"
+								},
+								"disabled": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								},
+								"invalid": {
+									"type": "string"
+								},
+								"updateError": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"enabled",
+								"disabled",
+								"saved",
+								"invalid",
+								"updateError"
+							]
+						}
+					},
+					"required": [
+						"pageTitle",
+						"title",
+						"subtitle",
+						"loadError",
+						"enable",
+						"builtIn",
+						"empty",
+						"status",
+						"form",
+						"toast"
 					]
 				},
 				"workspaceImport": {
@@ -9070,12 +9243,20 @@
 								},
 								"threadIdInvalid": {
 									"type": "string"
+								},
+								"serverUrlInvalid": {
+									"type": "string"
+								},
+								"botTokenRequiredForServer": {
+									"type": "string"
 								}
 							},
 							"required": [
 								"botTokenInvalid",
 								"chatIdRequired",
-								"threadIdInvalid"
+								"threadIdInvalid",
+								"serverUrlInvalid",
+								"botTokenRequiredForServer"
 							]
 						},
 						"toast": {
@@ -9126,6 +9307,15 @@
 						"botTokenHintConfigured": {
 							"type": "string"
 						},
+						"serverUrlLabel": {
+							"type": "string"
+						},
+						"serverUrlPlaceholder": {
+							"type": "string"
+						},
+						"serverUrlHint": {
+							"type": "string"
+						},
 						"chatIdLabel": {
 							"type": "string"
 						},
@@ -9161,6 +9351,9 @@
 						"botTokenPlaceholder",
 						"botTokenHint",
 						"botTokenHintConfigured",
+						"serverUrlLabel",
+						"serverUrlPlaceholder",
+						"serverUrlHint",
 						"chatIdLabel",
 						"chatIdPlaceholder",
 						"threadIdLabel",
@@ -13125,6 +13318,7 @@
 				"workspaceGeneral",
 				"workspaceRoles",
 				"workspaceLabels",
+				"workspacePlugins",
 				"workspaceImport",
 				"projectGeneral",
 				"projectIntegrations",
@@ -13227,6 +13421,9 @@
 								}
 							},
 							"required": ["navigate", "open", "close"]
+						},
+						"plugins": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -13244,7 +13441,8 @@
 						"keyboardShortcuts",
 						"inputPlaceholder",
 						"empty",
-						"footer"
+						"footer",
+						"plugins"
 					]
 				},
 				"sidebar": {
@@ -20470,6 +20668,9 @@
 								},
 								"optional": {
 									"type": "string"
+								},
+								"openFailed": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -20480,7 +20681,8 @@
 								"empty",
 								"url",
 								"titleLabel",
-								"optional"
+								"optional",
+								"openFailed"
 							]
 						},
 						"time": {

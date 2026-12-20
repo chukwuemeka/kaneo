@@ -58,15 +58,16 @@ async function applyBatch(
   taskIds: readonly string[],
   userId: string,
 ): Promise<RunSummary> {
-  const { before, after, changed, reordered, stepResults } =
+  const { before, after, changed, reordered, stepResults, workspaceId } =
     await db.transaction(async (tx) => {
       // Project row first, then tasks: the same order as reorder-tasks and
       // sortColumnsInTransaction, so concurrent writers cannot deadlock.
-      await tx
-        .select({ id: projectTable.id })
+      const [project] = await tx
+        .select({ workspaceId: projectTable.workspaceId })
         .from(projectTable)
         .where(eq(projectTable.id, automation.projectId))
         .for("update");
+      if (!project) throw new Error("Project not found");
       const locked = await tx
         .select({
           id: taskTable.id,
@@ -165,7 +166,14 @@ async function applyBatch(
               },
         );
       }
-      return { before, after, changed, reordered, stepResults };
+      return {
+        before,
+        after,
+        changed,
+        reordered,
+        stepResults,
+        workspaceId: project.workspaceId,
+      };
     });
 
   const store = {
@@ -184,6 +192,7 @@ async function applyBatch(
       const next: State | undefined = after.get(id);
       if (!prior || !next) continue;
       await publishTaskMutation(prior, next, userId, {
+        workspaceId,
         fields: [...fields],
         skipRelationRefresh: true,
       });

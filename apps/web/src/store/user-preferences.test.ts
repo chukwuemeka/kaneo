@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 describe("user preferences defaults", () => {
   beforeEach(() => {
@@ -13,5 +20,28 @@ describe("user preferences defaults", () => {
     expect(state.showLabels).toBe(true);
     expect(state.showPriority).toBe(true);
     expect(state.showDueDates).toBe(true);
+  });
+});
+
+describe("user preferences migration", () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it("moves a stored core Gantt layout to the Gantt plugin when preferences load", async () => {
+    localStorage.setItem(
+      "user-preferences",
+      JSON.stringify({
+        state: { taskLayout: "gantt", viewMode: "list" },
+        version: 0,
+      }),
+    );
+    const { useUserPreferencesStore } = await import("./user-preferences");
+
+    await useUserPreferencesStore.persist.rehydrate();
+
+    const state = useUserPreferencesStore.getState();
+    expect(state.taskLayout).toBe("plugin:gantt:timeline");
+    expect(state.viewMode).toBe("list");
   });
 });

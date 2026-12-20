@@ -530,22 +530,36 @@
     {
       "idx": 75,
       "version": "7",
-      "when": 1794334617926,
-      "tag": "0075_automation",
+      "when": 1795859344312,
+      "tag": "0075_plugins",
       "breakpoints": true
     },
     {
       "idx": 76,
       "version": "7",
-      "when": 1794390446763,
-      "tag": "0076_automation_delivery",
+      "when": 1795859806847,
+      "tag": "0076_scheduled_job_occurrence",
       "breakpoints": true
     },
     {
       "idx": 77,
       "version": "7",
+      "when": 1794334617926,
+      "tag": "0077_automation",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1794390446763,
+      "tag": "0078_automation_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
       "when": 1794594323968,
-      "tag": "0077_task_checklists",
+      "tag": "0079_task_checklists",
       "breakpoints": true
     }
   ]

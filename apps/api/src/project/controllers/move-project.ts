@@ -283,6 +283,12 @@ async function moveProject(
   await publishAutomationChanged(id);
   for (const projectId of affectedProjectIds)
     await publishAutomationChanged(projectId);
+  await publishEvent("project.moved", {
+    projectId: id,
+    fromWorkspaceId: sourceWorkspaceId,
+    toWorkspaceId: targetWorkspaceId,
+    userId: currentUserId,
+  });
 
   if (unassignedTasks.length > 0) {
     await publishEvent("task.bulk_unassigned", {
