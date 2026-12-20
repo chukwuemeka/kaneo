@@ -72,6 +72,10 @@ export const taskWithAssigneeSchema = taskSchema
         }),
       )
       .optional(),
+    attachmentCount: z.number().int().nonnegative().optional().openapi({
+      description:
+        "Number of files attached to the task's description and comments. Included in the board view; omitted on public boards.",
+    }),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
   })

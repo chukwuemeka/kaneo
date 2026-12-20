@@ -35,6 +35,7 @@ import { subtaskIsCompleted } from "../task-is-completed";
 import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
 import { getSubtaskParents } from "../get-subtask-parents";
+import { getAttachmentCounts } from "../get-attachment-counts";
 
 export type GetTasksOptions = {
   publicOnly?: boolean;
@@ -253,6 +254,11 @@ async function getTasksPage(
       ? await getSubtaskParents(db, taskIds, project.workspaceId, userId)
       : new Map();
 
+  // Counts include comment attachments, so public boards must not expose them.
+  const attachmentCounts = options.publicOnly
+    ? undefined
+    : await getAttachmentCounts(db, taskIds);
+
   const labelsData =
     taskIds.length > 0
       ? await db
@@ -455,6 +461,9 @@ async function getTasksPage(
   ) => ({
     ...task,
     subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
+    ...(attachmentCounts
+      ? { attachmentCount: attachmentCounts.get(task.id) ?? 0 }
+      : {}),
     ...(!options.publicOnly && userId
       ? { subtaskParents: subtaskParents.get(task.id) ?? [] }
       : {}),

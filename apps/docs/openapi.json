@@ -1504,6 +1504,11 @@
                   ]
                 }
               },
+              "attachmentCount": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Number of files attached to the task's description and comments. Included in the board view; omitted on public boards."
+              },
               "assigneeName": {
                 "type": [
                   "string",
