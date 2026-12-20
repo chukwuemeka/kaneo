@@ -523,22 +523,29 @@
     {
       "idx": 74,
       "version": "7",
-      "when": 1794334617926,
-      "tag": "0074_automation",
+      "when": 1795806906994,
+      "tag": "0074_repair_legacy_credential_accounts",
       "breakpoints": true
     },
     {
       "idx": 75,
       "version": "7",
-      "when": 1794390446763,
-      "tag": "0075_automation_delivery",
+      "when": 1794334617926,
+      "tag": "0075_automation",
       "breakpoints": true
     },
     {
       "idx": 76,
       "version": "7",
+      "when": 1794390446763,
+      "tag": "0076_automation_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
       "when": 1794594323968,
-      "tag": "0076_task_checklists",
+      "tag": "0077_task_checklists",
       "breakpoints": true
     }
   ]
