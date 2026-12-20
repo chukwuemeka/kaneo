@@ -195,27 +195,38 @@ function TaskCardContent({
               {task.title}
             </div>
 
-            {!taskIsCompleted && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-1 empty:hidden">
-                {showPriority && hasPriority && <PriorityChip task={task} />}
-                {showDueDates && <DueDateChip task={task} />}
-                <TaskRecurrenceBadge task={task} />
-                <SubtasksChip task={task} workspaceId={workspaceId} />
-                {showTaskItemCounts && <ChecklistChip task={task} />}
-                <TaskPullRequests
-                  externalLinks={task.externalLinks}
-                  className={cn(taskChipClass, "bg-transparent font-normal")}
-                />
-                {showLabels && (
-                  <LabelChips task={task} workspaceId={workspaceId} />
-                )}
+            <div
+              className={cn(
+                "mt-2.5 flex flex-wrap items-center gap-1 empty:hidden",
+                taskIsCompleted && "opacity-70",
+              )}
+            >
+              {showLabels && (
+                <LabelChips task={task} workspaceId={workspaceId} />
+              )}
+              {showPriority && hasPriority && <PriorityChip task={task} />}
+              {showDueDates && (
+                <DueDateChip task={task} isCompleted={taskIsCompleted} />
+              )}
+              {!taskIsCompleted && (
+                <>
+                  <TaskRecurrenceBadge task={task} />
+                  <SubtasksChip task={task} workspaceId={workspaceId} />
+                  {showTaskItemCounts && <ChecklistChip task={task} />}
+                  <TaskPullRequests
+                    externalLinks={task.externalLinks}
+                    className={cn(taskChipClass, "bg-transparent font-normal")}
+                  />
+                </>
+              )}
+              {!taskIsCompleted && (
                 <CardFieldList
                   fields={cardFields}
                   max={2}
                   className="contents"
                 />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </ContextMenuTrigger>
 

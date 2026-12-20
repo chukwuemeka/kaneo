@@ -3,7 +3,7 @@ import { SortableContext } from "@dnd-kit/sortable";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import type { CardField } from "@/components/custom-fields/card-fields";
 import type Task from "@/types/task";
 import TaskCard from "./task-card";
@@ -35,14 +35,16 @@ vi.mock("@/store/project", () => {
     ),
   };
 });
+const defaultPrefs = {
+  showLabels: true,
+  showPriority: true,
+  showDueDates: true,
+  showTaskNumbers: true,
+  showAssignees: true,
+};
+const prefs = vi.hoisted(() => ({ current: {} as Record<string, boolean> }));
 vi.mock("@/store/user-preferences", () => ({
-  useUserPreferencesStore: () => ({
-    showLabels: true,
-    showPriority: true,
-    showDueDates: true,
-    showTaskNumbers: true,
-    showAssignees: true,
-  }),
+  useUserPreferencesStore: () => prefs.current,
 }));
 vi.mock("@/hooks/mutations/task/use-delete-task", () => ({
   useDeleteTask: () => ({ mutateAsync: vi.fn() }),
@@ -79,6 +81,10 @@ vi.mock("@/hooks/mutations/task/use-update-task-status-priority", () => ({
 vi.mock("./task-card-context-menu/task-card-context-menu-content", () => ({
   default: () => null,
 }));
+
+beforeEach(() => {
+  prefs.current = { ...defaultPrefs };
+});
 
 afterEach(() => {
   cleanup();
@@ -199,6 +205,66 @@ it("keeps details in the rendered open column despite a final column sharing its
   });
   expect(screen.getByText("Regression label")).toBeVisible();
   view.rerender(<TaskCard task={task} isFinalColumn />);
-  expect(screen.queryByText("Regression label")).not.toBeInTheDocument();
   expect(screen.getByText("Open work")).toBeVisible();
+});
+
+const priorityTitle = /^tasks:priority.label/;
+const dueTitle = "tasks:due.fullDate";
+
+it("shows labels, priority and due date on a completed card", () => {
+  render(<TaskCard task={task} isFinalColumn />, { wrapper });
+  expect(screen.getByText("Regression label")).toBeVisible();
+  expect(screen.getByTitle(priorityTitle)).toBeVisible();
+  expect(screen.getByTitle(dueTitle)).toBeVisible();
+});
+
+it.each([
+  ["an open", false],
+  ["a completed", true],
+])("orders labels, priority, due date on %s card", (_name, isFinalColumn) => {
+  render(<TaskCard task={task} isFinalColumn={isFinalColumn} />, { wrapper });
+  const label = screen.getByText("Regression label");
+  const priority = screen.getByTitle(priorityTitle);
+  const due = screen.getByTitle(dueTitle);
+  const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+  expect(label.compareDocumentPosition(priority) & follows).toBeTruthy();
+  expect(priority.compareDocumentPosition(due) & follows).toBeTruthy();
+});
+
+it.each([
+  ["showLabels", () => screen.queryByText("Regression label")],
+  ["showPriority", () => screen.queryByTitle(priorityTitle)],
+  ["showDueDates", () => screen.queryByTitle(dueTitle)],
+])("hides the chip on a completed card when %s is off", (pref, query) => {
+  prefs.current = { ...defaultPrefs, [pref]: false };
+  render(<TaskCard task={task} isFinalColumn />, { wrapper });
+  expect(query()).not.toBeInTheDocument();
+});
+
+it("doesn't render other chips on a completed card", () => {
+  cardFields.push({
+    fieldId: "f",
+    name: "Field",
+    type: "text" as const,
+    value: "Custom value",
+  });
+  const view = render(<TaskCard task={task} isFinalColumn={false} />, {
+    wrapper,
+  });
+  expect(screen.getByText("Custom value")).toBeVisible();
+  view.rerender(<TaskCard task={task} isFinalColumn />);
+  expect(screen.queryByText("Custom value")).not.toBeInTheDocument();
+});
+
+it("renders no chip row on a completed card with nothing to show", () => {
+  prefs.current = {
+    ...defaultPrefs,
+    showLabels: false,
+    showPriority: false,
+    showDueDates: false,
+  };
+  const { container } = render(<TaskCard task={task} isFinalColumn />, {
+    wrapper,
+  });
+  expect(container.querySelector(".opacity-70:empty")).not.toBeNull();
 });
