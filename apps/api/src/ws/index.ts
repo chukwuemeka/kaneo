@@ -1182,7 +1182,7 @@ subscribeToEvent<{
   const { projectId, initiatorId } = data;
   if (!projectId) return;
 
-  const message = {
+  const message: ProjectBroadcastMessage = {
     type: "PROJECT_UPDATED",
     projectId,
     ...(data.linksChanged ? { linksChanged: true } : {}),
@@ -1200,7 +1200,7 @@ for (const eventName of taskUpdateEvents) {
     if (!projectId || !taskId) return;
     // The batch sends one tasks.batch_updated refresh instead.
     if (data.batched) return;
-    let type: string;
+    let type: ProjectBroadcastMessage["type"];
     switch (eventName) {
       case "task.created":
         type = "TASK_CREATED";
