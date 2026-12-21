@@ -123,7 +123,10 @@ export function EventTriggerFields({
         <>
           <OptionPicker
             label={t(`${NS}.builder.event`)}
-            options={INTEGRATION_EVENTS.map((event) => ({
+            options={(trigger.integrationType === "tangled"
+              ? INTEGRATION_EVENTS.filter((event) => event === "branch_push")
+              : INTEGRATION_EVENTS
+            ).map((event) => ({
               value: event,
               label: t(`${NS}.triggers.integrationEvents.${event}`),
             }))}

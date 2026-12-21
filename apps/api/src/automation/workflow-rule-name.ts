@@ -11,6 +11,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   github: "GitHub",
   gitea: "Gitea",
   gitlab: "GitLab",
+  tangled: "Tangled",
 };
 
 // Name for an automation converted from a workflow rule, e.g.

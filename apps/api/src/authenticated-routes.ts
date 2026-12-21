@@ -30,6 +30,7 @@ import search from "./search";
 import slackIntegration from "./slack-integration";
 import task from "./task";
 import taskRelation from "./task-relation";
+import tangledIntegration from "./tangled-integration";
 import telegramIntegration from "./telegram-integration";
 import timeEntry from "./time-entry";
 import user from "./user";
@@ -73,6 +74,10 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
     githubIntegration,
   );
   const giteaIntegrationApi = api.route("/gitea-integration", giteaIntegration);
+  const tangledIntegrationApi = api.route(
+    "/tangled-integration",
+    tangledIntegration,
+  );
   const gitlabIntegrationApi = api.route(
     "/gitlab-integration",
     gitlabIntegration,
@@ -125,6 +130,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
     integrationSyncApi,
     githubIntegrationApi,
     giteaIntegrationApi,
+    tangledIntegrationApi,
     gitlabIntegrationApi,
     genericWebhookIntegrationApi,
     discordIntegrationApi,

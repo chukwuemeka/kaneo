@@ -10,6 +10,7 @@ import {
 import useGetGiteaIntegration from "@/hooks/queries/gitea-integration/use-get-gitea-integration";
 import useGetGithubIntegration from "@/hooks/queries/github-integration/use-get-github-integration";
 import useGetGitlabIntegration from "@/hooks/queries/gitlab-integration/use-get-gitlab-integration";
+import { useTangledIntegration } from "@/hooks/queries/tangled-integration/use-tangled-integration";
 
 export type RepositoryConnection = RepositoryProvider & {
   status: IntegrationStatus;
@@ -22,8 +23,16 @@ export function useRepositoryConnections(
   const github = useGetGithubIntegration(projectId, { enabled });
   const gitea = useGetGiteaIntegration(projectId, { enabled });
   const gitlab = useGetGitlabIntegration(projectId, { enabled });
+  const tangled = useTangledIntegration(projectId, { enabled });
 
   const statuses = {
+    tangled: getIntegrationStatus({
+      queryStatus: tangled.status,
+      hasData: tangled.data !== undefined,
+      configured: Boolean(tangled.data),
+      isActive: tangled.data?.isActive,
+      detail: tangled.data?.repositoryUrl,
+    }),
     github: getIntegrationStatus({
       queryStatus: github.status,
       hasData: github.data !== undefined,

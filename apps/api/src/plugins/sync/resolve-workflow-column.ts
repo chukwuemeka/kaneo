@@ -3,7 +3,7 @@ import { findIntegrationMoveColumnId } from "../../automation/integration-move-c
 import db from "../../database";
 import { columnTable } from "../../database/schema";
 
-export type WorkflowIntegrationType = "github" | "gitlab" | "gitea";
+export type WorkflowIntegrationType = "github" | "gitlab" | "gitea" | "tangled";
 
 export type WorkflowResolutionDb = Pick<typeof db, "select">;
 
