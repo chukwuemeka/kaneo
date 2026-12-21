@@ -34,4 +34,10 @@ Deleting a field removes it and its value from every task.
 
 Under **Automations**, add rules that act when tasks change or due dates approach, and buttons that run a set of steps with one click. Repository events from GitHub, Gitea, or GitLab, such as a merged pull request moving a task to **Done**, are rules too. See [Automations](/core/functional/automations) for triggers, conditions, actions, permissions, and outbound email, chat, and webhook steps.
 
+For repository events, a rule with an **Integration** trigger and a **Move to column** action decides where the task goes. Available events include branch pushed, pull request opened and merged, issue opened, issue closed, and issue reopened. When a closed or reopened event has no rule, Kaneo leaves the task in its current column ("Don't move") instead of falling back to a default column.
+
+After upgrading, check projects that relied on default moves or older integration-level status transitions. To keep a move you relied on, add a rule for that event, including **Issue reopened**, that moves the task to the column you want.
+
+Connect the repository first through [Integrations](/core/integrations/index). Test one event with a task whose branch name matches the integration's pattern, then confirm the task moves to the expected column.
+
 Return to [Board and List](/core/functional/plan-and-execute-tasks) to work with the updated columns.

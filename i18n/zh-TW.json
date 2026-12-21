@@ -3130,6 +3130,7 @@
 				"integrationEvents": {
 					"branch_push": "a branch is pushed",
 					"issue_closed": "an issue is closed",
+					"issue_reopened": "an issue is reopened",
 					"issue_opened": "an issue is opened",
 					"pr_merged": "a pull request is merged",
 					"pr_opened": "a pull request is opened"

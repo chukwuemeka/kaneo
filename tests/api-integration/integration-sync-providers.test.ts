@@ -1,3 +1,4 @@
+import { seedIntegrationMoveRules } from "./helpers/integration-move-rules";
 import { eq, sql } from "drizzle-orm";
 import {
   beforeAll,
@@ -1429,7 +1430,7 @@ describe.each(["github", "gitea", "gitlab"] as const)(
             isFinal: state === "closed",
           })
           .returning();
-        await db.insert(schema.workflowRuleTable).values({
+        await seedIntegrationMoveRules({
           projectId: f.project.id,
           integrationType: type,
           eventType: state === "closed" ? "issue_closed" : "issue_reopened",

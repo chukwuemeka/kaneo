@@ -1,3 +1,4 @@
+import { seedIntegrationMoveRules } from "./helpers/integration-move-rules";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
@@ -15,6 +16,20 @@ async function createFixture() {
     workspaceId: member.workspace.id,
     slug: "KAN",
   });
+  await seedIntegrationMoveRules([
+    {
+      projectId: project.id,
+      integrationType: "gitlab",
+      eventType: "branch_push",
+      columnId: columns.inProgress.id,
+    },
+    {
+      projectId: project.id,
+      integrationType: "gitlab",
+      eventType: "pr_opened",
+      columnId: columns.inReview.id,
+    },
+  ]);
   const [integration] = await db
     .insert(schema.integrationTable)
     .values({

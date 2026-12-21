@@ -3044,7 +3044,8 @@
 					"pr_opened": "a pull request is opened",
 					"pr_merged": "a pull request is merged",
 					"issue_opened": "an issue is opened",
-					"issue_closed": "an issue is closed"
+					"issue_closed": "an issue is closed",
+					"issue_reopened": "an issue is reopened"
 				},
 				"providers": {
 					"github": "GitHub",

@@ -1,3 +1,4 @@
+import { seedIntegrationMoveRules } from "./helpers/integration-move-rules";
 import { and, eq } from "drizzle-orm";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { publishEvent } from "../../apps/api/src/events";
@@ -61,10 +62,24 @@ it.each(cases)(
   "$provider $action webhook respects task ownership ($race, $syncScope issue sync)",
   async ({ provider, action, race, sameStatus, syncScope }) => {
     const { user, workspace } = await createWorkspaceMember();
-    const { project } = await createProjectFixture({
+    const { project, columns } = await createProjectFixture({
       workspaceId: workspace.id,
       slug: "KAN",
     });
+    await seedIntegrationMoveRules([
+      {
+        projectId: project.id,
+        integrationType: provider,
+        eventType: "pr_opened",
+        columnId: columns.inProgress.id,
+      },
+      {
+        projectId: project.id,
+        integrationType: provider,
+        eventType: "pr_merged",
+        columnId: columns.done.id,
+      },
+    ]);
     const { project: destination } = await createProjectFixture({
       workspaceId: workspace.id,
     });

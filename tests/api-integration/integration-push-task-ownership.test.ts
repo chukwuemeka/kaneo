@@ -1,3 +1,4 @@
+import { seedIntegrationMoveRules } from "./helpers/integration-move-rules";
 import { and, eq } from "drizzle-orm";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import db, { getDatabase, schema } from "../../apps/api/src/database";
@@ -29,9 +30,15 @@ it.each(
   "$provider branch push preserves ownership and final tasks ($race)",
   async ({ provider, race }) => {
     const { user, workspace } = await createWorkspaceMember();
-    const { project } = await createProjectFixture({
+    const { project, columns } = await createProjectFixture({
       workspaceId: workspace.id,
       slug: "KAN",
+    });
+    await seedIntegrationMoveRules({
+      projectId: project.id,
+      integrationType: provider,
+      eventType: "branch_push",
+      columnId: columns.inProgress.id,
     });
     const { project: destination } = await createProjectFixture({
       workspaceId: workspace.id,

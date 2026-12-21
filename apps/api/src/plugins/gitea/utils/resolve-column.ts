@@ -1,50 +1,32 @@
-import { asc, eq } from "drizzle-orm";
-import { findIntegrationMoveColumnId } from "../../../automation/integration-move-column";
 import db from "../../../database";
-import { columnTable } from "../../../database/schema";
+import {
+  resolveWorkflowColumnSlug,
+  type WorkflowResolutionDb,
+} from "../../sync/resolve-workflow-column";
 
 export async function resolveTargetStatus(
   projectId: string,
   eventType: string,
   fallbackStatus: string,
-  database: Pick<typeof db, "select"> = db,
-): Promise<string> {
-  const projectColumns = await database
-    .select({
-      id: columnTable.id,
-      slug: columnTable.slug,
-    })
-    .from(columnTable)
-    .where(eq(columnTable.projectId, projectId))
-    .orderBy(asc(columnTable.position));
-
-  if (projectColumns.length === 0) {
-    return fallbackStatus;
-  }
-
-  const ruleColumnId = await findIntegrationMoveColumnId(
-    database,
+  database?: WorkflowResolutionDb,
+): Promise<string>;
+export async function resolveTargetStatus(
+  projectId: string,
+  eventType: string,
+  fallbackStatus: string | null,
+  database?: WorkflowResolutionDb,
+): Promise<string | null>;
+export async function resolveTargetStatus(
+  projectId: string,
+  eventType: string,
+  fallbackStatus: string | null,
+  database: WorkflowResolutionDb = db,
+): Promise<string | null> {
+  return resolveWorkflowColumnSlug(
     projectId,
     "gitea",
     eventType,
-    new Set(projectColumns.map((column) => column.id)),
+    fallbackStatus,
+    database,
   );
-
-  if (ruleColumnId) {
-    const mappedColumn = projectColumns.find(
-      (column) => column.id === ruleColumnId,
-    );
-    if (mappedColumn) {
-      return mappedColumn.slug;
-    }
-  }
-
-  const fallbackColumn = projectColumns.find(
-    (column) => column.slug === fallbackStatus,
-  );
-  if (fallbackColumn) {
-    return fallbackColumn.slug;
-  }
-
-  return projectColumns[0]?.slug ?? fallbackStatus;
 }

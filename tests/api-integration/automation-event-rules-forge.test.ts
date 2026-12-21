@@ -1,3 +1,4 @@
+import { seedIntegrationMoveRules } from "./helpers/integration-move-rules";
 import { eq } from "drizzle-orm";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import {
@@ -84,6 +85,13 @@ it("runs column-filtered rules when a forge event moves a task", async () => {
     })
     .returning();
   if (!rule) throw new Error("Failed to save rule");
+  // Without a rule, a forge close leaves the task where it is.
+  await seedIntegrationMoveRules({
+    projectId: project.id,
+    integrationType: "github",
+    eventType: "issue_closed",
+    columnId: columns.done.id,
+  });
 
   await handleIssueClosed({
     action: "closed",

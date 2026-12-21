@@ -1,3 +1,4 @@
+import { seedIntegrationMoveRules } from "./helpers/integration-move-rules";
 import { createHmac } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import {
@@ -92,6 +93,26 @@ async function createFixture(
     workspaceId: member.workspace.id,
     slug,
   });
+  await seedIntegrationMoveRules([
+    {
+      projectId: project.id,
+      integrationType: provider,
+      eventType: "branch_push",
+      columnId: columns.inProgress.id,
+    },
+    {
+      projectId: project.id,
+      integrationType: provider,
+      eventType: "pr_opened",
+      columnId: columns.inReview.id,
+    },
+    {
+      projectId: project.id,
+      integrationType: provider,
+      eventType: "pr_merged",
+      columnId: columns.done.id,
+    },
+  ]);
   const [integration] = await db
     .insert(schema.integrationTable)
     .values({

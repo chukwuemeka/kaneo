@@ -1,7 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
-import { migrateWorkflowRules } from "../../apps/api/src/migrations/workflow-rule-migration";
 import { publishEvent } from "../../apps/api/src/events";
 import {
   deferIssueEdit,
@@ -77,9 +76,33 @@ beforeEach(async () => {
     updated_at: "2026-09-30T00:00:03Z",
   });
 });
+async function seedMoveRule(
+  projectId: string,
+  integrationType: string,
+  eventType: string,
+  columnId: string,
+) {
+  await db.insert(schema.automationTable).values({
+    projectId,
+    name: `${eventType} (${integrationType})`,
+    kind: "event",
+    trigger: {
+      kind: "event",
+      event: "integration",
+      integrationType,
+      eventType,
+    },
+    conditions: [],
+    actions: [{ type: "move_to_column", columnId }],
+  });
+}
 async function seed(type = "github") {
   const { workspace } = await createWorkspaceMember();
-  const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  const { project, columns } = await createProjectFixture({
+    workspaceId: workspace.id,
+  });
+  await seedMoveRule(project.id, type, "issue_closed", columns.done.id);
+  await seedMoveRule(project.id, type, "issue_reopened", columns.todo.id);
   const [task] = await db
     .insert(schema.taskTable)
     .values({
@@ -2356,13 +2379,16 @@ it.each(["github", "gitea"])(
         isFinal: true,
       })
       .returning();
-    await db.insert(schema.workflowRuleTable).values({
-      projectId: task.projectId,
-      integrationType: provider,
-      eventType: "issue_closed",
-      columnId: finalColumn.id,
-    });
-    await migrateWorkflowRules();
+    // Replace the default closed rule so the custom final column wins.
+    await db
+      .delete(schema.automationTable)
+      .where(eq(schema.automationTable.projectId, task.projectId));
+    await seedMoveRule(
+      task.projectId,
+      provider,
+      "issue_closed",
+      finalColumn.id,
+    );
     await db
       .update(schema.taskTable)
       .set({ status: "released", columnId: finalColumn.id })

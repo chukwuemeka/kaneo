@@ -47,6 +47,7 @@ export const INTEGRATION_EVENTS = [
   "pr_merged",
   "issue_opened",
   "issue_closed",
+  "issue_reopened",
 ] as const;
 
 export const CONDITION_TYPES: ConditionType[] = [
