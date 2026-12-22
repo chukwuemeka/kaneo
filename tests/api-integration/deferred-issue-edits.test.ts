@@ -2053,7 +2053,7 @@ it("skips provider reads and writes while another replica holds the worker lease
   const { link, integration } = await seed();
   await deferTaskSync(link, integration, ["title"]);
   await db.execute(sql`INSERT INTO job_lease (name, owner, expires_at)
-    VALUES ('deferred-issue-edits', 'other-replica', now() + interval '10 minutes')`);
+    VALUES ('deferred-issue-edits', 'other-replica', timezone('UTC', now()) + interval '10 minutes')`);
   expect(await replayDeferredIssueEdits()).toEqual({});
   expect(m.read).not.toHaveBeenCalled();
   expect(m.write).not.toHaveBeenCalled();

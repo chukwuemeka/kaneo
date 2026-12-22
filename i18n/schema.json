@@ -429,6 +429,9 @@
 								"statusLoadError": {
 									"type": "string"
 								},
+								"statusChangedError": {
+									"type": "string"
+								},
 								"taskTitlePlaceholder": {
 									"type": "string"
 								},
@@ -580,6 +583,7 @@
 								"title",
 								"description",
 								"statusLoadError",
+								"statusChangedError",
 								"taskTitlePlaceholder",
 								"descriptionPlaceholder",
 								"chooseProjectForImages",
@@ -10060,6 +10064,9 @@
 						},
 						"emptyDescription": {
 							"type": "string"
+						},
+						"projectLabel": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -10096,7 +10103,8 @@
 						"revokeConfirm",
 						"revoking",
 						"emptyTitle",
-						"emptyDescription"
+						"emptyDescription",
+						"projectLabel"
 					]
 				},
 				"invitationEmailFailed": {
@@ -14534,9 +14542,12 @@
 								},
 								"content": {
 									"type": "string"
+								},
+								"contentSoon": {
+									"type": "string"
 								}
 							},
-							"required": ["title", "content"]
+							"required": ["title", "content", "contentSoon"]
 						},
 						"task_overdue": {
 							"type": "object",
@@ -14739,6 +14750,18 @@
 							"type": "string"
 						},
 						"failedToUpdate": {
+							"type": "string"
+						},
+						"deleteTitle": {
+							"type": "string"
+						},
+						"deleteDescription": {
+							"type": "string"
+						},
+						"deleted": {
+							"type": "string"
+						},
+						"failedToDelete": {
 							"type": "string"
 						},
 						"edit": {
@@ -15104,6 +15127,10 @@
 						"mustBeLoggedInToEdit",
 						"updated",
 						"failedToUpdate",
+						"deleteTitle",
+						"deleteDescription",
+						"deleted",
+						"failedToDelete",
 						"edit",
 						"editPlaceholder",
 						"save",
@@ -16332,52 +16359,7 @@
 						"noTasksToMove": {
 							"type": "string"
 						},
-						"moveAllConfirm": {
-							"type": "string"
-						},
-						"moveAllConfirm_zero": {
-							"type": "string"
-						},
-						"moveAllConfirm_one": {
-							"type": "string"
-						},
-						"moveAllConfirm_two": {
-							"type": "string"
-						},
-						"moveAllConfirm_few": {
-							"type": "string"
-						},
-						"moveAllConfirm_many": {
-							"type": "string"
-						},
-						"moveAllConfirm_other": {
-							"type": "string"
-						},
-						"moveAllSuccess": {
-							"type": "string"
-						},
-						"moveAllSuccess_zero": {
-							"type": "string"
-						},
-						"moveAllSuccess_one": {
-							"type": "string"
-						},
-						"moveAllSuccess_two": {
-							"type": "string"
-						},
-						"moveAllSuccess_few": {
-							"type": "string"
-						},
-						"moveAllSuccess_many": {
-							"type": "string"
-						},
-						"moveAllSuccess_other": {
-							"type": "string"
-						},
 						"plan": {
-							"type": "string"
-						},
-						"moveAllTooltip": {
 							"type": "string"
 						},
 						"moveAll": {
@@ -16417,18 +16399,71 @@
 								}
 							},
 							"required": ["dueThisWeek", "dueNextWeek", "noDueDate"]
+						},
+						"moveAllToColumnConfirm": {
+							"type": "string"
+						},
+						"moveAllToColumnConfirm_zero": {
+							"type": "string"
+						},
+						"moveAllToColumnConfirm_one": {
+							"type": "string"
+						},
+						"moveAllToColumnConfirm_two": {
+							"type": "string"
+						},
+						"moveAllToColumnConfirm_few": {
+							"type": "string"
+						},
+						"moveAllToColumnConfirm_many": {
+							"type": "string"
+						},
+						"moveAllToColumnConfirm_other": {
+							"type": "string"
+						},
+						"moveAllToColumnSuccess": {
+							"type": "string"
+						},
+						"moveAllToColumnSuccess_zero": {
+							"type": "string"
+						},
+						"moveAllToColumnSuccess_one": {
+							"type": "string"
+						},
+						"moveAllToColumnSuccess_two": {
+							"type": "string"
+						},
+						"moveAllToColumnSuccess_few": {
+							"type": "string"
+						},
+						"moveAllToColumnSuccess_many": {
+							"type": "string"
+						},
+						"moveAllToColumnSuccess_other": {
+							"type": "string"
+						},
+						"moveAllToBoardTooltip": {
+							"type": "string"
+						},
+						"noOpenColumn": {
+							"type": "string"
+						},
+						"moveAllChanged": {
+							"type": "string"
 						}
 					},
 					"required": [
 						"pageTitle",
 						"noTasksToMove",
 						"plan",
-						"moveAllTooltip",
 						"moveAll",
 						"addTask",
 						"sections",
 						"noTasksInSection",
-						"filters"
+						"filters",
+						"moveAllToBoardTooltip",
+						"noOpenColumn",
+						"moveAllChanged"
 					]
 				},
 				"sort": {
@@ -20356,6 +20391,9 @@
 						"signInRejected": {
 							"type": "string"
 						},
+						"unsupportedImage": {
+							"type": "string"
+						},
 						"uploadFailed": {
 							"type": "string"
 						}
@@ -20376,6 +20414,7 @@
 						"deviceFailed",
 						"apiKeyRejected",
 						"signInRejected",
+						"unsupportedImage",
 						"uploadFailed"
 					]
 				},

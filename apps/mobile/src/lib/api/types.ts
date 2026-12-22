@@ -467,18 +467,6 @@ export type CreateTaskBody = {
   customFields?: { fieldId: string; value: string }[];
 };
 
-export type UpdateTaskBody = {
-  title: string;
-  description?: string | null;
-  startDate?: string | null;
-  dueDate?: string | null;
-  priority: string;
-  status: string;
-  projectId: string;
-  position: number;
-  userId?: string | null;
-};
-
 /** The fields of an automation the app needs to show a card button. */
 export type AutomationButton = {
   id: string;

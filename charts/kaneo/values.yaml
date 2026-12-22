@@ -11,6 +11,8 @@ autoscaling:
   # targetMemoryUtilizationPercentage: 80
 # Pod configuration
 podAnnotations: {}
+podLabels: {}
+extraVolumes: []
 podSecurityContext: {}
 nodeSelector: {}
 tolerations: []
@@ -144,6 +146,7 @@ kaneo:
   #         name: kaneo-secrets
   #         key: notification-secret-encryption-key
   extraEnvFrom: []
+  extraVolumeMounts: []
   # extraEnvFrom:
   #   - secretRef:
   #       name: oauth-secret

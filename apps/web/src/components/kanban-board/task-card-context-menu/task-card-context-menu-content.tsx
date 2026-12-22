@@ -43,6 +43,7 @@ import type Task from "@/types/task";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import { RunButtonSubmenu } from "@/components/automation/buttons/run-button-submenu";
 import { DueDateSubmenu } from "./due-date-submenu";
+import { TaskLabelsContextMenu } from "./task-labels-context-menu";
 
 type TaskCardContext = {
   worskpaceId: string;
@@ -90,8 +91,13 @@ export default function TaskCardContextMenuContent({
   const { mutateAsync: updateTaskTitle } = useUpdateTaskTitle();
   const { mutateAsync: updateTaskDescription } = useUpdateTaskDescription();
   const { mutate: duplicateTask } = useDuplicateTask();
-  const { canCreateTasks, canUpdateTasks, canDeleteTasks, canAssignTasks } =
-    useWorkspacePermission();
+  const {
+    canCreateTasks,
+    canUpdateTasks,
+    canDeleteTasks,
+    canAssignTasks,
+    canUpdateLabels,
+  } = useWorkspacePermission();
   const canCreate = canCreateTasks();
   const canEdit = canUpdateTasks();
   const canDelete = canDeleteTasks();
@@ -240,6 +246,13 @@ export default function TaskCardContextMenuContent({
       )}
 
       {canEdit && <DueDateSubmenu task={task} />}
+
+      {canUpdateLabels() && (
+        <TaskLabelsContextMenu
+          taskId={task.id}
+          workspaceId={taskCardContext.worskpaceId}
+        />
+      )}
 
       {canAssign && usersOptions && (
         <ContextMenuSub>

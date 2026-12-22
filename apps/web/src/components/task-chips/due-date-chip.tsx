@@ -8,6 +8,7 @@ import {
   getRelativeDueDate,
   type RelativeDueDate,
 } from "@/lib/relative-due-date";
+import { parseTaskDate } from "@/lib/task-schedule";
 import type Task from "@/types/task";
 import { formatRelativeDueDate } from "./format-relative-due-date";
 import { stopCardEvents } from "./stop-card-events";
@@ -20,16 +21,15 @@ type DueDateChipProps = {
 
 export function DueDateChip({ task, isCompleted = false }: DueDateChipProps) {
   const { t } = useTranslation();
-  if (!task.dueDate) return null;
+  const due = parseTaskDate(task.dueDate);
+  if (!due) return null;
 
-  const computed = getRelativeDueDate(task.dueDate);
+  const computed = getRelativeDueDate(due);
+  const fullDate = formatDateMedium(due);
   // A finished task is never late: show its plain date instead of "overdue".
   const relative: RelativeDueDate =
     isCompleted && computed.kind === "overdue"
-      ? {
-          kind: "date",
-          sameYear: isSameYear(new Date(task.dueDate), new Date()),
-        }
+      ? { kind: "date", sameYear: isSameYear(due, new Date()) }
       : computed;
   const overdue = relative.kind === "overdue";
 
@@ -37,14 +37,14 @@ export function DueDateChip({ task, isCompleted = false }: DueDateChipProps) {
     <TaskDueDatePopover task={task}>
       <button
         type="button"
-        title={t("tasks:due.fullDate", {
-          date: formatDateMedium(task.dueDate),
-        })}
+        title={t("tasks:due.fullDate", { date: fullDate })}
         className={cn(taskChipClass, overdue && "font-medium text-due-overdue")}
         {...stopCardEvents}
       >
         <Calendar className={cn(!overdue && "text-chip-icon")} />
-        {formatRelativeDueDate(relative, task.dueDate, t)}
+        {isCompleted && relative.kind === "overdue"
+          ? fullDate
+          : formatRelativeDueDate(relative, due, t)}
       </button>
     </TaskDueDatePopover>
   );
