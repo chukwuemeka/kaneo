@@ -3194,6 +3194,7 @@
 					"dueDate": "by due date",
 					"priority": "by priority",
 					"createdAt": "by date created",
+					"title": "by title",
 					"customField": "by {{field}}",
 					"customFieldOption": "by a number field"
 				},

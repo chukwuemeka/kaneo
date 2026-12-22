@@ -44,6 +44,7 @@ export async function sortColumnsInTransaction(
     .select({
       id: taskTable.id,
       columnId: taskTable.columnId,
+      title: taskTable.title,
       status: taskTable.status,
       position: taskTable.position,
       priority: taskTable.priority,

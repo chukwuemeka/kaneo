@@ -5683,7 +5683,8 @@
                         "due_date",
                         "priority",
                         "created_at",
-                        "custom_field"
+                        "custom_field",
+                        "title"
                       ]
                     },
                     "direction": {
@@ -28762,7 +28763,8 @@
                                 "due_date",
                                 "priority",
                                 "created_at",
-                                "custom_field"
+                                "custom_field",
+                                "title"
                               ]
                             },
                             "direction": {
@@ -30486,7 +30488,8 @@
                                 "due_date",
                                 "priority",
                                 "created_at",
-                                "custom_field"
+                                "custom_field",
+                                "title"
                               ]
                             },
                             "direction": {

@@ -2967,7 +2967,8 @@
 					"customField": "by {{field}}",
 					"customFieldOption": "by a number field",
 					"dueDate": "by due date",
-					"priority": "by priority"
+					"priority": "by priority",
+					"title": "by title"
 				},
 				"sortColumn": "sort",
 				"sortDirection": {

@@ -7,7 +7,7 @@ export const sortColumnActionSchema = z
     columnId: idSchema.optional().openapi({
       description: "Column to sort. Omit to sort every column.",
     }),
-    by: z.enum(["due_date", "priority", "created_at", "custom_field"]),
+    by: z.enum(["due_date", "priority", "created_at", "custom_field", "title"]),
     direction: z.enum(["asc", "desc"]).default("asc"),
     fieldId: idSchema.optional().openapi({
       description:

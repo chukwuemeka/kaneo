@@ -94,4 +94,30 @@ describe("changedPositions", () => {
       { id: "b", position: 2 },
     ]);
   });
+
+  it("sorts by title ignoring case and comparing numbers naturally", () => {
+    const tasks = [
+      task("c", { position: 0, title: "task 10" }),
+      task("b", { position: 1, title: "Banana" }),
+      task("a", { position: 2, title: "apple" }),
+      task("d", { position: 3, title: "Task 2" }),
+    ];
+    expect(ids(sortTasks(tasks, "title", "asc"))).toEqual(["a", "b", "d", "c"]);
+    expect(ids(sortTasks(tasks, "title", "desc"))).toEqual([
+      "c",
+      "d",
+      "b",
+      "a",
+    ]);
+  });
+
+  it("breaks title ties by board order and puts blank titles last", () => {
+    const tasks = [
+      task("blank", { position: 0, title: "  " }),
+      task("y", { position: 2, title: "same" }),
+      task("x", { position: 1, title: "SAME" }),
+    ];
+    expect(ids(sortTasks(tasks, "title", "asc"))).toEqual(["x", "y", "blank"]);
+    expect(ids(sortTasks(tasks, "title", "desc"))).toEqual(["x", "y", "blank"]);
+  });
 });

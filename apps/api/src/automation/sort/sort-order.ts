@@ -1,10 +1,16 @@
 import { VALID_PRIORITIES } from "../../task/validate-task-fields";
 
-export type SortBy = "due_date" | "priority" | "created_at" | "custom_field";
+export type SortBy =
+  | "due_date"
+  | "priority"
+  | "created_at"
+  | "custom_field"
+  | "title";
 export type SortDirection = "asc" | "desc";
 
 export type SortableTask = {
   id: string;
+  title?: string;
   position: number | null;
   priority: string;
   dueDate: Date | null;
@@ -13,7 +19,12 @@ export type SortableTask = {
   fieldValue?: string | null;
 };
 
-function sortKey(task: SortableTask, by: SortBy): number | null {
+const titleCollator = new Intl.Collator("en", {
+  numeric: true,
+  sensitivity: "base",
+});
+
+function sortKey(task: SortableTask, by: SortBy): number | string | null {
   switch (by) {
     case "due_date":
       // Due dates are stored as the member's local midnight for that day, so
@@ -29,6 +40,10 @@ function sortKey(task: SortableTask, by: SortBy): number | null {
     }
     case "created_at":
       return task.createdAt.getTime();
+    case "title": {
+      const title = task.title?.trim();
+      return title ? title : null;
+    }
     case "custom_field": {
       if (task.fieldValue == null || task.fieldValue.trim() === "") return null;
       const value = Number(task.fieldValue);
@@ -52,7 +67,13 @@ export function sortTasks<T extends SortableTask>(
     if (a.key !== b.key) {
       if (a.key === null) return 1;
       if (b.key === null) return -1;
-      return (a.key - b.key) * sign;
+      if (typeof a.key === "string" && typeof b.key === "string") {
+        const byTitle = titleCollator.compare(a.key, b.key);
+        // Titles equal ignoring case fall through to the shared tie-break.
+        if (byTitle !== 0) return byTitle * sign;
+      } else if (typeof a.key === "number" && typeof b.key === "number") {
+        return (a.key - b.key) * sign;
+      }
     }
     const byPosition = (a.task.position ?? 0) - (b.task.position ?? 0);
     return byPosition !== 0 ? byPosition : a.task.id.localeCompare(b.task.id);

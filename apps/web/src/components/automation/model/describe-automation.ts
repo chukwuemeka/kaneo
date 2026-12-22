@@ -292,6 +292,7 @@ const SORT_KEYS = {
   due_date: "dueDate",
   priority: "priority",
   created_at: "createdAt",
+  title: "title",
 } as const;
 
 function capitalize(text: string) {
