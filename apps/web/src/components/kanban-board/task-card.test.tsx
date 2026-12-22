@@ -38,10 +38,14 @@ const defaultPrefs = {
   showDueDates: true,
   showTaskNumbers: true,
   showAssignees: true,
+  showDescriptionIcon: true,
+  showAttachmentIcon: true,
 };
 const prefs = vi.hoisted(() => ({ current: {} as Record<string, boolean> }));
 vi.mock("@/store/user-preferences", () => ({
-  useUserPreferencesStore: () => prefs.current,
+  useUserPreferencesStore: (
+    select?: (state: typeof prefs.current) => unknown,
+  ) => (select ? select(prefs.current) : prefs.current),
 }));
 vi.mock("@/hooks/mutations/task/use-delete-task", () => ({
   useDeleteTask: () => ({ mutateAsync: vi.fn() }),
@@ -295,4 +299,41 @@ it("places parent and subtask indicators together on the card", () => {
   });
   expect(parent.nextElementSibling).toBe(children);
   expect(parent.parentElement).toHaveClass("flex", "flex-wrap");
+});
+
+const descriptionTitle = "tasks:hasDescription";
+const attachmentTitle = "tasks:attachmentCount";
+const detailedTask: Task = {
+  ...task,
+  description: "Some details",
+  attachmentCount: 2,
+};
+
+it("shows description and attachment chips after the due date", () => {
+  render(<TaskCard task={detailedTask} isFinalColumn={false} />, { wrapper });
+  const due = screen.getByTitle(dueTitle);
+  const description = screen.getByTitle(descriptionTitle);
+  const attachment = screen.getByTitle(attachmentTitle);
+  const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+  expect(due.compareDocumentPosition(description) & follows).toBeTruthy();
+  expect(
+    description.compareDocumentPosition(attachment) & follows,
+  ).toBeTruthy();
+  expect(attachment).toHaveTextContent("2");
+});
+
+it.each([
+  ["showDescriptionIcon", descriptionTitle, attachmentTitle],
+  ["showAttachmentIcon", attachmentTitle, descriptionTitle],
+])("hides the chip when %s is off", (pref, hidden, shown) => {
+  prefs.current = { ...defaultPrefs, [pref]: false };
+  render(<TaskCard task={detailedTask} isFinalColumn={false} />, { wrapper });
+  expect(screen.queryByTitle(hidden)).not.toBeInTheDocument();
+  expect(screen.getByTitle(shown)).toBeVisible();
+});
+
+it("shows no description or attachment chip without either", () => {
+  render(<TaskCard task={{ ...task, attachmentCount: 0 }} />, { wrapper });
+  expect(screen.queryByTitle(descriptionTitle)).not.toBeInTheDocument();
+  expect(screen.queryByTitle(attachmentTitle)).not.toBeInTheDocument();
 });

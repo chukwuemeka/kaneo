@@ -19,6 +19,8 @@ import { CardFieldList } from "@/components/custom-fields/card-field-list";
 import { CheckboxMark } from "@/components/custom-fields/checkbox-mark";
 import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
+import { AttachmentChip } from "@/components/task-chips/attachment-chip";
+import { DescriptionChip } from "@/components/task-chips/description-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { PriorityChip } from "@/components/task-chips/priority-chip";
@@ -83,6 +85,12 @@ function TaskCardContent({
     showTaskNumbers,
     showTaskItemCounts,
   } = useUserPreferencesStore();
+  const showDescriptionIcon = useUserPreferencesStore(
+    (state) => state.showDescriptionIcon,
+  );
+  const showAttachmentIcon = useUserPreferencesStore(
+    (state) => state.showAttachmentIcon,
+  );
 
   const [isDeleteTaskModalOpen, setIsDeleteTaskModalOpen] = useState<
     boolean | null
@@ -232,6 +240,8 @@ function TaskCardContent({
               {showDueDates && (
                 <DueDateChip task={task} isCompleted={taskIsCompleted} />
               )}
+              {showDescriptionIcon && <DescriptionChip task={task} />}
+              {showAttachmentIcon && <AttachmentChip task={task} />}
               <TaskParentIndicators
                 parents={task.subtaskParents}
                 workspaceId={workspaceId}
