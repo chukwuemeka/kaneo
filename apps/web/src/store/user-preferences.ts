@@ -53,6 +53,10 @@ type UserPreferencesStore = {
   showTaskItemCounts: boolean;
   setShowTaskItemCounts: (show: boolean) => void;
   toggleTaskItemCounts: () => void;
+  showDescriptionIcon: boolean;
+  setShowDescriptionIcon: (show: boolean) => void;
+  showAttachmentIcon: boolean;
+  setShowAttachmentIcon: (show: boolean) => void;
   hiddenCardFieldIds: string[];
   toggleCardFieldHidden: (fieldId: string) => void;
   resetDisplayPreferences: () => void;
@@ -140,6 +144,10 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
       setShowTaskItemCounts: (show) => set({ showTaskItemCounts: show }),
       toggleTaskItemCounts: () =>
         set((state) => ({ showTaskItemCounts: !state.showTaskItemCounts })),
+      showDescriptionIcon: true,
+      setShowDescriptionIcon: (show) => set({ showDescriptionIcon: show }),
+      showAttachmentIcon: true,
+      setShowAttachmentIcon: (show) => set({ showAttachmentIcon: show }),
       hiddenCardFieldIds: [],
       toggleCardFieldHidden: (fieldId) =>
         set((state) => ({
@@ -156,6 +164,8 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
           showTaskNumbers: true,
           showPriority: true,
           showTaskItemCounts: true,
+          showDescriptionIcon: true,
+          showAttachmentIcon: true,
         }),
 
       sidebarDefaultOpen: true,

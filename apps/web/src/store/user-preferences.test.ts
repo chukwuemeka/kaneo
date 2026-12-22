@@ -44,4 +44,25 @@ describe("user preferences migration", () => {
     expect(state.taskLayout).toBe("plugin:gantt:timeline");
     expect(state.viewMode).toBe("list");
   });
+
+  it("shows description and attachment icons by default", async () => {
+    const { useUserPreferencesStore } = await import("./user-preferences");
+    const state = useUserPreferencesStore.getState();
+
+    expect(state.showDescriptionIcon).toBe(true);
+    expect(state.showAttachmentIcon).toBe(true);
+  });
+
+  it("restores icon preferences on reset", async () => {
+    const { useUserPreferencesStore } = await import("./user-preferences");
+    const store = useUserPreferencesStore.getState();
+    store.setShowDescriptionIcon(false);
+    store.setShowAttachmentIcon(false);
+
+    useUserPreferencesStore.getState().resetDisplayPreferences();
+
+    const state = useUserPreferencesStore.getState();
+    expect(state.showDescriptionIcon).toBe(true);
+    expect(state.showAttachmentIcon).toBe(true);
+  });
 });
