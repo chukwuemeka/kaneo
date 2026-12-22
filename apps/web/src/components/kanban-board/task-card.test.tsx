@@ -272,3 +272,27 @@ it("renders no chip row on a completed card with nothing to show", () => {
   });
   expect(container.querySelector(".opacity-70:empty")).not.toBeNull();
 });
+
+it("places parent and subtask indicators together on the card", () => {
+  render(
+    <TaskCard
+      task={{
+        ...task,
+        subtaskParents: [
+          { id: "parent", title: "Parent", projectId: "project" },
+        ],
+        subtaskCounts: { completed: 0, total: 1 },
+      }}
+      isFinalColumn={false}
+    />,
+    { wrapper },
+  );
+  const parent = screen.getByRole("button", {
+    name: "tasks:subtasks.parentIndicator",
+  });
+  const children = screen.getByRole("button", {
+    name: "tasks:subtasks.progress",
+  });
+  expect(parent.nextElementSibling).toBe(children);
+  expect(parent.parentElement).toHaveClass("flex", "flex-wrap");
+});

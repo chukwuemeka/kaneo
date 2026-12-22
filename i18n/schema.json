@@ -453,6 +453,15 @@
 								"createError": {
 									"type": "string"
 								},
+								"retryChangeTitle": {
+									"type": "string"
+								},
+								"retryChangeDescription": {
+									"type": "string"
+								},
+								"retryChangeConfirm": {
+									"type": "string"
+								},
 								"priority": {
 									"type": "string"
 								},
@@ -591,6 +600,9 @@
 								"successCreated",
 								"successUpdated",
 								"createError",
+								"retryChangeTitle",
+								"retryChangeDescription",
+								"retryChangeConfirm",
 								"priority",
 								"statusFallback",
 								"startDate",
@@ -15891,6 +15903,45 @@
 						"createError": {
 							"type": "string"
 						},
+						"create": {
+							"type": "string"
+						},
+						"addExisting": {
+							"type": "string"
+						},
+						"chooseParent": {
+							"type": "string"
+						},
+						"parentIndicator": {
+							"type": "string"
+						},
+						"searchPlaceholder": {
+							"type": "string"
+						},
+						"searchPrompt": {
+							"type": "string"
+						},
+						"searchError": {
+							"type": "string"
+						},
+						"loading": {
+							"type": "string"
+						},
+						"linkError": {
+							"type": "string"
+						},
+						"unlink": {
+							"type": "string"
+						},
+						"removeChild": {
+							"type": "string"
+						},
+						"removeParent": {
+							"type": "string"
+						},
+						"unlinkError": {
+							"type": "string"
+						},
 						"deleteSuccess": {
 							"type": "string"
 						},
@@ -15918,6 +15969,19 @@
 						"addAction",
 						"empty",
 						"createError",
+						"create",
+						"addExisting",
+						"chooseParent",
+						"parentIndicator",
+						"searchPlaceholder",
+						"searchPrompt",
+						"searchError",
+						"loading",
+						"linkError",
+						"unlink",
+						"removeChild",
+						"removeParent",
+						"unlinkError",
 						"deleteSuccess",
 						"deleteError",
 						"deleteDialogTitle",

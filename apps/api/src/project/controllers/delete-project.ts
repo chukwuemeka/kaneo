@@ -6,13 +6,19 @@ import { disableAutomationsTargetingProject } from "../../automation/references/
 import { projectTable, assetTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { queueStorageCleanup } from "../../storage/cleanup-queue";
-import { getProjectSubtaskParentProjects } from "../../task/get-subtask-parent-projects";
+import {
+  getProjectSubtaskChildProjects,
+  getProjectSubtaskParentProjects,
+} from "../../task/get-subtask-parent-projects";
 import getProject from "./get-project";
 
 async function deleteProject(id: string, workspaceId: string) {
   const existingProject = await getProject(id, workspaceId);
 
-  const parents = await getProjectSubtaskParentProjects(id);
+  const [parents, children] = await Promise.all([
+    getProjectSubtaskParentProjects(id),
+    getProjectSubtaskChildProjects(id),
+  ]);
 
   let affectedProjectIds: string[] = [];
   const deletedProject = await db.transaction(async (tx) => {
@@ -58,7 +64,11 @@ async function deleteProject(id: string, workspaceId: string) {
     await publishAutomationChanged(projectId);
 
   await publishEvent("subtask-parents.refresh", {
-    projects: parents.filter((parent) => parent.projectId !== id),
+    projects: [
+      ...new Set([...parents, ...children].map((project) => project.projectId)),
+    ]
+      .filter((projectId) => projectId !== id)
+      .map((projectId) => ({ projectId })),
   });
 
   return existingProject;

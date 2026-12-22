@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getProjectSubtaskParentProjects: vi.fn(),
   disableAutomationsTargetingProject: vi.fn(),
   publishAutomationChanged: vi.fn(),
+  getProjectSubtaskChildProjects: vi.fn(),
 }));
 vi.mock("../../../apps/api/src/database", () => ({
   default: {
@@ -26,6 +27,7 @@ vi.mock("../../../apps/api/src/events", () => ({
 }));
 vi.mock("../../../apps/api/src/task/get-subtask-parent-projects", () => ({
   getProjectSubtaskParentProjects: mocks.getProjectSubtaskParentProjects,
+  getProjectSubtaskChildProjects: mocks.getProjectSubtaskChildProjects,
 }));
 vi.mock(
   "../../../apps/api/src/automation/references/disable-stale-automations",
@@ -68,6 +70,10 @@ describe("deleteProject", () => {
     mocks.getProjectSubtaskParentProjects.mockResolvedValue([
       { projectId: "parent-project" },
     ]);
+    mocks.getProjectSubtaskChildProjects.mockResolvedValue([
+      { projectId: "child-project" },
+      { projectId: "parent-project" },
+    ]);
     mocks.retryStorageCleanup.mockResolvedValue({ degraded: false });
     mocks.disableAutomationsTargetingProject.mockResolvedValue([]);
   });
@@ -83,7 +89,10 @@ describe("deleteProject", () => {
       mocks.delete.mock.invocationCallOrder[0],
     );
     expect(mocks.publishEvent).toHaveBeenCalledWith("subtask-parents.refresh", {
-      projects: [{ projectId: "parent-project" }],
+      projects: [
+        { projectId: "parent-project" },
+        { projectId: "child-project" },
+      ],
     });
     expect(mocks.disableAutomationsTargetingProject).toHaveBeenCalledWith(
       expect.anything(),
