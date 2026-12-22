@@ -4281,7 +4281,9 @@
 			"projectBackground": "Proje arka planı",
 			"layout": "Düzen",
 			"includeSubtasks": "Alt görevleri dahil et",
-			"useProjectDefault": "Proje varsayılanını kullan"
+			"useProjectDefault": "Proje varsayılanını kullan",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Etkin filtreler",
@@ -4406,7 +4408,10 @@
 			"saveError": "Checklist change could not be saved.",
 			"title": "Checklists",
 			"titlePlaceholder": "Checklist name"
-		}
+		},
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"pageTitle": "Davetler",

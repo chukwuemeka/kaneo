@@ -4267,6 +4267,8 @@
 			"showOnCards": "Show on cards",
 			"showOnRows": "Show on rows",
 			"checklistProgress": "Checklist progress",
+			"descriptionIcon": "Description icon",
+			"attachmentsIcon": "Attachments icon",
 			"projectBackground": "Project background",
 			"layout": "Layout",
 			"includeSubtasks": "Include Sub Tasks",

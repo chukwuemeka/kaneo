@@ -4356,7 +4356,9 @@
 			"projectBackground": "Arrière-plan du projet",
 			"layout": "Disposition",
 			"includeSubtasks": "Inclure les sous-tâches",
-			"useProjectDefault": "Utiliser le réglage par défaut du projet"
+			"useProjectDefault": "Utiliser le réglage par défaut du projet",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Filtres actifs",
@@ -4487,7 +4489,11 @@
 			"durationSeconds": "{{seconds, number}} s",
 			"durationMinutes": "{{minutes, number}} min",
 			"durationHoursMinutes": "{{hours, number}} h {{minutes, number}} min"
-		}
+		},
+		"attachmentCount_many": "{{count}} attachments",
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

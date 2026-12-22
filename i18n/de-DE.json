@@ -4281,7 +4281,9 @@
 			"projectBackground": "Projekthintergrund",
 			"layout": "Layout",
 			"includeSubtasks": "Unteraufgaben einbeziehen",
-			"useProjectDefault": "Projektstandard verwenden"
+			"useProjectDefault": "Projektstandard verwenden",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Aktive Filter",
@@ -4406,7 +4408,10 @@
 			"durationSeconds": "{{seconds, number}} Sek.",
 			"durationMinutes": "{{minutes, number}} Min.",
 			"durationHoursMinutes": "{{hours, number}} Std. {{minutes, number}} Min."
-		}
+		},
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

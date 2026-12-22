@@ -4719,7 +4719,9 @@
 			"projectBackground": "Tło projektu",
 			"layout": "Układ",
 			"includeSubtasks": "Uwzględnij podzadania",
-			"useProjectDefault": "Użyj domyślnego ustawienia projektu"
+			"useProjectDefault": "Użyj domyślnego ustawienia projektu",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Aktywne filtry",
@@ -4856,7 +4858,12 @@
 			"durationSeconds": "{{seconds, number}} s",
 			"durationMinutes": "{{minutes, number}} min",
 			"durationHoursMinutes": "{{hours, number}} godz. {{minutes, number}} min"
-		}
+		},
+		"attachmentCount_few": "{{count}} attachments",
+		"attachmentCount_many": "{{count}} attachments",
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"press": {
 		"title": "Press kit",

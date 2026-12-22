@@ -4281,7 +4281,9 @@
 			"projectBackground": "Layihə fonu",
 			"layout": "Düzən",
 			"includeSubtasks": "Alt tapşırıqları daxil et",
-			"useProjectDefault": "Layihənin standart ayarından istifadə et"
+			"useProjectDefault": "Layihənin standart ayarından istifadə et",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Aktiv süzgəclər",
@@ -4406,7 +4408,10 @@
 			"durationSeconds": "{{seconds, number}} san",
 			"durationMinutes": "{{minutes, number}} dəq",
 			"durationHoursMinutes": "{{hours, number}} saat {{minutes, number}} dəq"
-		}
+		},
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

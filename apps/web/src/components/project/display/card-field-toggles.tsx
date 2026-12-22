@@ -43,6 +43,18 @@ export function CardFieldToggles() {
       pressed: preferences.showTaskItemCounts,
       onPressedChange: preferences.setShowTaskItemCounts,
     },
+    {
+      id: "descriptionIcon",
+      label: t("tasks:display.descriptionIcon"),
+      pressed: preferences.showDescriptionIcon,
+      onPressedChange: preferences.setShowDescriptionIcon,
+    },
+    {
+      id: "attachmentsIcon",
+      label: t("tasks:display.attachmentsIcon"),
+      pressed: preferences.showAttachmentIcon,
+      onPressedChange: preferences.setShowAttachmentIcon,
+    },
   ];
 
   return (

@@ -4281,7 +4281,9 @@
 			"projectBackground": "Φόντο έργου",
 			"layout": "Διάταξη",
 			"includeSubtasks": "Συμπερίληψη υποεργασιών",
-			"useProjectDefault": "Χρήση προεπιλογής έργου"
+			"useProjectDefault": "Χρήση προεπιλογής έργου",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Ενεργά φίλτρα",
@@ -4406,7 +4408,10 @@
 			"durationSeconds": "{{seconds, number}} δ",
 			"durationMinutes": "{{minutes, number}} λ",
 			"durationHoursMinutes": "{{hours, number}} ώ {{minutes, number}} λ"
-		}
+		},
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

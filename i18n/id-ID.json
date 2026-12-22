@@ -4206,7 +4206,9 @@
 			"projectBackground": "Latar belakang proyek",
 			"layout": "Tata letak",
 			"includeSubtasks": "Sertakan subtugas",
-			"useProjectDefault": "Gunakan pengaturan bawaan proyek"
+			"useProjectDefault": "Gunakan pengaturan bawaan proyek",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Filter aktif",
@@ -4325,7 +4327,9 @@
 			"durationSeconds": "{{seconds, number}} dtk",
 			"durationMinutes": "{{minutes, number}} mnt",
 			"durationHoursMinutes": "{{hours, number}} j {{minutes, number}} mnt"
-		}
+		},
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

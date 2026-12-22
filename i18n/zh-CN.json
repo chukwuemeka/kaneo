@@ -4275,7 +4275,9 @@
 			"projectBackground": "项目背景",
 			"layout": "布局",
 			"includeSubtasks": "包含子任务",
-			"useProjectDefault": "使用项目默认设置"
+			"useProjectDefault": "使用项目默认设置",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "已应用的筛选",
@@ -4397,7 +4399,9 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}小时 {{minutes, number}}分"
-		}
+		},
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

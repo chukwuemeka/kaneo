@@ -4431,7 +4431,9 @@
 			"projectBackground": "Фон проєкту",
 			"layout": "Макет",
 			"includeSubtasks": "Включати підзавдання",
-			"useProjectDefault": "Використовувати типове налаштування проєкту"
+			"useProjectDefault": "Використовувати типове налаштування проєкту",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Активні фільтри",
@@ -4568,7 +4570,12 @@
 			"durationSeconds": "{{seconds, number}} с",
 			"durationMinutes": "{{minutes, number}} хв",
 			"durationHoursMinutes": "{{hours, number}} год {{minutes, number}} хв"
-		}
+		},
+		"attachmentCount_few": "{{count}} attachments",
+		"attachmentCount_many": "{{count}} attachments",
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

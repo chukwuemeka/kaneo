@@ -4206,7 +4206,9 @@
 			"projectBackground": "Hình nền dự án",
 			"layout": "Bố cục",
 			"includeSubtasks": "Bao gồm nhiệm vụ phụ",
-			"useProjectDefault": "Dùng thiết lập mặc định của dự án"
+			"useProjectDefault": "Dùng thiết lập mặc định của dự án",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "Bộ lọc đang áp dụng",
@@ -4325,7 +4327,9 @@
 			"durationSeconds": "{{seconds, number}} giây",
 			"durationMinutes": "{{minutes, number}} phút",
 			"durationHoursMinutes": "{{hours, number}} giờ {{minutes, number}} phút"
-		}
+		},
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

@@ -4206,7 +4206,9 @@
 			"projectBackground": "프로젝트 배경",
 			"layout": "레이아웃",
 			"includeSubtasks": "하위 작업 포함",
-			"useProjectDefault": "프로젝트 기본값 사용"
+			"useProjectDefault": "프로젝트 기본값 사용",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "적용된 필터",
@@ -4325,7 +4327,9 @@
 			"durationSeconds": "{{seconds, number}}초",
 			"durationMinutes": "{{minutes, number}}분",
 			"durationHoursMinutes": "{{hours, number}}시간 {{minutes, number}}분"
-		}
+		},
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

@@ -4206,7 +4206,9 @@
 			"projectBackground": "プロジェクトの背景",
 			"layout": "レイアウト",
 			"includeSubtasks": "サブタスクを含める",
-			"useProjectDefault": "プロジェクトの既定値を使用"
+			"useProjectDefault": "プロジェクトの既定値を使用",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "適用中のフィルター",
@@ -4325,7 +4327,9 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}時間 {{minutes, number}}分"
-		}
+		},
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

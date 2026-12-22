@@ -4206,7 +4206,9 @@
 			"projectBackground": "專案背景",
 			"layout": "版面配置",
 			"includeSubtasks": "包含子任務",
-			"useProjectDefault": "使用專案預設設定"
+			"useProjectDefault": "使用專案預設設定",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "已套用的篩選",
@@ -4325,7 +4327,9 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}小時 {{minutes, number}}分"
-		}
+		},
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {

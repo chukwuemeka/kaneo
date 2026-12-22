@@ -4281,7 +4281,9 @@
 			"projectBackground": "प्रोजेक्ट पृष्ठभूमि",
 			"layout": "लेआउट",
 			"includeSubtasks": "उपकार्य शामिल करें",
-			"useProjectDefault": "प्रोजेक्ट का डिफ़ॉल्ट इस्तेमाल करें"
+			"useProjectDefault": "प्रोजेक्ट का डिफ़ॉल्ट इस्तेमाल करें",
+			"attachmentsIcon": "Attachments icon",
+			"descriptionIcon": "Description icon"
 		},
 		"filterBar": {
 			"label": "सक्रिय फ़िल्टर",
@@ -4406,7 +4408,10 @@
 			"durationSeconds": "{{seconds, number}} से",
 			"durationMinutes": "{{minutes, number}} मि",
 			"durationHoursMinutes": "{{hours, number}} घं {{minutes, number}} मि"
-		}
+		},
+		"attachmentCount_one": "{{count}} attachment",
+		"attachmentCount_other": "{{count}} attachments",
+		"hasDescription": "Has a description"
 	},
 	"invitations": {
 		"email": {
