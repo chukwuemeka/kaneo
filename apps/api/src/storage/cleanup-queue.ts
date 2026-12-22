@@ -13,6 +13,7 @@ import {
   orphanLeaseName,
   pendingOrphanedAssets,
 } from "./cleanup-assets";
+import { publishEvent } from "../events";
 import { deleteS3Object } from "./s3";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -50,11 +51,26 @@ export async function retryStorageCleanup(): Promise<{ degraded: boolean }> {
   });
   for (const candidate of candidates) {
     try {
-      await withStorageObject(candidate.objectKey, async (tx) => {
-        if (await isVerifying(tx, candidate.objectKey)) return;
-        if (await deleteOrphanedAsset(tx, candidate))
-          await queueStorageCleanup(tx, [candidate.objectKey]);
-      });
+      const removed = await withStorageObject(
+        candidate.objectKey,
+        async (tx) => {
+          if (await isVerifying(tx, candidate.objectKey)) return null;
+          const deleted = await deleteOrphanedAsset(tx, candidate);
+          if (deleted) await queueStorageCleanup(tx, [candidate.objectKey]);
+          return deleted;
+        },
+      );
+      // Boards count attachments, and the row only disappears here.
+      if (removed)
+        try {
+          await publishEvent("task.updated", {
+            taskId: removed.taskId,
+            projectId: removed.projectId,
+            skipRecurrence: true,
+          });
+        } catch {
+          // The deletion committed; clients correct on their next refresh.
+        }
     } catch {
       // The transaction rolled back. Retry this lease on the next sweep.
       degraded = true;

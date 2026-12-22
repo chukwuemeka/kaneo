@@ -4,6 +4,7 @@ import { boardDescription, descriptionDeferred } from "../description-pages";
 import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
 import { getSubtaskParents } from "../get-subtask-parents";
+import { getAttachmentCounts } from "../get-attachment-counts";
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
@@ -82,6 +83,12 @@ async function getTask(taskId: string, board = false, userId?: string) {
   return {
     ...result,
     subtaskCounts: counts.get(taskId) ?? { completed: 0, total: 0 },
+    // Realtime refreshes patch this task into the board, so it must carry the
+    // same count the board list returns.
+    attachmentCount:
+      (await boundedTaskRead((tx) => getAttachmentCounts(tx, [taskId]))).get(
+        taskId,
+      ) ?? 0,
     ...(accessibleParents
       ? { subtaskParents: accessibleParents.get(taskId) ?? [] }
       : {}),

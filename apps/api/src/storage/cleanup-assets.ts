@@ -135,7 +135,11 @@ export async function deleteOrphanedAsset(
   { assetId, objectKey }: { assetId: string; objectKey: string },
 ) {
   const [task] = await tx
-    .select({ id: taskTable.id, description: taskTable.description })
+    .select({
+      id: taskTable.id,
+      projectId: taskTable.projectId,
+      description: taskTable.description,
+    })
     .from(taskTable)
     .innerJoin(assetTable, eq(assetTable.taskId, taskTable.id))
     .where(and(eq(assetTable.id, assetId), eq(assetTable.objectKey, objectKey)))
@@ -153,7 +157,7 @@ export async function deleteOrphanedAsset(
     )
     .returning({ owner: jobLeaseTable.owner });
   if (!claimed || !task || contentReferencesAsset(task.description, assetId))
-    return false;
+    return null;
 
   const pattern = `%/api/asset/${assetId}%`;
   for (const table of [commentTable, activityTable]) {
@@ -162,7 +166,7 @@ export async function deleteOrphanedAsset(
       .from(table)
       .where(and(eq(table.taskId, task.id), ilike(table.content, pattern)));
     if (references.some((ref) => contentReferencesAsset(ref.content, assetId)))
-      return false;
+      return null;
   }
 
   const [deleted] = await tx
@@ -175,11 +179,11 @@ export async function deleteOrphanedAsset(
       ),
     )
     .returning({ id: assetTable.id });
-  if (!deleted) return false;
+  if (!deleted) return null;
   await tx.insert(jobLeaseTable).values({
     name: `${REMOVED_LEASE_PREFIX}${assetId}`,
     owner: task.id,
     expiresAt: nextCleanup,
   });
-  return true;
+  return { taskId: task.id, projectId: task.projectId };
 }

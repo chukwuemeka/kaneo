@@ -9,6 +9,7 @@ import getTask from "@/fetchers/task/get-task";
 import getLabelsByTask from "@/fetchers/label/get-labels-by-task";
 import getExternalLinks from "@/fetchers/external-link/get-external-links";
 import type { ResumePreview } from "@/fetchers/integration-sync/types";
+import { refreshBoardAttachmentCount } from "@/lib/refresh-board-attachment-count";
 import { patchBoardTask } from "@/lib/patch-board-task";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
@@ -115,6 +116,8 @@ export function createProjectMessageHandler({
     }
 
     if (message.type === "COMMENT_UPDATED") {
+      if (message.taskId)
+        void refreshBoardAttachmentCount(queryClient, message.taskId);
       queryClient.invalidateQueries({
         queryKey: ["activities", message.taskId],
       });

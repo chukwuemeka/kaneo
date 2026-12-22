@@ -11,6 +11,7 @@ import {
 import { patchTask } from "../../apps/api/src/task/controllers/patch-task";
 import updateTask from "../../apps/api/src/task/controllers/update-task";
 import updateTaskDescription from "../../apps/api/src/task/controllers/update-task-description";
+import { publishEvent } from "../../apps/api/src/events";
 import { resetTestDatabase } from "./helpers/database";
 import {
   createProjectFixture,
@@ -186,6 +187,19 @@ it("queues cleanup when PATCH clears the description with null", async () => {
   expect(storage.deleteS3Object).toHaveBeenCalledExactlyOnceWith(
     asset.objectKey,
   );
+});
+
+it("tells board clients to refresh once the worker deletes an attachment", async () => {
+  const { task, patch } = await fixture();
+  await patch(null);
+  await endGracePeriod();
+  vi.mocked(publishEvent).mockClear();
+  await retryStorageCleanup();
+  expect(publishEvent).toHaveBeenCalledExactlyOnceWith("task.updated", {
+    taskId: task.id,
+    projectId: task.projectId,
+    skipRecurrence: true,
+  });
 });
 
 it("rechecks the grace period when a second removal commits ahead of a waiting worker", async () => {

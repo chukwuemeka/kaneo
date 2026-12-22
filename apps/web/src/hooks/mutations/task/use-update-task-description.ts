@@ -5,6 +5,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateTaskDescription from "@/fetchers/task/update-task-description";
 import type Task from "@/types/task";
+import { refreshBoardAttachmentCount } from "@/lib/refresh-board-attachment-count";
 import { updateBoardTaskCache } from "@/lib/update-board-task-cache";
 
 export function useUpdateTaskDescription() {
@@ -31,6 +32,7 @@ export function useUpdateTaskDescription() {
         },
         context?.version,
       );
+      void refreshBoardAttachmentCount(queryClient, variables.id);
       queryClient.invalidateQueries({
         queryKey: ["notifications"],
       });

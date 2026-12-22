@@ -76,7 +76,7 @@ export default function CommentCard({
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [editedContent, setEditedContent] = useState(content);
-  const { mutateAsync: updateComment, isPending } = useUpdateComment();
+  const { mutateAsync: updateComment, isPending } = useUpdateComment(taskId);
   const { mutate: deleteComment, isPending: isDeleting } =
     useDeleteComment(taskId);
   const queryClient = useQueryClient();

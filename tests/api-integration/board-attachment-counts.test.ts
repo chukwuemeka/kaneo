@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
+import getTask from "../../apps/api/src/task/controllers/get-task";
 import getTasks from "../../apps/api/src/task/controllers/get-tasks";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -41,5 +42,12 @@ describe("API integration: board attachment counts", () => {
     expect(tasks.find((t) => t.id === withoutFiles.id)?.attachmentCount).toBe(
       0,
     );
+    // Realtime patches this single read into the board, so it must agree.
+    await expect(getTask(withFiles.id, true)).resolves.toMatchObject({
+      attachmentCount: 2,
+    });
+    await expect(getTask(withoutFiles.id, true)).resolves.toMatchObject({
+      attachmentCount: 0,
+    });
   });
 });
