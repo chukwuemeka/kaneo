@@ -6,6 +6,8 @@ import { TaskPullRequests } from "@/components/task/task-pull-requests";
 import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
 import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
+import { AttachmentChip } from "@/components/task-chips/attachment-chip";
+import { DescriptionChip } from "@/components/task-chips/description-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
@@ -50,6 +52,12 @@ export function TaskRowBody({
     showTaskNumbers,
     showTaskItemCounts,
   } = useUserPreferencesStore();
+  const showDescriptionIcon = useUserPreferencesStore(
+    (state) => state.showDescriptionIcon,
+  );
+  const showAttachmentIcon = useUserPreferencesStore(
+    (state) => state.showAttachmentIcon,
+  );
   const cardFields = useTaskCardFields(task.projectId, task.id);
   const priorityLabel = `${t("tasks:priority.label")}: ${getPriorityLabel(task.priority ?? "")}`;
 
@@ -108,6 +116,13 @@ export function TaskRowBody({
       {showDueDates && (
         <div className="flex w-24 shrink-0 justify-end">
           <DueDateChip task={task} isCompleted={isCompleted} />
+        </div>
+      )}
+
+      {(showDescriptionIcon || showAttachmentIcon) && (
+        <div className="flex shrink-0 items-center gap-1 empty:hidden">
+          {showDescriptionIcon && <DescriptionChip task={task} />}
+          {showAttachmentIcon && <AttachmentChip task={task} />}
         </div>
       )}
 

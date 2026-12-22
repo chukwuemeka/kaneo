@@ -73,6 +73,8 @@ vi.mock(
 );
 const defaultPrefs = {
   showAssignees: true,
+  showAttachmentIcon: true,
+  showDescriptionIcon: true,
   showDueDates: true,
   showLabels: true,
   showPriority: true,
@@ -80,7 +82,9 @@ const defaultPrefs = {
 };
 const prefs = vi.hoisted(() => ({ current: {} as Record<string, boolean> }));
 vi.mock("@/store/user-preferences", () => ({
-  useUserPreferencesStore: () => prefs.current,
+  useUserPreferencesStore: (
+    select?: (state: Record<string, boolean>) => unknown,
+  ) => (select ? select(prefs.current) : prefs.current),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -348,6 +352,33 @@ describe("backlog row card details", () => {
     expect(due).toBeVisible();
     expect(due).not.toHaveClass("text-due-overdue");
   });
+
+  const chipTask: Task = {
+    ...detailed,
+    description: "Has text",
+    attachmentCount: 3,
+  };
+  const chipQueries = {
+    showDescriptionIcon: () => screen.queryByTitle("tasks:hasDescription"),
+    showAttachmentIcon: () => screen.queryByTitle("tasks:attachmentCount"),
+  };
+
+  it("shows the description and attachment chips", () => {
+    render(<BacklogTaskRow task={{ ...chipTask, status: "done" }} />);
+
+    expect(chipQueries.showDescriptionIcon()).toBeVisible();
+    expect(chipQueries.showAttachmentIcon()).toBeVisible();
+  });
+
+  it.each(Object.keys(chipQueries) as (keyof typeof chipQueries)[])(
+    "hides its chip when %s is off",
+    (pref) => {
+      prefs.current = { ...defaultPrefs, [pref]: false };
+      render(<BacklogTaskRow task={{ ...chipTask, status: "done" }} />);
+
+      expect(chipQueries[pref]()).not.toBeInTheDocument();
+    },
+  );
 
   it.each(Object.keys(queries) as (keyof typeof queries)[])(
     "hides its element when %s is off",
