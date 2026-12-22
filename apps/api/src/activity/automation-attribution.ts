@@ -1,4 +1,4 @@
-import { eventContext } from "../events";
+import { eventContext } from "../events/event-context";
 
 /**
  * Tags activity written while an automation runs with the rule that made the

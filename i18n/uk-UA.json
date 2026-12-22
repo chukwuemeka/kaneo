@@ -1470,7 +1470,9 @@
 			"validation": {
 				"nameRequired": "Назва ролі є обов'язковою",
 				"nameExists": "Роль із такою назвою вже існує",
-				"permissionRequired": "Потрібно обрати щонайменше один дозвіл"
+				"permissionRequired": "Потрібно обрати щонайменше один дозвіл",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Роль створено",
@@ -5060,6 +5062,7 @@
 		"errors": {
 			"notSignedIn": "Вхід не виконано",
 			"unreachable": "Не вдається з’єднатися із сервером. Перевірте підключення та адресу сервера.",
+			"httpsRequired": "Для безпечного входу підключіться за HTTPS-адресою.",
 			"sessionExpired": "Сеанс завершився. Увійдіть знову.",
 			"forbidden": "У вас немає дозволу на цю дію.",
 			"notFound": "Не знайдено.",
@@ -5081,7 +5084,7 @@
 			"captcha": "На цьому кроці сервер вимагає перевірку в браузері. Скористайтеся кнопкою «Продовжити в браузері».",
 			"invalidClient": "Цей сервер не дозволяє вхід із пристрою. Попросіть адміністратора додати «kaneo-cli» до DEVICE_AUTH_CLIENT_IDS або увійдіть за паролем чи API-ключем.",
 			"serverAddress": "Адреса сервера",
-			"serverAddressHint": "Адреса, за якою ви відкриваєте Kaneo. Для серверів без TLS використовуйте http://. Якщо API працює на іншому хості, введіть адресу API.",
+			"serverAddressHint": "Введіть HTTPS-адресу Kaneo. Якщо API працює на іншому сервері, введіть HTTPS-адресу API.",
 			"connect": "Підключитися",
 			"recent": "Нещодавні",
 			"change": "Змінити",

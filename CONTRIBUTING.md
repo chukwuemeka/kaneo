@@ -55,18 +55,21 @@ GitHub only picks those up for PRs against the default branch, so for other
 branches a maintainer can link the issue from the PR's Development sidebar.
 Just mentioning it (`See #123`) isn't enough.
 
-You can skip the issue if you're a repo admin, have the **maintain** role, have
-been vouched for, or are an approved bot. A voucher is tied to one GitHub
-account, can't be handed to someone else, and only skips the issue step.
+You can skip the issue if you're on the core team, are a repo admin, have the
+**maintain** role, have been vouched for, or are an approved bot. A voucher is
+tied to one GitHub account, can't be handed to someone else, and only skips the
+issue step.
 Everyone still goes through code review, CI, and the [AI policy](AI_POLICY.md).
 Past contributions or org membership don't earn a voucher automatically.
 
 The **Contribution eligibility** check on your PR tells you where you stand.
 If you're ineligible, the automation converts your PR to a draft. Link an
 approved issue or ask a maintainer to vouch for you, then mark the PR ready
-for review once the check passes. Eligible drafts stay drafts until you mark
-them ready. If eligibility cannot be checked because of an API or policy
-error, the check fails without changing the PR's draft status.
+for review once the check passes. A maintainer can also approve your PR by
+marking it ready for review. The check remembers that approval for this PR
+across new commits, as long as the approver still qualifies as a maintainer.
+Eligible drafts stay drafts until someone marks them ready. An API or policy
+error fails the check and leaves the PR's draft status as it was.
 
 The check reruns when you edit the PR description or push commits, when an
 issue gains or loses the label, and when the voucher list changes. It can't
@@ -100,11 +103,14 @@ an old username doesn't inherit it.
 
 Bots go in `exemptBots`. Approved automation includes Renovate and Dependabot. The policy matches each bot's GitHub-verified numeric ID and Bot account type, not a reusable login alone.
 
+The `maintainers` list names core team members who can approve individual PRs
+alongside anyone with the repository's Admin or Maintain role.
+
 To turn on enforcement once this workflow is on `main`:
 
 1. Create the `ready-for-contribution` label and only put it on work you've agreed to.
 2. Run the **Contribution eligibility** workflow once so it checks PRs that are already open.
-3. In the branch rules for `main`, require the **Contribution eligibility**
+3. In the branch rules for `develop`, require the **Contribution eligibility**
    status check with GitHub Actions as the source. Do the same for any other
    protected branches people contribute to. Don't pick the workflow's
    `reconcile` job: the script publishes its own check on each PR's head
@@ -121,16 +127,19 @@ removing the label, or closing the issue all trigger a recheck of open PRs.
 
 ### The Process
 
-1. **Create a branch** for your work:
+1. **Create a branch** for your work from `develop`:
+
 ```bash
-git checkout -b fix/whatever-youre-fixing
+git fetch origin develop
+git switch -c fix/whatever-youre-fixing origin/develop
 # or
-git checkout -b feat/cool-new-feature
+git switch -c feat/cool-new-feature origin/develop
 ```
 
 2. **Make your changes** and test them locally (`pnpm test` for unit tests; `pnpm test:integration` for API integration tests with PostgreSQL)
 
 3. **Commit using conventional commits**:
+
 ```bash
 git commit -m "fix: resolve calendar date selection bug"
 git commit -m "feat: add bulk task operations"
@@ -138,12 +147,36 @@ git commit -m "docs: update deployment guide"
 ```
 
 4. **Push and create a PR**:
+
 ```bash
 git push origin your-branch-name
 ```
 
-Then open a pull request on GitHub that explains what you changed and why. Link
-the approved issue too, unless you're exempt.
+Then open a pull request targeting `develop` that explains what you changed and
+why. Link the approved issue too, unless you're exempt.
+
+### Releases and production fixes
+
+When the next version is ready, merge `develop` into `main` with a merge commit
+and run **Release** from `main`. After publication, merge `main` back into
+`develop` to carry over the release commit and tag history.
+
+For an urgent production fix, branch from `main` once it is aligned with the
+current release. Merge the fix into `main`, run **Release** with the patch bump,
+and merge `main` back into `develop`.
+
+During the cutover, `main` still has unreleased work. Base fixes for `v2.50.0`
+on `maintenance/2.50` and open patch PRs against that branch. When a fix lands,
+preview the patch using the **Release** workflow on `maintenance/2.50` with
+`dry_run` enabled. Run the same workflow with the patch bump and `dry_run`
+disabled when the patch is ready to publish. Cherry-pick urgent fixes into
+`develop` if they are needed there before the maintenance branch is retired.
+
+Before promoting `develop` to `main` for the first time, make a branch from
+`maintenance/2.50` and revert its `ci: enable 2.50 maintenance releases` commit.
+Merge that branch into `develop` with a merge commit to preserve any published
+patch tags and carry the fixes forward. Resolve any version and changelog
+conflicts before promotion.
 
 ## Development Guidelines
 

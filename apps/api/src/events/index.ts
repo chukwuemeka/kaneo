@@ -1,26 +1,10 @@
-import { AsyncLocalStorage } from "node:async_hooks";
 import { EventEmitter } from "node:events";
 
 const EVENTS = new EventEmitter();
 EVENTS.setMaxListeners(100);
 
-// Set while an automation runs its actions. `chain` lists the automation ids
-// that led here, outermost first, so nested runs can stop loops.
-export type AutomationEventContext = {
-  id: string;
-  name: string;
-  // The automation's kind, so activity can say "via button" or "rule".
-  kind?: string;
-  chain: readonly string[];
-};
-
-export const eventContext = new AsyncLocalStorage<{
-  initiatorId: string;
-  automation?: AutomationEventContext;
-  // Set by board runs: per-task events skip their WebSocket message and the
-  // run sends one project refresh instead.
-  batchBroadcast?: boolean;
-}>();
+export { type AutomationEventContext, eventContext } from "./event-context";
+import { eventContext } from "./event-context";
 
 /** Automation ids that caused the current change, outermost first. */
 export function currentAutomationChain(): readonly string[] {

@@ -1,8 +1,11 @@
+import { sql } from "drizzle-orm";
 import db from "../../database";
 import { activityTable } from "../../database/schema";
 import { withAutomationAttribution } from "../automation-attribution";
 
 type NewActivity = typeof activityTable.$inferInsert;
+
+const utcClockNow = sql`(clock_timestamp() AT TIME ZONE 'utc')`;
 
 // Postgres caps a statement at 65535 bind parameters and each row binds a
 // handful of columns, so a batch that scales with a project's task count has
@@ -13,15 +16,17 @@ async function createActivities(
   activities: NewActivity[],
   database: Pick<typeof db, "insert"> = db,
 ) {
-  for (let index = 0; index < activities.length; index += INSERT_CHUNK_SIZE) {
-    await database.insert(activityTable).values(
-      activities.slice(index, index + INSERT_CHUNK_SIZE).map((activity) => ({
-        ...activity,
-        eventData: withAutomationAttribution(
-          activity.eventData as Record<string, unknown> | null,
-        ),
-      })),
-    );
+  const timestamped = activities.map((activity) => ({
+    ...activity,
+    createdAt: activity.createdAt ?? utcClockNow,
+    eventData: withAutomationAttribution(
+      activity.eventData as Record<string, unknown> | null,
+    ),
+  }));
+  for (let index = 0; index < timestamped.length; index += INSERT_CHUNK_SIZE) {
+    await database
+      .insert(activityTable)
+      .values(timestamped.slice(index, index + INSERT_CHUNK_SIZE));
   }
 }
 

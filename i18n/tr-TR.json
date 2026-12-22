@@ -1452,7 +1452,9 @@
 			"validation": {
 				"nameRequired": "Rol adı gereklidir",
 				"nameExists": "Bu ada sahip bir rol zaten var",
-				"permissionRequired": "En az bir izin seçilmelidir"
+				"permissionRequired": "En az bir izin seçilmelidir",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "Rol oluşturuldu",
@@ -5055,6 +5057,7 @@
 			"signInRejected": "Giriş sunucu tarafından kabul edilmedi.",
 			"tooManyRequests": "Çok fazla istek. Lütfen biraz bekleyin.",
 			"unreachable": "Sunucuya ulaşılamıyor. Bağlantınızı ve sunucu adresini kontrol edin.",
+			"httpsRequired": "Güvenli oturum açmak için bir HTTPS adresiyle bağlanın.",
 			"uploadFailed": "Yükleme başarısız ({{status}})"
 		},
 		"home": {
@@ -5488,7 +5491,7 @@
 			"selfHosted": "Kendi sunucunuzda",
 			"sendTo": "{{email}} adresine gönder",
 			"serverAddress": "Sunucu adresi",
-			"serverAddressHint": "Kaneo'yu açtığınız adres. TLS olmayan sunucular için http:// kullanın. API başka bir sunucuda çalışıyorsa API adresini girin.",
+			"serverAddressHint": "Kaneo’nun HTTPS adresini girin. API başka bir sunucudaysa API’nin HTTPS adresini kullanın.",
 			"signIn": "Giriş yap",
 			"signUp": {
 				"name": "Ad Soyad",
