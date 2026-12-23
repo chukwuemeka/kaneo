@@ -4153,7 +4153,8 @@
 			"duplicate": "복제",
 			"archive": "보관",
 			"markAsPlanned": "계획됨으로 표시",
-			"delete": "삭제..."
+			"delete": "삭제...",
+			"copyToProject": "Copy to project…"
 		},
 		"bulk": {
 			"selectedCount": "{{count}}개 선택됨",
@@ -4379,7 +4380,16 @@
 			"durationHoursMinutes": "{{hours, number}}시간 {{minutes, number}}분"
 		},
 		"attachmentCount_other": "{{count}} attachments",
-		"hasDescription": "Has a description"
+		"hasDescription": "Has a description",
+		"copyToProject": {
+			"column": "Column",
+			"confirm": "Copy",
+			"description": "Create a copy of this task in a project and column of your choice.",
+			"open": "Open",
+			"project": "Project",
+			"success": "Task copied",
+			"title": "Copy to project"
+		}
 	},
 	"invitations": {
 		"email": {

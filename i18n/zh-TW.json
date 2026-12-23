@@ -4153,7 +4153,8 @@
 			"duplicate": "建立副本",
 			"archive": "封存",
 			"markAsPlanned": "標記為已規劃",
-			"delete": "刪除…"
+			"delete": "刪除…",
+			"copyToProject": "Copy to project…"
 		},
 		"bulk": {
 			"selectedCount": "已選 {{count}} 個",
@@ -4379,7 +4380,16 @@
 			"durationHoursMinutes": "{{hours, number}}小時 {{minutes, number}}分"
 		},
 		"attachmentCount_other": "{{count}} attachments",
-		"hasDescription": "Has a description"
+		"hasDescription": "Has a description",
+		"copyToProject": {
+			"column": "Column",
+			"confirm": "Copy",
+			"description": "Create a copy of this task in a project and column of your choice.",
+			"open": "Open",
+			"project": "Project",
+			"success": "Task copied",
+			"title": "Copy to project"
+		}
 	},
 	"invitations": {
 		"email": {

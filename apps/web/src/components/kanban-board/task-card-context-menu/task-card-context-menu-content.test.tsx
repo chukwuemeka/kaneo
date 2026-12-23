@@ -24,6 +24,9 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
     </div>
   ),
 }));
+vi.mock("./copy-to-project-dialog", () => ({
+  CopyToProjectDialog: () => <div data-testid="copy-to-project-dialog" />,
+}));
 vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
   useDuplicateTask: () => ({ mutate: duplicateTask }),
 }));
@@ -309,8 +312,16 @@ it("duplicates using the localized title suffix", () => {
     title: `tasks:duplicate.titleSuffix|${task.title}`,
   });
 });
+it("opens the copy-to-project dialog for task creators", () => {
+  renderTask(task);
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:actions.copyToProject" }),
+  );
+  expect(screen.getByTestId("copy-to-project-dialog")).toBeInTheDocument();
+});
 it("hides duplication without task-create permission", () => {
   canCreateTasks.mockReturnValue(false);
   renderTask(task);
   expect(screen.queryByText("tasks:actions.duplicate")).toBeNull();
+  expect(screen.queryByText("tasks:actions.copyToProject")).toBeNull();
 });

@@ -4,13 +4,17 @@ import { HttpError } from "@/lib/http-error";
 async function duplicateTask({
   taskId,
   title,
+  destinationProjectId,
+  destinationColumnId,
 }: {
   taskId: string;
   title?: string;
+  destinationProjectId?: string;
+  destinationColumnId?: string;
 }) {
   const response = await client.task.duplicate[":id"].$post({
     param: { id: taskId },
-    json: { title },
+    json: { title, destinationProjectId, destinationColumnId },
   });
 
   if (!response.ok) {

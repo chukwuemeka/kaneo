@@ -4141,6 +4141,15 @@
 			"success": "Task deleted successfully",
 			"error": "Failed to delete task"
 		},
+		"copyToProject": {
+			"title": "Copy to project",
+			"description": "Create a copy of this task in a project and column of your choice.",
+			"project": "Project",
+			"column": "Column",
+			"confirm": "Copy",
+			"success": "Task copied",
+			"open": "Open"
+		},
 		"duplicate": {
 			"titleSuffix": "{{title}} (copy)",
 			"success": "Task duplicated successfully",
@@ -4218,6 +4227,7 @@
 		},
 		"actions": {
 			"duplicate": "Duplicate",
+			"copyToProject": "Copy to project…",
 			"archive": "Archive",
 			"markAsPlanned": "Mark as planned",
 			"delete": "Delete..."

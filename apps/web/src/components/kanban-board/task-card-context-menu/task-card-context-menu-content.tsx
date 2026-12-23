@@ -4,6 +4,7 @@ import {
   CircleDot,
   Clock,
   Copy,
+  CopyPlus,
   CornerDownRight,
   LinkIcon,
   Trash2,
@@ -44,6 +45,7 @@ import type Task from "@/types/task";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import { RunButtonSubmenu } from "@/components/automation/buttons/run-button-submenu";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
+import { CopyToProjectDialog } from "./copy-to-project-dialog";
 import { DueDateSubmenu } from "./due-date-submenu";
 import { TaskLabelsContextMenu } from "./task-labels-context-menu";
 
@@ -66,6 +68,7 @@ export default function TaskCardContextMenuContent({
 }: TaskCardContextMenuContentProps) {
   const { t } = useTranslation();
   const [createSubtaskOpen, setCreateSubtaskOpen] = useState(false);
+  const [copyToProjectOpen, setCopyToProjectOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data: columnsData, isError: columnsError } = useGetColumns(
     task.projectId,
@@ -333,6 +336,15 @@ export default function TaskCardContextMenuContent({
                     <span>{t("tasks:actions.duplicate")}</span>
                   </ContextMenuItem>
                 )}
+                {canCreate && (
+                  <ContextMenuItem
+                    className="[&>svg]:mx-0"
+                    onClick={() => setCopyToProjectOpen(true)}
+                  >
+                    <CopyPlus className="size-3.5 text-muted-foreground" />
+                    <span>{t("tasks:actions.copyToProject")}</span>
+                  </ContextMenuItem>
+                )}
 
                 {canEdit && (
                   <>
@@ -378,6 +390,13 @@ export default function TaskCardContextMenuContent({
           </>
         )}
       </ContextMenuContent>
+      {copyToProjectOpen && (
+        <CopyToProjectDialog
+          task={task}
+          workspaceId={taskCardContext.worskpaceId}
+          onClose={() => setCopyToProjectOpen(false)}
+        />
+      )}
       {createSubtaskOpen && (
         <CreateTaskModal
           open

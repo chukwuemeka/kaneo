@@ -4203,7 +4203,8 @@
 			"duplicate": "Δημιουργία αντιγράφου",
 			"archive": "Αρχειοθέτηση",
 			"markAsPlanned": "Επισήμανση ως προγραμματισμένη",
-			"delete": "Διαγραφή..."
+			"delete": "Διαγραφή...",
+			"copyToProject": "Copy to project…"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} επιλεγμένα",
@@ -4461,7 +4462,16 @@
 		},
 		"attachmentCount_one": "{{count}} attachment",
 		"attachmentCount_other": "{{count}} attachments",
-		"hasDescription": "Has a description"
+		"hasDescription": "Has a description",
+		"copyToProject": {
+			"column": "Column",
+			"confirm": "Copy",
+			"description": "Create a copy of this task in a project and column of your choice.",
+			"open": "Open",
+			"project": "Project",
+			"success": "Task copied",
+			"title": "Copy to project"
+		}
 	},
 	"invitations": {
 		"email": {
