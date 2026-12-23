@@ -8,6 +8,7 @@ import {
   automationRunTable,
   automationTable,
   columnTable,
+  columnWatchTable,
   commentTable,
   customFieldDefinitionTable,
   customFieldValueTable,
@@ -46,6 +47,7 @@ export const userTableRelations = relations(userTable, ({ many, one }) => ({
   workspaceMemberships: many(workspaceUserTable),
   assignedTasks: many(taskTable),
   taskMemberships: many(taskMemberTable),
+  watchedColumns: many(columnWatchTable),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
   comments: many(commentTable),
@@ -127,6 +129,7 @@ export const columnTableRelations = relations(columnTable, ({ one, many }) => ({
   }),
   tasks: many(taskTable),
   workflowRules: many(workflowRuleTable),
+  watchers: many(columnWatchTable),
 }));
 
 export const workflowRuleTableRelations = relations(
@@ -428,6 +431,20 @@ export const externalLinkTableRelations = relations(
     integration: one(integrationTable, {
       fields: [externalLinkTable.integrationId],
       references: [integrationTable.id],
+    }),
+  }),
+);
+
+export const columnWatchTableRelations = relations(
+  columnWatchTable,
+  ({ one }) => ({
+    column: one(columnTable, {
+      fields: [columnWatchTable.columnId],
+      references: [columnTable.id],
+    }),
+    user: one(userTable, {
+      fields: [columnWatchTable.userId],
+      references: [userTable.id],
     }),
   }),
 );

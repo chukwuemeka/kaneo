@@ -1064,6 +1064,26 @@ export const taskMemberTable = pgTable(
   ],
 );
 
+// People watching a list: they get the notifications for its cards.
+export const columnWatchTable = pgTable(
+  "column_watch",
+  {
+    columnId: text("column_id")
+      .notNull()
+      .references(() => columnTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.columnId, table.userId] }),
+    index("column_watch_userId_idx").on(table.userId),
+  ],
+);
+
 export const timeEntryTable = pgTable(
   "time_entry",
   {
