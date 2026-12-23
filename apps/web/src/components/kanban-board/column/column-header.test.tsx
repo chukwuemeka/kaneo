@@ -16,9 +16,13 @@ const m = vi.hoisted(() => ({
     taskCount?: number;
   },
   mutate: vi.fn(),
+  watch: vi.fn(),
 }));
 vi.mock("@/hooks/mutations/task/use-bulk-archive-tasks", () => ({
   useBulkArchiveTasks: () => ({ mutateAsync: m.mutate, isPending: false }),
+}));
+vi.mock("@/hooks/mutations/column/use-set-column-watch", () => ({
+  useSetColumnWatch: () => ({ mutate: m.watch }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
@@ -119,4 +123,49 @@ it("prevents archive confirmation while the board is partial and includes hidden
       name: "Done",
     },
   });
+});
+
+const watchedColumn = {
+  id: "todo",
+  columnId: "column-1",
+  slug: "todo",
+  name: "To do",
+  icon: null,
+  isFinal: false,
+  tasks: [],
+} satisfies ProjectWithTasks["columns"][number];
+
+it("shows an eye on a watched list that unwatches on click", () => {
+  render(
+    <ColumnHeader
+      projectId="p"
+      workspaceId="w"
+      column={{ ...watchedColumn, watching: true }}
+      archiveTasks={[]}
+      onCreateTask={() => {}}
+    />,
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:kanban.watch.watching" }),
+  );
+  expect(m.watch).toHaveBeenCalledWith({
+    projectId: "p",
+    columnId: "column-1",
+    watching: false,
+  });
+});
+
+it("shows no eye on a list that is not watched", () => {
+  render(
+    <ColumnHeader
+      projectId="p"
+      workspaceId="w"
+      column={watchedColumn}
+      archiveTasks={[]}
+      onCreateTask={() => {}}
+    />,
+  );
+  expect(
+    screen.queryByRole("button", { name: "tasks:kanban.watch.watching" }),
+  ).not.toBeInTheDocument();
 });

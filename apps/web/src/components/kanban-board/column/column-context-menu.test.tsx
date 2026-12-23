@@ -19,6 +19,10 @@ import Column from "./index";
 const mocks = vi.hoisted(() => ({
   canCreate: vi.fn(() => true),
   canUpdate: vi.fn(() => true),
+  watch: vi.fn(),
+}));
+vi.mock("@/hooks/mutations/column/use-set-column-watch", () => ({
+  useSetColumnWatch: () => ({ mutate: mocks.watch }),
 }));
 
 vi.mock("@dnd-kit/core", () => ({
@@ -170,5 +174,58 @@ describe("column context menu", () => {
     fireEvent.contextMenu(screen.getByRole("region", { name: "In progress" }));
     await screen.findByRole("menuitem", { name: "tasks:kanban.addTask" });
     expect(screen.queryByText(/^sort:/)).not.toBeInTheDocument();
+  });
+
+  it("offers watch to a viewer without update permission and toggles it", async () => {
+    mocks.canCreate.mockReturnValue(false);
+    mocks.canUpdate.mockReturnValue(false);
+    renderColumn();
+    fireEvent.contextMenu(screen.getByRole("region", { name: "In progress" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "tasks:kanban.watch.start" }),
+    );
+    expect(mocks.watch).toHaveBeenCalledWith({
+      projectId: "project-1",
+      columnId: "column-1",
+      watching: true,
+    });
+  });
+
+  it("offers to stop watching a watched list", async () => {
+    render(
+      <Column
+        projectId="project-1"
+        workspaceId="workspace-1"
+        column={{ ...column, watching: true }}
+        archiveTasks={[]}
+        activeTaskId={null}
+      />,
+    );
+    fireEvent.contextMenu(screen.getByRole("region", { name: "In progress" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "tasks:kanban.watch.stop" }),
+    );
+    expect(mocks.watch).toHaveBeenCalledWith({
+      projectId: "project-1",
+      columnId: "column-1",
+      watching: false,
+    });
+  });
+
+  it("hides watch without a columnId", async () => {
+    render(
+      <Column
+        projectId="project-1"
+        workspaceId="workspace-1"
+        column={{ ...column, columnId: undefined }}
+        archiveTasks={[]}
+        activeTaskId={null}
+      />,
+    );
+    fireEvent.contextMenu(screen.getByRole("region", { name: "In progress" }));
+    await screen.findByRole("menuitem", { name: "tasks:kanban.addTask" });
+    expect(
+      screen.queryByRole("menuitem", { name: "tasks:kanban.watch.start" }),
+    ).not.toBeInTheDocument();
   });
 });

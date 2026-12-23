@@ -5,6 +5,7 @@ import { getColumnIcon } from "@/lib/column";
 import type { ProjectWithTasks } from "@/types/project";
 import { ArchiveTasksModal } from "../../shared/modals/archive-tasks-modal";
 import { useArchiveTasks } from "../../shared/modals/use-archive-tasks";
+import { ColumnWatchIndicator } from "./column-watch-indicator";
 
 type ColumnHeaderProps = {
   projectId: string;
@@ -48,6 +49,12 @@ export function ColumnHeader({
       </div>
 
       <div className="flex items-center">
+        {column.watching && column.columnId && (
+          <ColumnWatchIndicator
+            projectId={projectId}
+            columnId={column.columnId}
+          />
+        )}
         {canTask && column.isFinal && column.tasks.length > 0 && (
           <button
             type="button"

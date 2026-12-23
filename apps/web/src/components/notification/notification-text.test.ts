@@ -92,4 +92,19 @@ describe("notification display content", () => {
     expect(message(0)).toBe("Скоро истекает срок выполнения задачи «Launch»");
     expect(message(122)).toMatch(/ 2 часа 2 минуты$/);
   });
+
+  it("renders list watcher notifications", () => {
+    for (const type of ["list_card_added", "list_card_removed"]) {
+      const item = notification(type, {
+        taskTitle: "Launch",
+        listName: "Doing",
+      });
+      expect(getNotificationTitle(item, t)).toBe(
+        `notifications:events.${type}.title`,
+      );
+      expect(getNotificationContent(item, t)).toBe(
+        `notifications:events.${type}.content`,
+      );
+    }
+  });
 });

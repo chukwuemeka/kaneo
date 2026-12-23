@@ -3530,6 +3530,14 @@
 			"task_overdue": {
 				"title": "작업 기한 초과",
 				"content": "{{taskTitle}}이(가) 마감일을 지났습니다"
+			},
+			"list_card_added": {
+				"content": "Task \"{{taskTitle}}\" was added to \"{{listName}}\"",
+				"title": "Card added to a list you watch"
+			},
+			"list_card_removed": {
+				"content": "Task \"{{taskTitle}}\" was moved out of \"{{listName}}\"",
+				"title": "Card left a list you watch"
 			}
 		},
 		"reminderLeadTime": {
@@ -4130,6 +4138,12 @@
 				"oldest": "Oldest created",
 				"priorityHighest": "Priority (highest first)",
 				"viewSortNote": "The list order is saved, but your current view sort is overriding it on screen."
+			},
+			"watch": {
+				"error": "Couldn't update your watch on this list.",
+				"start": "Watch list",
+				"stop": "Stop watching",
+				"watching": "You're watching this list"
 			}
 		},
 		"pr": {

@@ -23,6 +23,7 @@ import ColumnDropzone from "./column-dropzone";
 import { ColumnHeader } from "./column-header";
 import { ColumnSortHint } from "./column-sort-hint";
 import { ColumnSortSubmenu } from "./column-sort-submenu";
+import { ColumnWatchItem } from "./column-watch-item";
 
 type ColumnProps = {
   projectId: string;
@@ -86,7 +87,9 @@ function Column({
   const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
   const canCreate = canCreateTasks();
   const sortColumnId = canUpdateTasks() ? column.columnId : null;
-  const hasMenu = canCreate || !!sortColumnId;
+  // Anyone who can see the board can watch a real list.
+  const watchColumnId = column.columnId;
+  const hasMenu = canCreate || !!sortColumnId || !!watchColumnId;
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const { setNodeRef, isOver } = useDroppable({
     id: columnKey(column),
@@ -161,6 +164,13 @@ function Column({
               <ColumnSortSubmenu
                 projectId={projectId}
                 columnId={sortColumnId}
+              />
+            )}
+            {watchColumnId && (
+              <ColumnWatchItem
+                projectId={projectId}
+                columnId={watchColumnId}
+                watching={column.watching === true}
               />
             )}
           </ContextMenuContent>
