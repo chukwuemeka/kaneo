@@ -2955,7 +2955,12 @@
 			"variables": {
 				"taskTitle": "Task title",
 				"taskNumber": "Task number",
+				"taskKey": "Task key",
 				"taskUrl": "Task link",
+				"taskStatus": "Status",
+				"taskAssignee": "Assignee",
+				"taskPriority": "Priority",
+				"taskDueDate": "Due date",
 				"actorName": "Who triggered it"
 			},
 			"fields": {
