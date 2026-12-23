@@ -7,7 +7,12 @@ import { Textarea } from "@/components/ui/textarea";
 const VARIABLES = [
   { token: "{{task.title}}", key: "taskTitle" },
   { token: "{{task.number}}", key: "taskNumber" },
+  { token: "{{task.key}}", key: "taskKey" },
   { token: "{{task.url}}", key: "taskUrl" },
+  { token: "{{task.status}}", key: "taskStatus" },
+  { token: "{{task.assignee}}", key: "taskAssignee" },
+  { token: "{{task.priority}}", key: "taskPriority" },
+  { token: "{{task.dueDate}}", key: "taskDueDate" },
   { token: "{{actor.name}}", key: "actorName" },
 ] as const;
 

@@ -1,5 +1,16 @@
+import { formatDueDate, formatPriority } from "./format-template-values";
+
 export type TemplateVariables = {
-  task: { title: string; number: number | null; url: string };
+  task: {
+    title: string;
+    number: number | null;
+    url: string;
+    key: string | null;
+    status: string;
+    assignee: string | null;
+    priority: string;
+    dueDate: Date | null;
+  };
   actor: { name: string };
 };
 
@@ -8,6 +19,11 @@ const VARIABLES: Record<string, (vars: TemplateVariables) => string> = {
   "task.number": (vars) =>
     vars.task.number === null ? "" : String(vars.task.number),
   "task.url": (vars) => vars.task.url,
+  "task.key": (vars) => vars.task.key ?? "",
+  "task.status": (vars) => vars.task.status,
+  "task.assignee": (vars) => vars.task.assignee ?? "Unassigned",
+  "task.priority": (vars) => formatPriority(vars.task.priority),
+  "task.dueDate": (vars) => formatDueDate(vars.task.dueDate),
   "actor.name": (vars) => vars.actor.name,
 };
 

@@ -3,7 +3,16 @@ import { renderTemplate } from "../render-template";
 import { CHANNEL_ESCAPE, isChatIntegrationType } from "./channel-escape";
 
 const vars = (title: string) => ({
-  task: { title, number: 1, url: "http://kaneo.test/t" },
+  task: {
+    title,
+    number: 1,
+    url: "http://kaneo.test/t",
+    key: "WEB-7",
+    status: "To do",
+    assignee: null,
+    priority: "low",
+    dueDate: null,
+  },
   actor: { name: "Ada" },
 });
 

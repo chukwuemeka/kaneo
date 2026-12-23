@@ -36,7 +36,16 @@ export function executorContext(
     commentContent: null,
     now: new Date("2026-11-10T12:00:00.000Z"),
     vars: {
-      task: { title: "Ship it", number: 7, url: "http://kaneo.test/task-1" },
+      task: {
+        title: "Ship it",
+        number: 7,
+        url: "http://kaneo.test/task-1",
+        key: "WEB-7",
+        status: "To do",
+        assignee: null,
+        priority: "low",
+        dueDate: null,
+      },
       actor: { name: "Ada" },
     },
     ...rest,

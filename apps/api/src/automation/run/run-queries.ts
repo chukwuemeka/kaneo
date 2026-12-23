@@ -1,12 +1,14 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import db from "../../database";
 import {
+  columnTable,
   projectTable,
   taskTable,
   userTable,
   workspaceUserTable,
 } from "../../database/schema";
 import { canAccessProject } from "../../project-access/can-access-project";
+import type { TemplateLookups } from "./task-variables";
 import type { TaskRow } from "./types";
 
 // The reads the runner makes, kept apart so its control flow is testable.
@@ -59,6 +61,33 @@ export async function loadUserName(id: string): Promise<string | null> {
     where: eq(userTable.id, id),
   });
   return user?.name ?? null;
+}
+
+/** Names the task's template placeholders need; null where the task has none. */
+export async function loadTemplateLookups(
+  task: TaskRow,
+): Promise<TemplateLookups> {
+  const [row] = await db
+    .select({
+      projectSlug: projectTable.slug,
+      columnName: columnTable.name,
+      assigneeName: userTable.name,
+    })
+    .from(projectTable)
+    .leftJoin(
+      columnTable,
+      task.columnId ? eq(columnTable.id, task.columnId) : sql`false`,
+    )
+    .leftJoin(
+      userTable,
+      task.userId ? eq(userTable.id, task.userId) : sql`false`,
+    )
+    .where(eq(projectTable.id, task.projectId));
+  return {
+    projectSlug: row?.projectSlug ?? null,
+    columnName: row?.columnName ?? null,
+    assigneeName: row?.assigneeName ?? null,
+  };
 }
 
 /** True while the user is a workspace member who can see the project. */
