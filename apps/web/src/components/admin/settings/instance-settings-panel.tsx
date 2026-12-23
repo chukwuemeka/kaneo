@@ -5,6 +5,7 @@ import { SettingsPage } from "@/components/settings/settings-page";
 import { SettingsRowsSkeleton } from "@/components/settings/settings-rows-skeleton";
 import useUpdateAdminSettings from "@/hooks/mutations/admin/use-update-admin-settings";
 import useAdminSettings from "@/hooks/queries/admin/use-admin-settings";
+import { BrandingSection } from "./branding-section";
 import { GeneralSection } from "./general-section";
 import { IntegrationsSection } from "./integrations-section";
 import { RegistrationSection } from "./registration-section";
@@ -37,6 +38,7 @@ function InstanceSettingsPanel() {
       {sectionProps ? (
         <>
           <GeneralSection {...sectionProps} />
+          <BrandingSection {...sectionProps} />
           <RegistrationSection {...sectionProps} />
           <WorkspacesSection {...sectionProps} />
           <IntegrationsSection {...sectionProps} />

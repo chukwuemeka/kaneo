@@ -2608,7 +2608,9 @@
 				"webhookCreated": "Creó un webhook",
 				"webhookDeleted": "Eliminó un webhook",
 				"webhookSecretRotated": "Rotó el secreto de un webhook",
-				"webhookUpdated": "Actualizó un webhook"
+				"webhookUpdated": "Actualizó un webhook",
+				"instanceBrandingRemoved": "Removed an instance branding image",
+				"instanceBrandingUpdated": "Updated instance branding"
 			},
 			"categories": {
 				"all": "Todas las acciones",
@@ -2885,7 +2887,30 @@
 			},
 			"workspaceCreationRestricted": "Solo los administradores pueden crear espacios de trabajo",
 			"workspaces": "Espacios de trabajo",
-			"save": "Guardar"
+			"save": "Guardar",
+			"branding": {
+				"default": "Kaneo default",
+				"hidePoweredBy": "Hide \"Powered by Kaneo\"",
+				"icon": "Square icon",
+				"iconHint": "Used where a small square image fits, such as the browser tab.",
+				"invalid": {
+					"size": "The image must be 1 MB or smaller.",
+					"type": "Use a PNG, JPEG, or WebP image."
+				},
+				"logoDark": "Logo for dark backgrounds",
+				"logoDarkHint": "Shown in the app and on sign-in when the theme is dark.",
+				"logoLight": "Logo for light backgrounds",
+				"logoLightHint": "Shown in the app and on sign-in when the theme is light.",
+				"remove": "Remove",
+				"replace": "Replace",
+				"title": "Branding",
+				"toast": {
+					"error": "Couldn't update the image",
+					"removed": "Image removed",
+					"saved": "Image saved"
+				},
+				"upload": "Upload"
+			}
 		},
 		"adminWebhooks": {
 			"actions": "Acciones para {{url}}",

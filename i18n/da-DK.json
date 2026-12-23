@@ -990,7 +990,9 @@
 				"webhookCreated": "Oprettede webhook",
 				"webhookUpdated": "Opdaterede webhook",
 				"webhookDeleted": "Slettede webhook",
-				"webhookSecretRotated": "Udskiftede webhook-secret"
+				"webhookSecretRotated": "Udskiftede webhook-secret",
+				"instanceBrandingRemoved": "Removed an instance branding image",
+				"instanceBrandingUpdated": "Updated instance branding"
 			},
 			"fields": {
 				"name": "navn",
@@ -2874,6 +2876,29 @@
 			"toast": {
 				"saved": "Indstillinger gemt",
 				"error": "Kunne ikke gemme indstillinger"
+			},
+			"branding": {
+				"default": "Kaneo default",
+				"hidePoweredBy": "Hide \"Powered by Kaneo\"",
+				"icon": "Square icon",
+				"iconHint": "Used where a small square image fits, such as the browser tab.",
+				"invalid": {
+					"size": "The image must be 1 MB or smaller.",
+					"type": "Use a PNG, JPEG, or WebP image."
+				},
+				"logoDark": "Logo for dark backgrounds",
+				"logoDarkHint": "Shown in the app and on sign-in when the theme is dark.",
+				"logoLight": "Logo for light backgrounds",
+				"logoLightHint": "Shown in the app and on sign-in when the theme is light.",
+				"remove": "Remove",
+				"replace": "Replace",
+				"title": "Branding",
+				"toast": {
+					"error": "Couldn't update the image",
+					"removed": "Image removed",
+					"saved": "Image saved"
+				},
+				"upload": "Upload"
 			}
 		},
 		"adminWebhooks": {

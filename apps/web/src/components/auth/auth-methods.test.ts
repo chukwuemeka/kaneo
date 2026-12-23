@@ -13,6 +13,8 @@ function config(overrides: Partial<GetConfigResponse> = {}) {
   return {
     isCloud: false,
     instanceName: "Kaneo",
+    hidePoweredBy: false,
+    branding: { logoLight: null, logoDark: null, icon: null },
     disableRegistration: false,
     disablePasswordRegistration: false,
     disableEmailOtpSignIn: false,

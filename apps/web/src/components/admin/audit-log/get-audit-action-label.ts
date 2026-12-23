@@ -60,6 +60,14 @@ const ACTION_LABEL_KEYS = new Map([
     "instance.plugin_data_purged",
     "settings:adminAuditLog.actions.pluginDataPurged",
   ],
+  [
+    "instance.branding_updated",
+    "settings:adminAuditLog.actions.instanceBrandingUpdated",
+  ],
+  [
+    "instance.branding_removed",
+    "settings:adminAuditLog.actions.instanceBrandingRemoved",
+  ],
 ]);
 
 /** Human wording for an action; actions this client doesn't know show as-is. */

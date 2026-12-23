@@ -1,8 +1,7 @@
-import { getApiUrl } from "@/fetchers/get-api-url";
+import { resolveApiAssetSrc } from "./resolve-api-asset-src";
 
 export function resolveAvatarSrc(src: string | undefined) {
-  if (!src?.startsWith("/api/")) return src;
-  return getApiUrl(src.slice("/api/".length));
+  return resolveApiAssetSrc(src);
 }
 
 export default resolveAvatarSrc;

@@ -986,6 +986,8 @@
 				"roleUpdated": "Role updated",
 				"roleDeleted": "Role deleted",
 				"instanceSettingsUpdated": "Updated instance settings",
+				"instanceBrandingUpdated": "Updated instance branding",
+				"instanceBrandingRemoved": "Removed an instance branding image",
 				"pluginDataPurged": "Purged plugin data",
 				"webhookCreated": "Created webhook",
 				"webhookUpdated": "Updated webhook",
@@ -2871,6 +2873,29 @@
 			"workspaceCreationRestricted": "Only administrators can create workspaces",
 			"integrations": "Integrations",
 			"lockedByEnv": "Set by {{name}}",
+			"branding": {
+				"title": "Branding",
+				"logoLight": "Logo for light backgrounds",
+				"logoLightHint": "Shown in the app and on sign-in when the theme is light.",
+				"logoDark": "Logo for dark backgrounds",
+				"logoDarkHint": "Shown in the app and on sign-in when the theme is dark.",
+				"icon": "Square icon",
+				"iconHint": "Used where a small square image fits, such as the browser tab.",
+				"default": "Kaneo default",
+				"upload": "Upload",
+				"replace": "Replace",
+				"remove": "Remove",
+				"hidePoweredBy": "Hide \"Powered by Kaneo\"",
+				"invalid": {
+					"type": "Use a PNG, JPEG, or WebP image.",
+					"size": "The image must be 1 MB or smaller."
+				},
+				"toast": {
+					"saved": "Image saved",
+					"removed": "Image removed",
+					"error": "Couldn't update the image"
+				}
+			},
 			"toast": {
 				"saved": "Settings saved",
 				"error": "Couldn't save settings"

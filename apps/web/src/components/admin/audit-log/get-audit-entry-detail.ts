@@ -21,6 +21,7 @@ const FIELD_LABEL_KEYS = new Map([
 
 const SETTING_LABEL_KEYS = new Map([
   ["instanceName", "settings:adminSettings.instanceName"],
+  ["hidePoweredBy", "settings:adminSettings.branding.hidePoweredBy"],
   ["registrationEnabled", "settings:adminSettings.registrationEnabled"],
   [
     "passwordRegistrationEnabled",
