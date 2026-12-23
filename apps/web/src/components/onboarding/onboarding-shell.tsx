@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import useBranding from "@/hooks/use-branding";
 import { OnboardingProgress } from "./onboarding-progress";
 
 type OnboardingShellProps = {
@@ -29,6 +30,7 @@ export function OnboardingShell({
   children,
 }: OnboardingShellProps) {
   const { t } = useTranslation();
+  const { icon } = useBranding();
   const reduceMotion = useReducedMotion();
   const offset = reduceMotion ? 0 : 12;
 
@@ -44,7 +46,7 @@ export function OnboardingShell({
       <div className="flex h-full w-full shrink-0 flex-col overflow-y-auto px-6 py-8 sm:px-16 lg:w-[600px]">
         <header className="flex items-center justify-between gap-4">
           <img
-            src="/favicon.svg"
+            src={icon ?? "/favicon.svg"}
             alt=""
             className="size-8 rounded-lg border border-border"
           />

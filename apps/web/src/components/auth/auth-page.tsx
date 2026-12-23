@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
+import useBranding from "@/hooks/use-branding";
 import { cn } from "@/lib/cn";
 import { hasAuthEntered, markAuthEntered } from "./auth-entrance";
 import { AuthLegalFooter } from "./auth-legal-footer";
@@ -16,6 +17,7 @@ export function AuthPage({
   notice,
   children,
 }: AuthPageProps) {
+  const { icon } = useBranding();
   const [isEntering] = useState(() => !hasAuthEntered());
 
   useEffect(markAuthEntered, []);
@@ -37,7 +39,7 @@ export function AuthPage({
           >
             <div className="flex flex-col gap-5 pb-8">
               <img
-                src="/favicon.svg"
+                src={icon ?? "/favicon.svg"}
                 alt=""
                 className="size-10 shrink-0 rounded-lg border border-border"
               />

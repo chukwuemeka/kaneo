@@ -149,7 +149,7 @@ function RouteComponent() {
           <div className="px-6 py-3">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <KaneoBranding />
-              <span>{t("publicProject:readOnly")}</span>
+              <span className="ml-auto">{t("publicProject:readOnly")}</span>
             </div>
           </div>
         </footer>

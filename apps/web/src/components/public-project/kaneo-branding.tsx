@@ -1,7 +1,11 @@
 import { useTranslation } from "react-i18next";
+import useBranding from "@/hooks/use-branding";
 
 export function KaneoBranding() {
   const { t } = useTranslation();
+  const { hidePoweredBy } = useBranding();
+
+  if (hidePoweredBy) return null;
 
   return (
     <a
