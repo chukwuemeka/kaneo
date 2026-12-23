@@ -22,6 +22,7 @@ import {
   projectTable,
   sessionTable,
   taskRelationTable,
+  taskMemberTable,
   taskReminderSentTable,
   taskTable,
   teamMemberTable,
@@ -44,6 +45,7 @@ export const userTableRelations = relations(userTable, ({ many, one }) => ({
   teamMembers: many(teamMemberTable),
   workspaceMemberships: many(workspaceUserTable),
   assignedTasks: many(taskTable),
+  taskMemberships: many(taskMemberTable),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
   comments: many(commentTable),
@@ -212,6 +214,7 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   sourceRelations: many(taskRelationTable, { relationName: "sourceTask" }),
   targetRelations: many(taskRelationTable, { relationName: "targetTask" }),
   remindersSent: many(taskReminderSentTable),
+  members: many(taskMemberTable),
   customFieldValues: many(customFieldValueTable),
 }));
 
@@ -425,6 +428,24 @@ export const externalLinkTableRelations = relations(
     integration: one(integrationTable, {
       fields: [externalLinkTable.integrationId],
       references: [integrationTable.id],
+    }),
+  }),
+);
+
+export const taskMemberTableRelations = relations(
+  taskMemberTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [taskMemberTable.taskId],
+      references: [taskTable.id],
+    }),
+    user: one(userTable, {
+      fields: [taskMemberTable.userId],
+      references: [userTable.id],
+    }),
+    addedByUser: one(userTable, {
+      fields: [taskMemberTable.addedBy],
+      references: [userTable.id],
     }),
   }),
 );

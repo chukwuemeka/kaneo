@@ -1041,6 +1041,29 @@ export const taskReminderSentTable = pgTable(
   ],
 );
 
+// Extra people on a task, alongside its single assignee (task.user_id).
+export const taskMemberTable = pgTable(
+  "task_member",
+  {
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    addedBy: text("added_by").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.taskId, table.userId] }),
+    index("task_member_userId_idx").on(table.userId),
+  ],
+);
+
 export const timeEntryTable = pgTable(
   "time_entry",
   {
