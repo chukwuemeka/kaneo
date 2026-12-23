@@ -41,6 +41,8 @@ export type ExecutorContext = {
   actingUserId: string;
   // The member who clicked, for `actor` assignee targets on manual runs.
   runnerUserId: string | null;
+  // The member whose change started the run (the clicker on manual runs).
+  triggeredByUserId: string | null;
   // Raw content of the comment that started an event run; null otherwise.
   commentContent: string | null;
   now: Date;
@@ -48,7 +50,7 @@ export type ExecutorContext = {
 };
 
 export type ExecutorResult =
-  | { status: "succeeded" }
+  | { status: "succeeded"; note?: string }
   | { status: "skipped"; reason: string };
 
 export const SUCCEEDED: ExecutorResult = { status: "succeeded" };

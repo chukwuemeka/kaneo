@@ -9,15 +9,21 @@ import {
 } from "../../utils/assert-assignable-user";
 import { withLockedTask } from "./with-locked-task";
 
-/** Adds a member to a task. Adding an existing member changes nothing. */
+/**
+ * Adds a member to a task and says whether anything changed. Adding an
+ * existing member changes nothing.
+ */
 async function addTaskMember({
   id,
   userId,
   currentUserId,
+  publish = true,
 }: {
   id: string;
   userId: string;
   currentUserId: string;
+  // Callers adding several people publish one refresh themselves.
+  publish?: boolean;
 }) {
   const {
     before: task,
@@ -69,7 +75,7 @@ async function addTaskMember({
     return true;
   });
 
-  if (added) {
+  if (added && publish) {
     await publishEvent("task.updated", {
       taskId: id,
       projectId: task.projectId,
@@ -79,6 +85,7 @@ async function addTaskMember({
       userId: currentUserId,
     });
   }
+  return { added, task, workspaceId };
 }
 
 export default addTaskMember;

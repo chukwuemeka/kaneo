@@ -3195,6 +3195,7 @@
 				"inProject": "in {{project}}",
 				"moveToProject": "move to another project",
 				"copyToProject": "copy to project",
+				"addMembers": "add members",
 				"firstColumnOfProject": "first column",
 				"addComment": "add a comment",
 				"logTime": "log time",

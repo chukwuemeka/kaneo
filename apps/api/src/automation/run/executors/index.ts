@@ -11,6 +11,7 @@ import { createLinkedTask } from "./create-linked-task";
 import { createSubtask } from "./create-subtask";
 import { logTime } from "./log-time";
 import { moveToColumn } from "./move-to-column";
+import { addMembers } from "./add-members";
 import { copyToProject } from "./copy-to-project";
 import { moveToProject } from "./move-to-project";
 import { notifyMembers } from "./notify-members";
@@ -35,6 +36,7 @@ const EXECUTORS: ExecutorMap = {
   move_to_column: moveToColumn,
   move_to_project: moveToProject,
   copy_to_project: copyToProject,
+  add_members: addMembers,
   set_assignee: setAssignee,
   unassign,
   set_priority: setPriority,

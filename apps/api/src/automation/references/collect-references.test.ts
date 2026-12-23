@@ -74,4 +74,13 @@ describe("collectReferences", () => {
     } as never);
     expect([...refs.projectIds]).toEqual(["proj-3"]);
   });
+
+  it("collects the users an add_members action names", () => {
+    const refs = collectReferences({
+      trigger: { kind: "manual_card" },
+      conditions: [],
+      actions: [{ type: "add_members", users: ["u1", "u2"], actor: true }],
+    } as never);
+    expect([...refs.userIds]).toEqual(["u1", "u2"]);
+  });
 });

@@ -3783,7 +3783,8 @@
 					"top": "At the top"
 				},
 				"copyToProject": "copy to another project",
-				"firstColumnOfProject": "first column"
+				"firstColumnOfProject": "first column",
+				"addMembers": "add members"
 			},
 			"builder": {
 				"actionType": "Action",

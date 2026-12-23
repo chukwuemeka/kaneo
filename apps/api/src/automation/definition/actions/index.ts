@@ -1,4 +1,5 @@
 import { z } from "../../../openapi";
+import { addMembersActionSchema } from "./add-members";
 import { addCommentActionSchema } from "./add-comment";
 import { addLabelActionSchema } from "./add-label";
 import { callWebhookActionSchema } from "./call-webhook";
@@ -35,6 +36,7 @@ export const actionSchemas = [
   createLinkedTaskActionSchema,
   moveToProjectActionSchema,
   copyToProjectActionSchema,
+  addMembersActionSchema,
   addCommentActionSchema,
   logTimeActionSchema,
   notifyMembersActionSchema,

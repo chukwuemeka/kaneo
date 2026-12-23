@@ -14,4 +14,6 @@ export type AutomationStepResult = {
   taskId?: string;
   status: "succeeded" | "failed" | "skipped";
   error?: string;
+  // Detail on a succeeded step, e.g. who an add_members step skipped.
+  note?: string;
 };

@@ -225,6 +225,7 @@ export async function runAutomation(
     workspaceId,
     actingUserId,
     runnerUserId,
+    triggeredByUserId,
     commentContent: input.trigger?.commentContent ?? null,
     now,
     vars: taskVariables(task, workspaceId, actorName),
@@ -262,7 +263,11 @@ export async function runAutomation(
             stepResults.push(
               result.status === "skipped"
                 ? { ...step, status: "skipped", error: result.reason }
-                : { ...step, status: "succeeded" },
+                : {
+                    ...step,
+                    status: "succeeded",
+                    ...(result.note ? { note: result.note } : {}),
+                  },
             );
           } catch (caught) {
             const error = stepErrorMessage(caught);
@@ -304,7 +309,12 @@ export async function runAutomation(
                   status: "skipped",
                   error: result.reason,
                 }
-              : { index, type: action.type, status: "succeeded" },
+              : {
+                  index,
+                  type: action.type,
+                  status: "succeeded",
+                  ...(result.note ? { note: result.note } : {}),
+                },
           );
         } catch (caught) {
           const error = stepErrorMessage(caught);

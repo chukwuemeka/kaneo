@@ -60,6 +60,22 @@ export const automationDefinitionSchema = z
           message: `${action.type} is not available for ${kind} automations.`,
         });
       }
+      if (action.type === "add_members") {
+        if (action.users.length === 0 && !action.actor && !action.originator) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["actions", index, "users"],
+            message: "Choose at least one member, the actor or the originator.",
+          });
+        }
+        if (action.actor && kind === "due_relative") {
+          ctx.addIssue({
+            code: "custom",
+            path: ["actions", index, "actor"],
+            message: "Due-date automations have no actor to add.",
+          });
+        }
+      }
       if (
         action.type === "set_assignee" &&
         action.assignee.kind === "actor" &&

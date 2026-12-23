@@ -82,6 +82,9 @@ export function collectReferences(
       case "set_custom_field":
         add(refs.fieldIds, action.fieldId);
         break;
+      case "add_members":
+        for (const id of action.users) add(refs.userIds, id);
+        break;
       case "set_assignee":
         if (action.assignee.kind === "user")
           add(refs.userIds, action.assignee.userId);

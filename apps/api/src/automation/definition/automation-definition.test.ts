@@ -261,4 +261,49 @@ describe("automationDefinitionSchema", () => {
       ).toBe(true);
     });
   });
+  describe("add_members", () => {
+    const manual = { kind: "manual_card" };
+
+    it("accepts users, actor or originator", () => {
+      for (const action of [
+        { users: ["u1"] },
+        { actor: true },
+        { originator: true },
+      ])
+        expect(
+          parse({
+            trigger: manual,
+            actions: [{ type: "add_members", ...action }],
+          }).success,
+        ).toBe(true);
+    });
+
+    it("requires at least one target", () => {
+      for (const action of [
+        {},
+        { users: [] },
+        { actor: false, originator: false },
+      ])
+        expect(
+          parse({
+            trigger: manual,
+            actions: [{ type: "add_members", ...action }],
+          }).success,
+        ).toBe(false);
+    });
+
+    it("rejects the actor on due-date rules but allows the originator", () => {
+      const trigger = { kind: "due_relative", offset: "-1d" };
+      expect(
+        parse({ trigger, actions: [{ type: "add_members", actor: true }] })
+          .success,
+      ).toBe(false);
+      expect(
+        parse({
+          trigger,
+          actions: [{ type: "add_members", originator: true }],
+        }).success,
+      ).toBe(true);
+    });
+  });
 });

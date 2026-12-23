@@ -1,10 +1,13 @@
 import { and, eq, inArray, not } from "drizzle-orm";
-import { schema } from "../database";
+import {
+  projectTable,
+  taskMemberTable,
+  taskTable,
+  workspaceUserTable,
+} from "../database/schema";
 import type { DbOrTx } from "./db-or-tx";
 import { filterUsersWithProjectAccess } from "./filter-users-with-project-access";
 import { projectAccessCondition } from "./project-access-condition";
-
-const { taskMemberTable, taskTable, projectTable, workspaceUserTable } = schema;
 
 /**
  * Drops the user's card memberships in the workspace's projects they can no

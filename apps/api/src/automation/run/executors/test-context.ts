@@ -32,6 +32,7 @@ export function executorContext(
     workspaceId: "workspace-1",
     actingUserId: "user-1",
     runnerUserId: "user-1",
+    triggeredByUserId: "user-1",
     commentContent: null,
     now: new Date("2026-11-10T12:00:00.000Z"),
     vars: {

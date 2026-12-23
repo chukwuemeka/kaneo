@@ -50,6 +50,7 @@ export const ACTION_KEYS: Record<ActionType, string> = {
   create_linked_task: `${NS}.actions.createLinkedTask`,
   move_to_project: `${NS}.actions.moveToProject`,
   copy_to_project: `${NS}.actions.copyToProject`,
+  add_members: `${NS}.actions.addMembers`,
   add_comment: `${NS}.actions.addComment`,
   log_time: `${NS}.actions.logTime`,
   notify_members: `${NS}.actions.notifyMembers`,
