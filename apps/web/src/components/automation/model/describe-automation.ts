@@ -246,6 +246,16 @@ export function describeAction(action: AutomationAction, ctx: DescribeContext) {
           ? ctx.t(`${NS}.actions.assignToActor`)
           : name(ctx, "member", action.assignee.userId)
       }`;
+    case "add_members": {
+      const who = list(ctx, [
+        ...action.users.map((id) => name(ctx, "member", id)),
+        ...(action.originator
+          ? [ctx.t(`${NS}.actions.recipients.originator`)]
+          : []),
+        ...(action.actor ? [ctx.t(`${NS}.actions.addMembersActor`)] : []),
+      ]);
+      return ctx.t(`${NS}.actions.addMembersSentence`, { who });
+    }
     case "set_priority":
       return `${label} ${priority(ctx, action.priority)}`;
     case "set_due_date":

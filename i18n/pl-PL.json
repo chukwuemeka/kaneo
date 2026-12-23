@@ -3784,7 +3784,10 @@
 				},
 				"copyToProject": "copy to another project",
 				"firstColumnOfProject": "first column",
-				"addMembers": "add members"
+				"addMembers": "add members",
+				"addMembersActor": "the person who triggered it",
+				"addMembersActorOption": "the person who triggered it",
+				"addMembersSentence": "add {{who}} as members"
 			},
 			"builder": {
 				"actionType": "Action",
@@ -3840,7 +3843,8 @@
 					"moveMustBeLast": "Moving to another project must be the last step",
 					"oneMoveOnly": "Only one step can move the task to another project",
 					"conditionNotAfterLeaving": "This can't be checked after the task has left the project",
-					"notAfterLeaving": "This step can't run after the task has left the project"
+					"notAfterLeaving": "This step can't run after the task has left the project",
+					"membersRequired": "Choose at least one member, the task creator or the person who triggered it"
 				},
 				"when": "When",
 				"moveIsLast": "No more steps can follow a move to another project",

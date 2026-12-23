@@ -29,6 +29,7 @@ const ACTION_KINDS: Partial<Record<AutomationAction["type"], ReferenceKind>> = {
   move_to_project: "project",
   copy_to_project: "project",
   set_assignee: "member",
+  add_members: "member",
   add_label: "label",
   remove_label: "label",
   set_custom_field: "field",

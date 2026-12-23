@@ -13,6 +13,7 @@ import { MemberPicker } from "@/components/automation/pickers/member-picker";
 import { ProjectPicker } from "@/components/automation/pickers/project-picker";
 import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { PriorityPicker } from "@/components/automation/pickers/priority-picker";
+import { AddMembersFields } from "./add-members-fields";
 import { DueDateActionFields } from "./due-date-action-fields";
 import { PlaceActionFields } from "./place-action-fields";
 import { RecipientsFields } from "./recipients-fields";
@@ -149,6 +150,15 @@ export function ActionInlineValue({
         </span>
       );
     }
+    case "add_members":
+      return (
+        <AddMembersFields
+          action={action}
+          hideActor={kind === "due_relative"}
+          onChange={onChange}
+          {...slot}
+        />
+      );
     case "set_priority":
       return (
         <PriorityPicker

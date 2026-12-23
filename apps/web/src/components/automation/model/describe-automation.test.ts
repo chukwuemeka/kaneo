@@ -58,6 +58,21 @@ describe("describeAutomation", () => {
     ).toContain("by title");
   });
 
+  it("describes who gets added as members", () => {
+    expect(
+      describeActions([
+        {
+          type: "add_members",
+          users: ["ada"],
+          originator: true,
+          actor: true,
+        },
+      ]),
+    ).toContain(
+      "Add Ada, the task creator, and the person who triggered it as members",
+    );
+  });
+
   it("reads an event rule as one sentence", () => {
     expect(
       describeAutomation(

@@ -3016,7 +3016,10 @@
 				},
 				"copyToProject": "copy to another project",
 				"firstColumnOfProject": "first column",
-				"addMembers": "add members"
+				"addMembers": "add members",
+				"addMembersActor": "the person who triggered it",
+				"addMembersActorOption": "the person who triggered it",
+				"addMembersSentence": "add {{who}} as members"
 			},
 			"builder": {
 				"actionType": "Action",
@@ -3075,7 +3078,8 @@
 					"recipientsRequired": "Choose at least one recipient",
 					"required": "Pick a value",
 					"textRequired": "Enter the text",
-					"urlInvalid": "Enter an http or https URL"
+					"urlInvalid": "Enter an http or https URL",
+					"membersRequired": "Choose at least one member, the task creator or the person who triggered it"
 				},
 				"when": "When"
 			},

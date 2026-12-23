@@ -36,6 +36,14 @@ describe("project change triggers", () => {
     );
   });
 
+  it("offers add_members to every rule kind", () => {
+    expect(ACTION_TYPES).toContain("add_members");
+    expect(actionTypesFor({ kind: "manual_card" })).toContain("add_members");
+    expect(actionTypesFor({ kind: "due_relative", offset: "-1d" })).toContain(
+      "add_members",
+    );
+  });
+
   it("offers place_in_column to every rule kind", () => {
     expect(ACTION_TYPES).toContain("place_in_column");
     expect(actionTypesFor({ kind: "event", event: "task.moved" })).toContain(

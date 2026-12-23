@@ -48,6 +48,20 @@ describe("validateDraft", () => {
     });
   });
 
+  it("requires an add_members target", () => {
+    const draft = newDraft("event");
+    draft.actions = [defaultAction("add_members")];
+    expect(validateDraft(draft)).toEqual({ "actions.0": "membersRequired" });
+    for (const target of [
+      { users: ["u1"] },
+      { users: [], actor: true },
+      { users: [], originator: true },
+    ]) {
+      draft.actions = [{ type: "add_members", ...target }];
+      expect(validateDraft(draft)).toEqual({});
+    }
+  });
+
   it("rejects an unreadable due offset", () => {
     const draft = newDraft("due_relative");
     draft.trigger = { kind: "due_relative", offset: "soon" };

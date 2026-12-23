@@ -73,6 +73,10 @@ function actionError(action: AutomationAction): string | null {
       return action.assignee.kind === "user" && isBlank(action.assignee.userId)
         ? "required"
         : null;
+    case "add_members":
+      return !action.users.length && !action.actor && !action.originator
+        ? "membersRequired"
+        : null;
     case "add_label":
     case "remove_label":
       return isBlank(action.labelId) ? "required" : null;

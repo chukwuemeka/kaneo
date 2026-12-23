@@ -77,6 +77,7 @@ export const ACTION_TYPES: ActionType[] = [
   "move_to_column",
   "set_assignee",
   "unassign",
+  "add_members",
   "set_priority",
   "set_due_date",
   "clear_due_date",
