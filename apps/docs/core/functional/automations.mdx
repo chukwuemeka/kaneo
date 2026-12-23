@@ -95,7 +95,21 @@ The [loop guard](#the-loop-guard) applies, so rules that keep moving a task back
 | `call_webhook` | Posts JSON to a URL |
 | `sort_column` | Sorts a column by due date, priority, creation date, or a number custom field (board buttons only) |
 
-Text fields accept `{{task.title}}`, `{{task.number}}`, `{{task.url}}`, and `{{actor.name}}`. Templates have no logic, and unknown placeholders are left as they are.
+Text fields accept these placeholders:
+
+| Placeholder | Becomes | When empty |
+| --- | --- | --- |
+| `{{task.title}}` | Task title | — |
+| `{{task.number}}` | Task number, e.g. `42` | Nothing |
+| `{{task.key}}` | Project key and number, e.g. `WEB-42` | Nothing |
+| `{{task.url}}` | Link to the task | — |
+| `{{task.status}}` | Name of the task's column | — |
+| `{{task.assignee}}` | Assignee's name | `Unassigned` |
+| `{{task.priority}}` | `Low`, `Medium`, `High`, `Urgent`, or `No priority` | — |
+| `{{task.dueDate}}` | Due date, e.g. `23 Dec 2026` (UTC) | `No due date` |
+| `{{actor.name}}` | Who triggered the automation | — |
+
+Values are read again before each action, so a comment after **Move to Done** shows the new status. Templates have no logic, and unknown placeholders are left as written. Use the **Insert** menu to add a placeholder at the cursor.
 
 ### Move to another project
 
