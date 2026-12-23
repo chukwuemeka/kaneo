@@ -308,3 +308,26 @@ describe("project change triggers", () => {
     ).toBe("When a task moves to Missing project, then unassign everyone");
   });
 });
+
+describe("copy_to_project sentence", () => {
+  const lookup: DescribeContext["lookup"] = (kind, id) =>
+    ({ project: { p1: "Website" }, targetColumn: { c1: "Backlog" } })[
+      kind as "project" | "targetColumn"
+    ]?.[id as "p1"];
+  const sentence = (action: { projectId: string; columnId?: string }) =>
+    describeAutomation(
+      {
+        trigger: { kind: "manual_card" },
+        conditions: [],
+        actions: [{ type: "copy_to_project", ...action }],
+      },
+      { ...ctx, lookup },
+    );
+
+  it("names the project, and the column when set", () => {
+    expect(sentence({ projectId: "p1" })).toBe("Copy to project Website");
+    expect(sentence({ projectId: "p1", columnId: "c1" })).toBe(
+      "Copy to project Website › Backlog",
+    );
+  });
+});

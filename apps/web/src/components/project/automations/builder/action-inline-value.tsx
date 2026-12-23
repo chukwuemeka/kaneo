@@ -80,6 +80,28 @@ export function ActionInlineValue({
           ) : null}
         </>
       );
+    case "copy_to_project":
+      return (
+        <>
+          <ProjectPicker
+            value={[action.projectId]}
+            onChange={([projectId = ""]) =>
+              onChange({ ...action, projectId, columnId: undefined })
+            }
+            {...slot}
+          />
+          {action.projectId ? (
+            <ColumnPicker
+              projectId={action.projectId}
+              emptyOption={t(`${NS}.actions.firstColumnOfProject`)}
+              value={[action.columnId ?? ""]}
+              onChange={([columnId]) =>
+                onChange({ ...action, columnId: columnId || undefined })
+              }
+            />
+          ) : null}
+        </>
+      );
     case "set_assignee": {
       // Due-date rules have no actor to assign.
       const actorOption =

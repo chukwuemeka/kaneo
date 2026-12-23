@@ -86,6 +86,7 @@ export const ACTION_TYPES: ActionType[] = [
   "create_subtask",
   "create_linked_task",
   "move_to_project",
+  "copy_to_project",
   "add_comment",
   "log_time",
   "notify_members",

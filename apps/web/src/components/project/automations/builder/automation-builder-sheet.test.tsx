@@ -369,6 +369,74 @@ describe("AutomationBuilderSheet", () => {
       );
     });
   });
+  describe("copy to project", () => {
+    const PROJECT = /^settings:automations\.references\.project/;
+    const COLUMN = /^settings:automations\.references\.column/;
+    const copyRule = (
+      actions: AutomationDraft["actions"],
+    ): AutomationDraft => ({
+      id: "a1",
+      name: "Copy",
+      trigger: { kind: "event", event: "task.created" },
+      conditions: [],
+      actions,
+    });
+    const pick = async (trigger: RegExp, option: string) => {
+      fireEvent.click(screen.getByRole("button", { name: trigger }));
+      fireEvent.click(await screen.findByRole("option", { name: option }));
+    };
+    const savedActions = () =>
+      (m.save.mock.calls[0] as [{ data: { actions: unknown[] } }])[0].data
+        .actions;
+
+    it("is offered, with a project picker and no column until a project is chosen", async () => {
+      open(copyRule([{ type: "unassign" }]));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "settings:automations.builder.addAction",
+        }),
+      );
+      fireEvent.click(
+        await screen.findByRole("option", {
+          name: "settings:automations.actions.copyToProject",
+        }),
+      );
+      expect(screen.getByRole("button", { name: PROJECT })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: COLUMN })).toBeNull();
+    });
+
+    it("saves the chosen project and column ids", async () => {
+      m.save.mockResolvedValue({});
+      open(copyRule([{ type: "copy_to_project", projectId: "" }]));
+      await pick(PROJECT, "Beta");
+      await pick(COLUMN, "Review");
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(savedActions()).toEqual([
+        { type: "copy_to_project", projectId: "p2", columnId: "c9" },
+      ]);
+    });
+
+    it("clears the column when the project changes", async () => {
+      m.save.mockResolvedValue({});
+      open(
+        copyRule([
+          { type: "copy_to_project", projectId: "p2", columnId: "c9" },
+        ]),
+      );
+      await pick(PROJECT, "Beta");
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(m.save).toHaveBeenCalled());
+      expect(savedActions()).toEqual([
+        { type: "copy_to_project", projectId: "p2" },
+      ]);
+    });
+
+    it("blocks saving without a project", () => {
+      open(copyRule([{ type: "copy_to_project", projectId: "" }]));
+      expect(saveButton().disabled).toBe(true);
+    });
+  });
   describe("linked task project", () => {
     const PROJECT = /^settings:automations.references.project/;
     const THIS = "settings:automations.actions.thisProject";

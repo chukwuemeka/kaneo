@@ -93,3 +93,28 @@ describe("project_changed references", () => {
     expect(kinds("p1")).toEqual(new Set(["project"]));
   });
 });
+
+describe("copy_to_project references", () => {
+  const trigger = { kind: "manual_card" } as const;
+
+  it("loads projects, and the destination's columns only for a column", () => {
+    expect(
+      referenceKinds({
+        trigger,
+        conditions: [],
+        actions: [{ type: "copy_to_project", projectId: "p1" }],
+      }),
+    ).toEqual(new Set(["project"]));
+    const withColumn = {
+      trigger,
+      conditions: [],
+      actions: [
+        { type: "copy_to_project" as const, projectId: "p1", columnId: "c1" },
+      ],
+    };
+    expect(referenceKinds(withColumn)).toEqual(
+      new Set(["project", "targetColumn"]),
+    );
+    expect(moveTargetProjectId(withColumn)).toBe("p1");
+  });
+});

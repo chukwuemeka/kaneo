@@ -29,6 +29,13 @@ describe("project change triggers", () => {
     );
   });
 
+  it("offers copy_to_project to every rule kind", () => {
+    expect(ACTION_TYPES).toContain("copy_to_project");
+    expect(actionTypesFor({ kind: "manual_card" })).toContain(
+      "copy_to_project",
+    );
+  });
+
   it("offers place_in_column to every rule kind", () => {
     expect(ACTION_TYPES).toContain("place_in_column");
     expect(actionTypesFor({ kind: "event", event: "task.moved" })).toContain(

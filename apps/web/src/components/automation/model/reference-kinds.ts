@@ -37,10 +37,17 @@ const ACTION_KINDS: Partial<Record<AutomationAction["type"], ReferenceKind>> = {
   post_to_channel: "channel",
 };
 
-// The project whose columns name a move's target column, if the sentence
-// shows one. At most one move is allowed per rule.
+// The project whose columns name a move or copy target column, if the
+// sentence shows one. At most one move is allowed per rule; with several
+// targets the first one's columns are the ones loaded.
 export function moveTargetProjectId(definition: Definition) {
   for (const action of definition.actions) {
+    if (
+      action.type === "copy_to_project" &&
+      action.columnId &&
+      action.projectId
+    )
+      return action.projectId;
     if (
       action.type === "move_to_project" &&
       action.targetColumnId &&

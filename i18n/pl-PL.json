@@ -3778,7 +3778,8 @@
 					"bottom": "At the bottom",
 					"top": "At the top"
 				},
-				"copyToProject": "copy to another project"
+				"copyToProject": "copy to another project",
+				"firstColumnOfProject": "first column"
 			},
 			"builder": {
 				"actionType": "Action",
