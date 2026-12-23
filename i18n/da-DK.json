@@ -96,7 +96,7 @@
 				"errorToast": "Projektet kunne ikke oprettes"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "KANEO",
+				"breadcrumbKaneo": "{{instanceName}}",
 				"title": "Opret et nyt arbejdsområde",
 				"description": "Opret et nyt arbejdsområde ved at give det et navn.",
 				"namePlaceholder": "Navn på arbejdsområde",
@@ -196,7 +196,7 @@
 				"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_": "Brug en permanent e-mailadresse. Engangsadresser kan ikke bruges til at oprette konti."
 			},
 			"instanceStatusError": "Kunne ikke få kontakt til serveren. Prøv igen om et øjeblik.",
-			"heading": "Log ind på Kaneo",
+			"heading": "Log ind på {{instanceName}}",
 			"submitPassword": "Log ind",
 			"invitation": {
 				"title": "{{inviterName}} har inviteret dig til {{workspaceName}}",
@@ -204,7 +204,7 @@
 				"description": "Log ind med den e-mail, der modtog invitationen. Du kommer med i arbejdsområdet med det samme."
 			},
 			"footer": {
-				"newHere": "Ny i Kaneo?",
+				"newHere": "Ny i {{instanceName}}?",
 				"createAccount": "Opret en konto",
 				"inviteOnly": "Konti her kræver en invitation. Bed en administrator om en invitation.",
 				"providerSignUp": "Ny her? Log ind med en af udbyderne ovenfor for at oprette en konto.",
@@ -262,7 +262,7 @@
 			"toggleMessage": "Har du allerede en konto?",
 			"toggleLink": "Log ind",
 			"instanceStatusError": "Kunne ikke få kontakt til serveren. Prøv igen om et øjeblik.",
-			"instanceAdminTitle": "Opsæt din Kaneo-instans",
+			"instanceAdminTitle": "Opsæt din {{instanceName}}-instans",
 			"instanceAdminSubtitle": "Denne konto bliver instansens administrator med fuld adgang.",
 			"heading": "Opret din konto",
 			"submitPassword": "Opret konto",
@@ -316,7 +316,7 @@
 				"acceptFailed": "Invitationen kunne ikke accepteres",
 				"acceptSuccess": "Invitationen er accepteret! Velkommen til holdet."
 			},
-			"description": "{{inviterName}} har inviteret dig til dette arbejdsområde i Kaneo.",
+			"description": "{{inviterName}} har inviteret dig til dette arbejdsområde i {{instanceName}}.",
 			"invitedBy": "Inviteret af",
 			"sentTo": "Sendt til",
 			"signedInAs": "Logget ind som",
@@ -324,7 +324,7 @@
 			"notNow": "Ikke nu",
 			"join": "Bliv medlem af arbejdsområdet",
 			"switchAccount": "Skift konto",
-			"goToKaneo": "Gå til Kaneo",
+			"goToKaneo": "Gå til {{instanceName}}",
 			"mismatch": {
 				"title": "Logget ind med en anden e-mail",
 				"description": "Denne invitation blev sendt til {{invitedEmail}}. Du er logget ind som {{email}}."
@@ -343,7 +343,7 @@
 			}
 		},
 		"onboarding": {
-			"pageTitle": "Velkommen til Kaneo",
+			"pageTitle": "Velkommen til {{instanceName}}",
 			"workspaceName": "Navn på arbejdsområde",
 			"workspaceNamePlaceholder": "f.eks. Acme ApS, Mit team",
 			"restrictedTitle": "Du skal have en invitation",
@@ -391,7 +391,7 @@
 				},
 				"invite": {
 					"title": "Invitér dit team",
-					"description": "Kaneo fungerer bedst, når alle er med. Åbn **Medlemmer** i sidepanelet for at invitere folk via e-mail."
+					"description": "{{instanceName}} fungerer bedst, når alle er med. Åbn **Medlemmer** i sidepanelet for at invitere folk via e-mail."
 				},
 				"integrations": {
 					"title": "Forbind GitHub, GitLab eller Gitea",
@@ -515,7 +515,7 @@
 		"device": {
 			"connect": {
 				"title": "Forbind en enhed",
-				"description": "Indtast koden, der vises i din terminal eller app, for at knytte den til din Kaneo-konto.",
+				"description": "Indtast koden, der vises i din terminal eller app, for at knytte den til din {{instanceName}}-konto.",
 				"label": "Enhedskode",
 				"submit": "Fortsæt",
 				"noCode": "Ingen kode endnu? Start login fra din app først.",
@@ -539,7 +539,7 @@
 				"title": "Anmodningen er afvist",
 				"description": "Intet blev forbundet. Du kan lukke denne fane."
 			},
-			"openApp": "Åbn Kaneo",
+			"openApp": "Åbn {{instanceName}}",
 			"missing": {
 				"title": "Ingen enhedskode",
 				"description": "Åbn denne side fra din enhed, eller indtast koden selv.",
@@ -580,10 +580,10 @@
 		"syncRules": {
 			"title": "Hvad synkroniseres",
 			"sharedHint": "Disse regler gælder for alle, der bruger dette projekt. At skjule avancerede indstillinger slår dem ikke fra.",
-			"outgoing": "Kaneo → repository",
-			"incoming": "Repository → Kaneo",
-			"outgoingHint": "Vælg, hvilke Kaneo-opgaver der kan synkroniseres. Mister en eksisterende opgave en matchende etiket, sættes synkroniseringen på pause i begge retninger.",
-			"incomingHint": "Vælg, hvilke issues der kan importeres eller oprette opgaver. Brug de præcise etiketnavne fra repositoriet. Eksisterende links følger reglen for Kaneo-opgaver.",
+			"outgoing": "{{instanceName}} → repository",
+			"incoming": "Repository → {{instanceName}}",
+			"outgoingHint": "Vælg, hvilke {{instanceName}}-opgaver der kan synkroniseres. Mister en eksisterende opgave en matchende etiket, sættes synkroniseringen på pause i begge retninger.",
+			"incomingHint": "Vælg, hvilke issues der kan importeres eller oprette opgaver. Brug de præcise etiketnavne fra repositoriet. Eksisterende links følger reglen for {{instanceName}}-opgaver.",
 			"all": "Alle opgaver og issues",
 			"filtered": "Kun matchende etiketter",
 			"any": "En af de valgte etiketter",
@@ -626,7 +626,7 @@
 			"closed": "Lukket",
 			"noDescription": "Ingen beskrivelse",
 			"useRepository": "Behold værdier fra repository",
-			"useKaneo": "Behold værdier fra Kaneo",
+			"useKaneo": "Behold værdier fra {{instanceName}}",
 			"exportPending": "Eksportér matchende opgaver",
 			"inactiveHint": "Denne integration er sat på pause. Ingen opgaver eksporteres, før den aktiveres igen.",
 			"allIssues": "Alle issues",
@@ -636,10 +636,10 @@
 			"issuesLabelled": "Issues med etiketten",
 			"joinAnd": "og",
 			"joinOr": "eller",
-			"kaneoToProvider": "Kaneo til {{provider}}",
+			"kaneoToProvider": "{{instanceName}} til {{provider}}",
 			"pausedSummary_one": "{{count}} opgave stoppede med at synkronisere, fordi den ikke længere matchede synkroniseringsreglerne.",
 			"pausedSummary_other": "{{count}} opgaver stoppede med at synkronisere, fordi de ikke længere matchede synkroniseringsreglerne.",
-			"providerToKaneo": "{{provider}} til Kaneo",
+			"providerToKaneo": "{{provider}} til {{instanceName}}",
 			"reviewPaused": "Gennemgå",
 			"tasksLabelled": "Opgaver med etiketten"
 		},
@@ -652,7 +652,7 @@
 		"apiKeys": "API-nøgler",
 		"adminUsers": {
 			"title": "Brugere",
-			"subtitle": "Alle med en konto på denne Kaneo-instans.",
+			"subtitle": "Alle med en konto på denne {{instanceName}}-instans.",
 			"directoryTitle": "Alle brugere",
 			"searchCount_one": "{{count}} matchende bruger",
 			"searchCount_other": "{{count}} matchende brugere",
@@ -814,7 +814,7 @@
 		},
 		"adminWorkspaces": {
 			"title": "Arbejdsområder",
-			"subtitle": "Alle arbejdsområder på denne Kaneo-instans, også dem, du ikke er medlem af.",
+			"subtitle": "Alle arbejdsområder på denne {{instanceName}}-instans, også dem, du ikke er medlem af.",
 			"directoryTitle": "Alle arbejdsområder",
 			"searchCount_one": "{{count}} matchende arbejdsområde",
 			"searchCount_other": "{{count}} matchende arbejdsområder",
@@ -1054,7 +1054,7 @@
 		"notificationsPage": {
 			"pageTitle": "Notifikationer",
 			"title": "Notifikationer",
-			"subtitle": "Hvad Kaneo giver dig besked om, og hvor du får beskeden.",
+			"subtitle": "Hvad {{instanceName}} giver dig besked om, og hvor du får beskeden.",
 			"statusConnected": "Forbundet",
 			"statusPaused": "Sat på pause",
 			"emailTitle": "E-mail",
@@ -1087,7 +1087,7 @@
 			"webhookUrlPlaceholder": "https://example.com/webhooks/kaneo",
 			"webhookSecretPlaceholder": "Valgfri delt secret",
 			"webhookSecretHintConfigured": "Der er allerede konfigureret en signing secret ({{masked}}). Indtast en ny for at erstatte den.",
-			"webhookSecretHintOptional": "Kaneo signerer forespørgslens indhold, når der er angivet en secret.",
+			"webhookSecretHintOptional": "{{instanceName}} signerer forespørgslens indhold, når der er angivet en secret.",
 			"connectWebhook": "Forbind webhook",
 			"eventPreferencesTitle": "Giv mig besked om",
 			"eventPreferencesDescription": "Du får ingen notifikationer om dine egne tildelinger, kommentarer, omtaler eller statusændringer.",
@@ -1133,7 +1133,7 @@
 			"reminderLeadTimeUnitDaysBefore_one": "dag før",
 			"reminderLeadTimeUnitDaysBefore_other": "dage før",
 			"channelsTitle": "Kanaler",
-			"channelsDescription": "For at få notifikationer uden for Kaneo skal du forbinde en kanal og konfigurere dine arbejdsområder nedenfor.",
+			"channelsDescription": "For at få notifikationer uden for {{instanceName}} skal du forbinde en kanal og konfigurere dine arbejdsområder nedenfor.",
 			"statusOn": "Til",
 			"emailToggleLabel": "Send notifikationer via e-mail",
 			"connect": "Forbind",
@@ -1148,9 +1148,9 @@
 			"disconnectDescription": "Notifikationer sendes ikke længere til {{channel}}, og de gemte indstillinger fjernes.",
 			"disconnecting": "Afbryder forbindelse...",
 			"workspacesTitle": "Arbejdsområder",
-			"workspacesDescription": "Vælg kanaler og gem en regel for hvert arbejdsområde for at få notifikationer uden for Kaneo.",
+			"workspacesDescription": "Vælg kanaler og gem en regel for hvert arbejdsområde for at få notifikationer uden for {{instanceName}}.",
 			"statusSending": "Sender",
-			"onlyInKaneo": "Kun i Kaneo",
+			"onlyInKaneo": "Kun i {{instanceName}}",
 			"projectCount_one": "{{count}} projekt",
 			"projectCount_other": "{{count}} projekter",
 			"ruleSummary": "{{channels}} · {{projects}}",
@@ -1169,12 +1169,12 @@
 			"save": "Gem",
 			"stopSending": "Stop afsendelse",
 			"stopSendingTitle": "Stop afsendelse fra {{workspaceName}}?",
-			"stopSendingDescription": "Notifikationer fra dette arbejdsområde vises kun i Kaneo.",
+			"stopSendingDescription": "Notifikationer fra dette arbejdsområde vises kun i {{instanceName}}.",
 			"stopping": "Stopper..."
 		},
 		"preferencesPage": {
 			"title": "Præferencer",
-			"subtitle": "Sådan ser Kaneo ud og fungerer for dig.",
+			"subtitle": "Sådan ser {{instanceName}} ud og fungerer for dig.",
 			"appearanceTitle": "Generelt",
 			"theme": "Tema",
 			"selectTheme": "Vælg et tema",
@@ -1218,7 +1218,7 @@
 		"developerPage": {
 			"pageTitle": "API-nøgler",
 			"title": "API-nøgler",
-			"subtitle": "Lad scripts, CLI'en og MCP-klienter bruge Kaneo som dig.",
+			"subtitle": "Lad scripts, CLI'en og MCP-klienter bruge {{instanceName}} som dig.",
 			"unnamedKey": "Unavngivet",
 			"newKey": "Ny nøgle",
 			"keysTitle": "Nøgler",
@@ -1599,7 +1599,7 @@
 		"workspaceImport": {
 			"pageTitle": "Importér",
 			"title": "Importér",
-			"subtitle": "Hent dine projekter fra et andet værktøj ind i {{workspace}}. Kaneo læser kun fra kilden.",
+			"subtitle": "Hent dine projekter fra et andet værktøj ind i {{workspace}}. {{instanceName}} læser kun fra kilden.",
 			"opensInNewTab": "(åbner i en ny fane)",
 			"retry": "Prøv igen",
 			"notAllowed": {
@@ -1666,7 +1666,7 @@
 			"connect": {
 				"title": "Importér fra {{source}}",
 				"sectionTitle": "Forbind",
-				"sectionDescription": "Kaneo læser kun fra {{source}}. Nøglen bruges til denne import og gemmes aldrig.",
+				"sectionDescription": "{{instanceName}} læser kun fra {{source}}. Nøglen bruges til denne import og gemmes aldrig.",
 				"cancel": "Annullér",
 				"continue": "Fortsæt",
 				"whereToFind": "Hvor finder jeg den",
@@ -1917,7 +1917,7 @@
 			"moving": "Flytter..."
 		},
 		"tangledIntegration": {
-			"instructions": "Vælg en spindle i Tangled, og opret derefter en signeret webhook med URL'en nedenfor. Kaneo-API'et skal være offentligt tilgængeligt uden omdirigeringer. Pull request-hændelser linkes ikke automatisk.",
+			"instructions": "Vælg en spindle i Tangled, og opret derefter en signeret webhook med URL'en nedenfor. {{instanceName}}-API'et skal være offentligt tilgængeligt uden omdirigeringer. Pull request-hændelser linkes ikke automatisk.",
 			"webhookUrl": "Webhook-URL",
 			"baseUrl": "Origin for Tangled read API",
 			"repositoryDid": "Repository-DID",
@@ -2115,11 +2115,11 @@
 				"removeError": "Kunne ikke fjerne GitHub-integrationen",
 				"issuesImported": "Issues er importeret",
 				"importError": "Kunne ikke importere issues",
-				"commentOnEnabled": "Kaneo kommenterer med et opgavelink på nye issues",
+				"commentOnEnabled": "{{instanceName}} kommenterer med et opgavelink på nye issues",
 				"commentOnDisabled": "Kommentarer med opgavelink på nye issues er slået fra",
 				"settingsUpdateError": "Kunne ikke opdatere GitHub-integrationen"
 			},
-			"commentTaskLinkTitle": "Kommentér et Kaneo-link på nye issues",
+			"commentTaskLinkTitle": "Kommentér et {{instanceName}}-link på nye issues",
 			"commentTaskLinkHint": "Så folk på GitHub kan hoppe til opgaven.",
 			"updatePermissions": "Opdatér tilladelser",
 			"installGithubApp": "Installér GitHub-app",
@@ -2156,13 +2156,13 @@
 				"removeError": "Kunne ikke fjerne Gitea-integrationen",
 				"issuesImported": "Issues er importeret",
 				"importError": "Kunne ikke importere issues",
-				"commentOnEnabled": "Kaneo kommenterer med et opgavelink på nye issues",
+				"commentOnEnabled": "{{instanceName}} kommenterer med et opgavelink på nye issues",
 				"commentOnDisabled": "Kommentarer med opgavelink på nye issues er slået fra",
 				"settingsUpdateError": "Kunne ikke opdatere Gitea-integrationen"
 			},
-			"commentTaskLinkTitle": "Kommentér et Kaneo-link på nye issues",
+			"commentTaskLinkTitle": "Kommentér et {{instanceName}}-link på nye issues",
 			"commentTaskLinkHint": "Så folk på Gitea kan hoppe til opgaven.",
-			"webhookHint": "Tilføj denne webhook i repositoryets indstillinger, så ændringer sendes tilbage til Kaneo.",
+			"webhookHint": "Tilføj denne webhook i repositoryets indstillinger, så ændringer sendes tilbage til {{instanceName}}.",
 			"baseUrlLabel": "Gitea-URL",
 			"tokenLabel": "Personligt adgangstoken",
 			"tokenPlaceholder": "Indsæt token",
@@ -2190,13 +2190,13 @@
 				"removeError": "Kunne ikke fjerne GitLab-integrationen",
 				"issuesImported": "Issues er importeret",
 				"importError": "Kunne ikke importere issues",
-				"commentOnEnabled": "Kaneo kommenterer med et opgavelink på issues, der oprettes i GitLab",
+				"commentOnEnabled": "{{instanceName}} kommenterer med et opgavelink på issues, der oprettes i GitLab",
 				"commentOnDisabled": "Kommentarer med opgavelink på issues, der oprettes i GitLab, er slået fra",
 				"settingsUpdateError": "Kunne ikke opdatere GitLab-integrationen"
 			},
-			"commentTaskLinkTitle": "Kommentér et Kaneo-link på issues, der oprettes i GitLab",
+			"commentTaskLinkTitle": "Kommentér et {{instanceName}}-link på issues, der oprettes i GitLab",
 			"commentTaskLinkHint": "Så folk på GitLab kan hoppe til opgaven.",
-			"webhookHint": "Tilføj denne webhook i projektets indstillinger, så ændringer sendes tilbage til Kaneo.",
+			"webhookHint": "Tilføj denne webhook i projektets indstillinger, så ændringer sendes tilbage til {{instanceName}}.",
 			"baseUrlLabel": "GitLab-URL",
 			"tokenTypeLabel": "Tokentype",
 			"tokenTypePrivate": "Personligt, projekt- eller gruppeadgangstoken",
@@ -2288,10 +2288,10 @@
 			},
 			"webhookLabel": "Endpoint-URL",
 			"webhookPlaceholder": "https://example.com/webhooks/kaneo",
-			"webhookHint": "Kaneo sender POST-anmodninger med en JSON-payload for hver aktiveret hændelse.",
+			"webhookHint": "{{instanceName}} sender POST-anmodninger med en JSON-payload for hver aktiveret hændelse.",
 			"secretLabel": "Signeringsnøgle",
 			"secretPlaceholder": "Delt secret",
-			"secretHint": "Kaneo signerer hver anmodning med den og sender digesten i headeren X-Kaneo-Signature.",
+			"secretHint": "{{instanceName}} signerer hver anmodning med den og sender digesten i headeren X-Kaneo-Signature.",
 			"secretHintConfigured": "Nuværende secret: {{secret}}. Indsæt en ny for at erstatte den.",
 			"eventsTitle": "Send når",
 			"events": {
@@ -2314,7 +2314,7 @@
 			"reminderLeadTimeBefore": "Send påmindelser",
 			"reminderLeadTimeAfter": "timer før en opgave forfalder",
 			"disconnectTitle": "Afbryd webhook?",
-			"disconnectDescription": "Kaneo stopper med at sende hændelser og fjerner det gemte endpoint og den gemte secret."
+			"disconnectDescription": "{{instanceName}} stopper med at sende hændelser og fjerner det gemte endpoint og den gemte secret."
 		},
 		"telegramIntegration": {
 			"validation": {
@@ -2412,7 +2412,7 @@
 		"securityPage": {
 			"pageTitle": "Sikkerhed",
 			"title": "Sikkerhed",
-			"subtitle": "Hvordan du logger ind på Kaneo.",
+			"subtitle": "Hvordan du logger ind på {{instanceName}}.",
 			"sectionTitle": "Log ind",
 			"currentPassword": "Nuværende adgangskode",
 			"newPassword": "Ny adgangskode",
@@ -2609,7 +2609,7 @@
 			"disconnect": "Afbryd forbindelse",
 			"disconnecting": "Afbryder…",
 			"disconnectTitle": "Afbryd {{provider}}?",
-			"disconnectDescription": "Kaneo stopper med at sende til {{provider}} og fjerner de gemte indstillinger.",
+			"disconnectDescription": "{{instanceName}} stopper med at sende til {{provider}} og fjerner de gemte indstillinger.",
 			"retry": "Prøv igen"
 		},
 		"codeHosting": {
@@ -4463,13 +4463,13 @@
 	"invitations": {
 		"email": {
 			"subject": "{{inviterName}} har inviteret dig til {{workspaceName}} på {{instanceName}}",
-			"preview": "Du er inviteret til {{workspaceName}} i Kaneo",
+			"preview": "Du er inviteret til {{workspaceName}} i {{instanceName}}",
 			"title": "Bliv medlem af {{workspaceName}}",
-			"subtitle": "{{inviterName}} ({{inviterEmail}}) har inviteret dig til at samarbejde i Kaneo.",
+			"subtitle": "{{inviterName}} ({{inviterEmail}}) har inviteret dig til at samarbejde i {{instanceName}}.",
 			"cta": "Acceptér invitation",
 			"sameEmail": "Du kan acceptere med den samme e-mail, som modtog denne besked.",
 			"ignore": "Hvis du ikke forventede denne e-mail, kan du roligt ignorere den.",
-			"footer": "Invitation til arbejdsområde i Kaneo",
+			"footer": "Invitation til arbejdsområde i {{instanceName}}",
 			"details": {
 				"title": "Detaljer om invitationen",
 				"sentTo": "Sendt til",

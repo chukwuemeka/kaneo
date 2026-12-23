@@ -637,6 +637,7 @@ export const auth = betterAuth({
         const inviteLink = `${process.env.KANEO_CLIENT_URL}/invitation/accept/${data.id}`;
         const locale = await getUserLocale(data.email);
         const copy = getWorkspaceInvitationEmailCopy(locale);
+        const { instanceName } = await getInstanceSettings();
 
         const result = await sendWorkspaceInvitationEmail(
           data.email,
@@ -655,6 +656,7 @@ export const auth = betterAuth({
             to: data.email,
             locale,
             role: getInvitationRoleLabel(locale, data.role),
+            instanceName,
             expiresAt: data.invitation.expiresAt,
             copy,
           },

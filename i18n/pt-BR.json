@@ -96,7 +96,7 @@
 				"errorToast": "Falha ao criar projeto"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "KANEO",
+				"breadcrumbKaneo": "{{instanceName}}",
 				"title": "Criar um novo espaço de trabalho",
 				"description": "Crie um novo espaço de trabalho fornecendo um nome para ele.",
 				"namePlaceholder": "Nome do espaço de trabalho",
@@ -196,7 +196,7 @@
 				"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_": "Use um endereço de e-mail permanente. Endereços temporários não podem criar contas."
 			},
 			"instanceStatusError": "Não foi possível acessar o servidor. Tente novamente em alguns instantes.",
-			"heading": "Entrar no Kaneo",
+			"heading": "Entrar no {{instanceName}}",
 			"submitPassword": "Entrar",
 			"invitation": {
 				"title": "{{inviterName}} convidou você para {{workspaceName}}",
@@ -204,7 +204,7 @@
 				"description": "Entre com o e-mail que recebeu o convite. Você entrará no espaço de trabalho logo em seguida."
 			},
 			"footer": {
-				"newHere": "Primeira vez no Kaneo?",
+				"newHere": "Primeira vez no {{instanceName}}?",
 				"createAccount": "Criar uma conta",
 				"inviteOnly": "Aqui, as contas são apenas por convite. Peça um convite a um administrador.",
 				"providerSignUp": "Primeira vez aqui? Entre com um dos provedores acima para criar uma conta.",
@@ -262,7 +262,7 @@
 			"toggleMessage": "Já tem uma conta?",
 			"toggleLink": "Entrar",
 			"instanceStatusError": "Não foi possível acessar o servidor. Tente novamente em alguns instantes.",
-			"instanceAdminTitle": "Configure sua instância do Kaneo",
+			"instanceAdminTitle": "Configure sua instância do {{instanceName}}",
 			"instanceAdminSubtitle": "Esta conta se torna o administrador da instância, com acesso total.",
 			"heading": "Crie sua conta",
 			"submitPassword": "Criar conta",
@@ -316,7 +316,7 @@
 				"acceptFailed": "Falha ao aceitar convite",
 				"acceptSuccess": "Convite aceito! Bem-vindo à equipe."
 			},
-			"description": "{{inviterName}} convidou você para este espaço de trabalho no Kaneo.",
+			"description": "{{inviterName}} convidou você para este espaço de trabalho no {{instanceName}}.",
 			"invitedBy": "Convite de",
 			"sentTo": "Enviado para",
 			"signedInAs": "Conectado como",
@@ -324,7 +324,7 @@
 			"notNow": "Agora não",
 			"join": "Entrar no espaço de trabalho",
 			"switchAccount": "Trocar de conta",
-			"goToKaneo": "Ir para o Kaneo",
+			"goToKaneo": "Ir para o {{instanceName}}",
 			"mismatch": {
 				"title": "Você entrou com outro e-mail",
 				"description": "Este convite foi enviado para {{invitedEmail}}. Você entrou como {{email}}."
@@ -343,7 +343,7 @@
 			}
 		},
 		"onboarding": {
-			"pageTitle": "Bem-vindo ao Kaneo",
+			"pageTitle": "Bem-vindo ao {{instanceName}}",
 			"workspaceName": "Nome do espaço de trabalho",
 			"workspaceNamePlaceholder": "ex.: Acme Inc, Minha Equipe",
 			"toast": {
@@ -392,7 +392,7 @@
 				},
 				"invite": {
 					"title": "Convide sua equipe",
-					"description": "O Kaneo funciona melhor com todo mundo junto. Abra **Membros** na barra lateral para convidar pessoas por e-mail."
+					"description": "O {{instanceName}} funciona melhor com todo mundo junto. Abra **Membros** na barra lateral para convidar pessoas por e-mail."
 				},
 				"integrations": {
 					"title": "Conecte GitHub, GitLab ou Gitea",
@@ -520,7 +520,7 @@
 		"device": {
 			"connect": {
 				"title": "Conectar um dispositivo",
-				"description": "Digite o código exibido no seu terminal ou app para vinculá-lo à sua conta do Kaneo.",
+				"description": "Digite o código exibido no seu terminal ou app para vinculá-lo à sua conta do {{instanceName}}.",
 				"label": "Código do dispositivo",
 				"submit": "Continuar",
 				"noCode": "Ainda não tem um código? Comece o login pelo seu app primeiro.",
@@ -554,7 +554,7 @@
 				"description": "Você voltará para cá logo em seguida para aprová-lo.",
 				"submit": "Entrar"
 			},
-			"openApp": "Open Kaneo"
+			"openApp": "Open {{instanceName}}"
 		},
 		"mcp": {
 			"authorize": {
@@ -627,7 +627,7 @@
 		"notificationsPage": {
 			"pageTitle": "Notificações",
 			"title": "Notificações",
-			"subtitle": "Sobre o que o Kaneo avisa você e onde você recebe os avisos.",
+			"subtitle": "Sobre o que o {{instanceName}} avisa você e onde você recebe os avisos.",
 			"statusConnected": "Conectado",
 			"statusPaused": "Pausado",
 			"emailTitle": "E-mail",
@@ -660,7 +660,7 @@
 			"webhookUrlPlaceholder": "https://exemplo.com/webhooks/kaneo",
 			"webhookSecretPlaceholder": "Segredo compartilhado opcional",
 			"webhookSecretHintConfigured": "Um segredo de assinatura já está configurado ({{masked}}). Digite um novo para substituí-lo.",
-			"webhookSecretHintOptional": "O Kaneo assina o corpo da requisição quando um segredo é definido.",
+			"webhookSecretHintOptional": "O {{instanceName}} assina o corpo da requisição quando um segredo é definido.",
 			"connectWebhook": "Conectar webhook",
 			"eventPreferencesTitle": "Notificar sobre",
 			"eventPreferencesDescription": "Você não receberá notificações sobre atribuições, comentários, menções ou mudanças de status que você fizer.",
@@ -698,7 +698,7 @@
 			"toastRuleRemovedGeneric": "Regra de notificação do espaço de trabalho removida",
 			"channelNotConnected": "Não conectado",
 			"channelOff": "Desativado",
-			"channelsDescription": "Para receber notificações fora do Kaneo, conecte um canal e configure seus espaços de trabalho abaixo.",
+			"channelsDescription": "Para receber notificações fora do {{instanceName}}, conecte um canal e configure seus espaços de trabalho abaixo.",
 			"channelsTitle": "Canais",
 			"configure": "Configurar",
 			"configureChannel": "Configurar {{channel}}",
@@ -714,7 +714,7 @@
 			"eventStatusChangesHint": "Quando uma das suas tarefas vai para outra coluna.",
 			"eventTaskAssignmentsHint": "Quando alguém atribui uma tarefa a você.",
 			"loadFailed": "Não foi possível carregar as configurações de notificação.",
-			"onlyInKaneo": "Só no Kaneo",
+			"onlyInKaneo": "Só no {{instanceName}}",
 			"optional": "Opcional",
 			"projectCount_many": "{{count}} projetos",
 			"projectCount_one": "{{count}} projeto",
@@ -743,14 +743,14 @@
 			"statusSending": "Enviando",
 			"stopping": "Parando...",
 			"stopSending": "Parar de enviar",
-			"stopSendingDescription": "As notificações deste espaço de trabalho só aparecerão no Kaneo.",
+			"stopSendingDescription": "As notificações deste espaço de trabalho só aparecerão no {{instanceName}}.",
 			"stopSendingTitle": "Parar de enviar de {{workspaceName}}?",
-			"workspacesDescription": "Para receber notificações fora do Kaneo, escolha os canais e salve uma regra para cada espaço de trabalho.",
+			"workspacesDescription": "Para receber notificações fora do {{instanceName}}, escolha os canais e salve uma regra para cada espaço de trabalho.",
 			"workspacesTitle": "Espaços de trabalho"
 		},
 		"preferencesPage": {
 			"title": "Preferências",
-			"subtitle": "Como o Kaneo aparece e funciona para você.",
+			"subtitle": "Como o {{instanceName}} aparece e funciona para você.",
 			"appearanceTitle": "Geral",
 			"theme": "Tema",
 			"selectTheme": "Selecione um tema",
@@ -794,7 +794,7 @@
 		"developerPage": {
 			"pageTitle": "Chaves de API",
 			"title": "Chaves de API",
-			"subtitle": "Permita que scripts, a CLI e clientes MCP usem o Kaneo como você.",
+			"subtitle": "Permita que scripts, a CLI e clientes MCP usem o {{instanceName}} como você.",
 			"unnamedKey": "Sem nome",
 			"emptyDescription": "Crie uma chave para usar a CLI, um cliente MCP ou seus próprios scripts.",
 			"emptyTitle": "Nenhuma chave de API ainda",
@@ -1287,11 +1287,11 @@
 				"removeError": "Falha ao remover a integração com o GitHub",
 				"issuesImported": "Issues importadas com sucesso",
 				"importError": "Falha ao importar issues",
-				"commentOnEnabled": "O Kaneo comentará com um link da tarefa em novas issues",
+				"commentOnEnabled": "O {{instanceName}} comentará com um link da tarefa em novas issues",
 				"commentOnDisabled": "Os comentários com link da tarefa em novas issues estão desativados",
 				"settingsUpdateError": "Falha ao atualizar a integração com o GitHub"
 			},
-			"commentTaskLinkTitle": "Comentar um link do Kaneo em novas issues",
+			"commentTaskLinkTitle": "Comentar um link do {{instanceName}} em novas issues",
 			"commentTaskLinkHint": "Para que as pessoas no GitHub possam ir direto para a tarefa.",
 			"updatePermissions": "Atualizar permissões",
 			"installGithubApp": "Instalar GitHub App",
@@ -1328,13 +1328,13 @@
 				"removeError": "Falha ao remover a integração com o Gitea",
 				"issuesImported": "Issues importadas com sucesso",
 				"importError": "Falha ao importar issues",
-				"commentOnEnabled": "O Kaneo comentará com um link da tarefa em novas issues",
+				"commentOnEnabled": "O {{instanceName}} comentará com um link da tarefa em novas issues",
 				"commentOnDisabled": "Os comentários com link da tarefa em novas issues estão desativados",
 				"settingsUpdateError": "Falha ao atualizar a integração com o Gitea"
 			},
-			"commentTaskLinkTitle": "Comentar um link do Kaneo em novas issues",
+			"commentTaskLinkTitle": "Comentar um link do {{instanceName}} em novas issues",
 			"commentTaskLinkHint": "Para que as pessoas no Gitea possam ir direto para a tarefa.",
-			"webhookHint": "Adicione este webhook nas configurações do repositório para que as alterações voltem ao Kaneo.",
+			"webhookHint": "Adicione este webhook nas configurações do repositório para que as alterações voltem ao {{instanceName}}.",
 			"baseUrlLabel": "URL do Gitea",
 			"tokenLabel": "Token de acesso pessoal",
 			"tokenPlaceholder": "Cole o token",
@@ -1399,10 +1399,10 @@
 			},
 			"webhookLabel": "URL do endpoint",
 			"webhookPlaceholder": "https://exemplo.com/webhooks/kaneo",
-			"webhookHint": "O Kaneo envia requisições POST com um payload JSON para cada evento ativado.",
+			"webhookHint": "O {{instanceName}} envia requisições POST com um payload JSON para cada evento ativado.",
 			"secretLabel": "Segredo de assinatura",
 			"secretPlaceholder": "Segredo compartilhado",
-			"secretHint": "O Kaneo assina cada requisição com ele e envia o resumo no cabeçalho X-Kaneo-Signature.",
+			"secretHint": "O {{instanceName}} assina cada requisição com ele e envia o resumo no cabeçalho X-Kaneo-Signature.",
 			"secretHintConfigured": "Segredo atual: {{secret}}. Cole um novo para substituí-lo.",
 			"eventsTitle": "Enviar quando",
 			"events": {
@@ -1422,7 +1422,7 @@
 			"reminderLeadTimeLabel": "Horas antes do vencimento de uma tarefa",
 			"connect": "Conectar webhook",
 			"activeTitle": "Enviando eventos",
-			"disconnectDescription": "O Kaneo deixa de enviar eventos e remove o endpoint e o segredo salvos.",
+			"disconnectDescription": "O {{instanceName}} deixa de enviar eventos e remove o endpoint e o segredo salvos.",
 			"disconnectTitle": "Desconectar webhook?",
 			"reminderLeadTimeAfter": "horas antes do vencimento de uma tarefa",
 			"reminderLeadTimeBefore": "Enviar lembretes"
@@ -1687,7 +1687,7 @@
 				"active": "Ativo",
 				"deactivated": "Desativado"
 			},
-			"subtitle": "Todas as pessoas com uma conta nesta instância do Kaneo.",
+			"subtitle": "Todas as pessoas com uma conta nesta instância do {{instanceName}}.",
 			"title": "Usuários",
 			"toast": {
 				"actionError": "Falha ao atualizar o status do usuário",
@@ -1784,7 +1784,7 @@
 			"sectionTitle": "Entrar",
 			"submit": "Alterar senha",
 			"submitting": "Alterando...",
-			"subtitle": "Como você entra no Kaneo.",
+			"subtitle": "Como você entra no {{instanceName}}.",
 			"title": "Segurança",
 			"updateError": "Falha ao atualizar a senha.",
 			"updateSuccess": "Senha atualizada.",
@@ -1813,14 +1813,14 @@
 			"browseModalHint": "Projetos dos quais seu token é membro.",
 			"browseNeedsCredentials": "Informe a URL do GitLab e um token para procurar.",
 			"commentTaskLinkHint": "Para que as pessoas no GitLab possam ir direto para a tarefa.",
-			"commentTaskLinkTitle": "Comentar um link do Kaneo em issues abertas no GitLab",
+			"commentTaskLinkTitle": "Comentar um link do {{instanceName}} em issues abertas no GitLab",
 			"importSectionHint": "Importe issues abertas e merge requests como tarefas.",
 			"openInGitlab": "Abrir {{project}} no GitLab",
 			"projectPathLabel": "Caminho do projeto",
 			"searchProjects": "Buscar projetos",
 			"toast": {
 				"commentOnDisabled": "Comentários de link de tarefa em issues abertas no GitLab estão desativados",
-				"commentOnEnabled": "Kaneo vai comentar com um link de tarefa em issues abertas no GitLab",
+				"commentOnEnabled": "{{instanceName}} vai comentar com um link de tarefa em issues abertas no GitLab",
 				"importError": "Failed to import issues",
 				"issuesImported": "Issues importadas com sucesso",
 				"removed": "Integração do GitLab removida",
@@ -1842,7 +1842,7 @@
 				"baseUrlRequired": "A URL base do GitLab é obrigatória",
 				"pathInvalid": "Digite o caminho completo, exemplo: grupo/projeto"
 			},
-			"webhookHint": "Adicione este webhook nas configurações do projeto para que as alterações voltem ao Kaneo.",
+			"webhookHint": "Adicione este webhook nas configurações do projeto para que as alterações voltem ao {{instanceName}}.",
 			"loadProjectsError": "Não foi possível carregar os projetos.",
 			"importPermissionHint": "A importação requer permissão para criar e atualizar tarefas.",
 			"browseEmpty": "Este token não é membro de nenhum projeto.",
@@ -2042,8 +2042,8 @@
 			"filtered": "Apenas etiquetas correspondentes",
 			"impact": "{{matching}} de {{total}} tarefas correspondem. {{create}} tarefas serão exportadas, {{pause}} links serão suspensos e {{review}} links precisam de revisão para continuar.",
 			"impactTitle": "O que vai mudar",
-			"incoming": "Repository → Kaneo",
-			"incomingHint": "Escolha quais issues podem ser importadas ou criadas. Use nomes exatos de etiquetas do repositório. Os links existentes seguem a regra de tarefa do Kaneo.",
+			"incoming": "Repository → {{instanceName}}",
+			"incomingHint": "Escolha quais issues podem ser importadas ou criadas. Use nomes exatos de etiquetas do repositório. Os links existentes seguem a regra de tarefa do {{instanceName}}.",
 			"loadError": "Não foi possível carregar as regras de sincronização.",
 			"loading": "Carregando regras de sincronização…",
 			"matchLabels": "Etiqueta correspondente",
@@ -2053,8 +2053,8 @@
 			"noDescription": "Sem descrição",
 			"noLabels": "Crie etiquetas do espaço de trabalho antes de configurar um filtro de tarefa.",
 			"open": "Abrir",
-			"outgoing": "Kaneo → repositório",
-			"outgoingHint": "Escolha quais tarefas do Kaneo podem sincronizar. Perder uma etiqueta correspondente suspende ambas as direções para uma tarefa existente.",
+			"outgoing": "{{instanceName}} → repositório",
+			"outgoingHint": "Escolha quais tarefas do {{instanceName}} podem sincronizar. Perder uma etiqueta correspondente suspende ambas as direções para uma tarefa existente.",
 			"paused": "Sincronização suspensa",
 			"pausedHint": "Registros e links são preservados. Tarefas que correspondem novamente precisam de revisão antes de a sincronização retomar.",
 			"preserveHint": "Suspender mantém ambos os registros e seus links. Retomar requer uma comparação; comentários históricos nunca são reproduzidos.",
@@ -2076,7 +2076,7 @@
 			"sharedHint": "Estas regras aplicam-se a todos os usuários que usam este projeto. Ocultar configurações avançadas não as desabilita.",
 			"title": "O que sincroniza",
 			"unavailableLabel": "Etiqueta indisponível",
-			"useKaneo": "Manter valores do Kaneo",
+			"useKaneo": "Manter valores do {{instanceName}}",
 			"useRepository": "Manter valores do repositório",
 			"exportPending": "Exportar tarefas correspondentes",
 			"inactiveHint": "Esta integração está suspensa. Nenhuma tarefa será exportada até que seja reativada.",
@@ -2089,11 +2089,11 @@
 			"issuesLabelled": "Issues com a etiqueta",
 			"joinAnd": "e",
 			"joinOr": "ou",
-			"kaneoToProvider": "Kaneo para {{provider}}",
+			"kaneoToProvider": "{{instanceName}} para {{provider}}",
 			"pausedSummary_many": "{{count}} tarefas pararam de sincronizar porque não correspondem mais às regras de sincronização.",
 			"pausedSummary_one": "{{count}} tarefa parou de sincronizar porque não corresponde mais às regras de sincronização.",
 			"pausedSummary_other": "{{count}} tarefas pararam de sincronizar porque não correspondem mais às regras de sincronização.",
-			"providerToKaneo": "{{provider}} para Kaneo",
+			"providerToKaneo": "{{provider}} para {{instanceName}}",
 			"reviewPaused": "Revisar",
 			"tasksLabelled": "Tarefas com a etiqueta"
 		},
@@ -2181,7 +2181,7 @@
 			"searchCount_other": "{{count}} espaços de trabalho correspondentes",
 			"searchLabel": "Buscar espaços de trabalho",
 			"searchPlaceholder": "Buscar por nome ou slug",
-			"subtitle": "Todos os espaços de trabalho desta instância do Kaneo, incluindo aqueles dos quais você não faz parte.",
+			"subtitle": "Todos os espaços de trabalho desta instância do {{instanceName}}, incluindo aqueles dos quais você não faz parte.",
 			"title": "Espaços de trabalho",
 			"toast": {
 				"added": "Membro adicionado",
@@ -2216,7 +2216,7 @@
 				"cancel": "Cancelar",
 				"continue": "Continuar",
 				"hideSecret": "Ocultar {{field}}",
-				"sectionDescription": "Kaneo só lê da fonte {{source}}. A chave é usada para esta importação e nunca é armazenada.",
+				"sectionDescription": "{{instanceName}} só lê da fonte {{source}}. A chave é usada para esta importação e nunca é armazenada.",
 				"sectionTitle": "Conectar",
 				"showSecret": "Mostrar {{field}}",
 				"title": "Importar de {{source}}",
@@ -2384,7 +2384,7 @@
 				"import": "Importar",
 				"label": "Passos de importação"
 			},
-			"subtitle": "Traga seus projetos de outra ferramenta para {{workspace}}. Kaneo só lê da fonte.",
+			"subtitle": "Traga seus projetos de outra ferramenta para {{workspace}}. {{instanceName}} só lê da fonte.",
 			"title": "Importar",
 			"toast": {
 				"failed": "Importação de {{source}} falhou",
@@ -2503,7 +2503,7 @@
 			"channelLabel": "Canal",
 			"channelPlaceholder": "#team-updates",
 			"disconnect": "Desconectar",
-			"disconnectDescription": "O Kaneo deixa de publicar no {{provider}} e remove as configurações salvas.",
+			"disconnectDescription": "O {{instanceName}} deixa de publicar no {{provider}} e remove as configurações salvas.",
 			"disconnecting": "Desconectando…",
 			"disconnectTitle": "Desconectar {{provider}}?",
 			"events": {
@@ -3353,7 +3353,7 @@
 			"connect": "Connect Tangled",
 			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
 			"disconnectTitle": "Disconnect Tangled?",
-			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The {{instanceName}} API must be publicly reachable without redirects. Pull request events are not linked automatically.",
 			"loadError": "Could not load the Tangled connection.",
 			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
 			"outcomeError": "Could not load the latest delivery result.",
@@ -4545,13 +4545,13 @@
 	"invitations": {
 		"email": {
 			"subject": "{{inviterName}} convidou você para participar de {{workspaceName}} no {{instanceName}}",
-			"preview": "Você foi convidado para {{workspaceName}} no Kaneo",
+			"preview": "Você foi convidado para {{workspaceName}} no {{instanceName}}",
 			"title": "Entrar em {{workspaceName}}",
-			"subtitle": "{{inviterName}} ({{inviterEmail}}) convidou você para colaborar no Kaneo.",
+			"subtitle": "{{inviterName}} ({{inviterEmail}}) convidou você para colaborar no {{instanceName}}.",
 			"cta": "Aceitar convite",
 			"sameEmail": "Você pode aceitar com o mesmo e-mail que recebeu esta mensagem.",
 			"ignore": "Se isso não era esperado, você pode ignorar este e-mail com segurança.",
-			"footer": "Convite para espaço de trabalho do Kaneo",
+			"footer": "Convite para espaço de trabalho do {{instanceName}}",
 			"details": {
 				"title": "Detalhes do convite",
 				"sentTo": "Enviado para",

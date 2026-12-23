@@ -96,7 +96,7 @@
 				"errorToast": "Proje oluşturulamadı"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "KANEO",
+				"breadcrumbKaneo": "{{instanceName}}",
 				"title": "Yeni çalışma alanı oluştur",
 				"description": "Çalışma alanınız için bir ad girerek yeni bir çalışma alanı oluşturun.",
 				"namePlaceholder": "Çalışma alanı adı",
@@ -196,7 +196,7 @@
 				"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_": "Kalıcı bir e-posta adresi kullanın. Geçici adreslerle hesap oluşturulamaz."
 			},
 			"instanceStatusError": "Sunucuya ulaşılamadı. Lütfen birazdan tekrar deneyin.",
-			"heading": "Kaneo'ya giriş yapın",
+			"heading": "{{instanceName}}'ya giriş yapın",
 			"submitPassword": "Giriş yap",
 			"invitation": {
 				"title": "{{inviterName}} sizi {{workspaceName}} çalışma alanına davet etti",
@@ -204,7 +204,7 @@
 				"description": "Davetin gönderildiği e-posta adresiyle giriş yapın. Hemen ardından çalışma alanına katılacaksınız."
 			},
 			"footer": {
-				"newHere": "Kaneo'da yeni misiniz?",
+				"newHere": "{{instanceName}}'da yeni misiniz?",
 				"createAccount": "Hesap oluştur",
 				"inviteOnly": "Burada hesaplar yalnızca davetle oluşturulur. Bir yöneticiden davet isteyin.",
 				"providerSignUp": "Yeni misiniz? Hesap oluşturmak için yukarıdaki sağlayıcılardan biriyle giriş yapın.",
@@ -262,7 +262,7 @@
 			"toggleMessage": "Zaten hesabınız var mı?",
 			"toggleLink": "Giriş yap",
 			"instanceStatusError": "Sunucuya ulaşılamadı. Lütfen birazdan tekrar deneyin.",
-			"instanceAdminTitle": "Kaneo örneğinizi kurun",
+			"instanceAdminTitle": "{{instanceName}} örneğinizi kurun",
 			"instanceAdminSubtitle": "Bu hesap, tam erişime sahip sunucu yöneticisi olur.",
 			"heading": "Hesabınızı oluşturun",
 			"submitPassword": "Hesap oluştur",
@@ -316,7 +316,7 @@
 				"acceptFailed": "Davet kabul edilemedi",
 				"acceptSuccess": "Davet kabul edildi! Aramıza hoş geldiniz."
 			},
-			"description": "{{inviterName}} sizi Kaneo'daki bu çalışma alanına davet etti.",
+			"description": "{{inviterName}} sizi {{instanceName}}'daki bu çalışma alanına davet etti.",
 			"invitedBy": "Davet eden",
 			"sentTo": "Gönderildiği adres",
 			"signedInAs": "Giriş yapılan hesap",
@@ -324,7 +324,7 @@
 			"notNow": "Şimdi değil",
 			"join": "Çalışma alanına katıl",
 			"switchAccount": "Hesap değiştir",
-			"goToKaneo": "Kaneo'ya git",
+			"goToKaneo": "{{instanceName}}'ya git",
 			"mismatch": {
 				"title": "Farklı bir e-postayla giriş yaptınız",
 				"description": "Bu davet {{invitedEmail}} adresine gönderildi. {{email}} hesabıyla giriş yaptınız."
@@ -343,7 +343,7 @@
 			}
 		},
 		"onboarding": {
-			"pageTitle": "Kaneo'ya Hoş Geldiniz",
+			"pageTitle": "{{instanceName}}'ya Hoş Geldiniz",
 			"workspaceName": "Çalışma alanı adı",
 			"workspaceNamePlaceholder": "örn. Acme Inc, Ekibim",
 			"toast": {
@@ -391,7 +391,7 @@
 				},
 				"invite": {
 					"title": "Ekibinizi davet edin",
-					"description": "Kaneo herkes dahil olduğunda en iyi şekilde çalışır. İnsanları e-postayla davet etmek için kenar çubuğunda **Üyeler** bölümünü açın."
+					"description": "{{instanceName}} herkes dahil olduğunda en iyi şekilde çalışır. İnsanları e-postayla davet etmek için kenar çubuğunda **Üyeler** bölümünü açın."
 				},
 				"integrations": {
 					"title": "GitHub, GitLab veya Gitea bağlayın",
@@ -515,7 +515,7 @@
 		"device": {
 			"connect": {
 				"title": "Cihaz bağlayın",
-				"description": "Kaneo hesabınıza bağlamak için terminalinizde veya uygulamanızda gösterilen kodu girin.",
+				"description": "{{instanceName}} hesabınıza bağlamak için terminalinizde veya uygulamanızda gösterilen kodu girin.",
 				"label": "Cihaz kodu",
 				"submit": "Devam et",
 				"noCode": "Henüz kodunuz yok mu? Önce uygulamanızdan giriş yapmaya başlayın.",
@@ -549,7 +549,7 @@
 				"description": "Onaylamak için hemen buraya geri döneceksiniz.",
 				"submit": "Giriş yap"
 			},
-			"openApp": "Kaneo'yu Aç"
+			"openApp": "{{instanceName}}'yu Aç"
 		},
 		"mcp": {
 			"authorize": {
@@ -622,7 +622,7 @@
 		"notificationsPage": {
 			"pageTitle": "Bildirimler",
 			"title": "Bildirimler",
-			"subtitle": "Kaneo'nun sizi neler hakkında bilgilendirdiği ve size nereden ulaştığı.",
+			"subtitle": "{{instanceName}}'nun sizi neler hakkında bilgilendirdiği ve size nereden ulaştığı.",
 			"statusConnected": "Bağlı",
 			"statusPaused": "Duraklatıldı",
 			"emailTitle": "E-posta",
@@ -655,7 +655,7 @@
 			"webhookUrlPlaceholder": "https://example.com/webhooks/kaneo",
 			"webhookSecretPlaceholder": "İsteğe bağlı paylaşılan gizli anahtar",
 			"webhookSecretHintConfigured": "Bir imzalama gizli anahtarı zaten yapılandırılmış ({{masked}}). Değiştirmek için yeni bir tane girin.",
-			"webhookSecretHintOptional": "Bir gizli anahtar ayarlandığında Kaneo istek gövdesini imzalar.",
+			"webhookSecretHintOptional": "Bir gizli anahtar ayarlandığında {{instanceName}} istek gövdesini imzalar.",
 			"connectWebhook": "Webhook bağla",
 			"allProjects": "Tüm projeler",
 			"noProjectsInWorkspace": "Bu çalışma alanında henüz proje yok.",
@@ -693,7 +693,7 @@
 			"saveEventPreferences": "Bildirim türlerini kaydet",
 			"channelNotConnected": "Bağlı değil",
 			"channelOff": "Kapalı",
-			"channelsDescription": "Kaneo dışında bildirim almak için bir kanal bağlayın ve aşağıdan çalışma alanlarınızı yapılandırın.",
+			"channelsDescription": "{{instanceName}} dışında bildirim almak için bir kanal bağlayın ve aşağıdan çalışma alanlarınızı yapılandırın.",
 			"channelsTitle": "Kanallar",
 			"configure": "Yapılandır",
 			"configureChannel": "{{channel}} yapılandır",
@@ -709,7 +709,7 @@
 			"eventStatusChangesHint": "Taleplerinizden biri başka bir sütuna taşındığında.",
 			"eventTaskAssignmentsHint": "Biri size bir talep atadığında.",
 			"loadFailed": "Bildirim ayarları yüklenemedi.",
-			"onlyInKaneo": "Yalnızca Kaneo'da",
+			"onlyInKaneo": "Yalnızca {{instanceName}}'da",
 			"optional": "İsteğe bağlı",
 			"projectCount_one": "{{count}} proje",
 			"projectCount_other": "{{count}} proje",
@@ -735,14 +735,14 @@
 			"statusSending": "Gönderiliyor",
 			"stopping": "Durduruluyor...",
 			"stopSending": "Göndermeyi durdur",
-			"stopSendingDescription": "Bu çalışma alanındaki bildirimler yalnızca Kaneo'da görünecek.",
+			"stopSendingDescription": "Bu çalışma alanındaki bildirimler yalnızca {{instanceName}}'da görünecek.",
 			"stopSendingTitle": "{{workspaceName}} için gönderim durdurulsun mu?",
-			"workspacesDescription": "Kaneo dışında bildirim almak için her çalışma alanı için kanalları seçip bir kural kaydedin.",
+			"workspacesDescription": "{{instanceName}} dışında bildirim almak için her çalışma alanı için kanalları seçip bir kural kaydedin.",
 			"workspacesTitle": "Çalışma alanları"
 		},
 		"preferencesPage": {
 			"title": "Tercihler",
-			"subtitle": "Kaneo'nun sizin için nasıl göründüğü ve çalıştığı.",
+			"subtitle": "{{instanceName}}'nun sizin için nasıl göründüğü ve çalıştığı.",
 			"appearanceTitle": "Genel",
 			"theme": "Tema",
 			"selectTheme": "Tema seçin",
@@ -786,7 +786,7 @@
 		"developerPage": {
 			"pageTitle": "API anahtarları",
 			"title": "API anahtarları",
-			"subtitle": "Betikler, CLI ve MCP istemcileri Kaneo'yu sizin adınıza kullanabilir.",
+			"subtitle": "Betikler, CLI ve MCP istemcileri {{instanceName}}'yu sizin adınıza kullanabilir.",
 			"unnamedKey": "Adsız",
 			"emptyDescription": "CLI, bir MCP istemcisi veya kendi betikleriniz için bir anahtar oluşturun.",
 			"emptyTitle": "Henüz API anahtarı yok",
@@ -1031,11 +1031,11 @@
 				"removeError": "GitHub entegrasyonu kaldırılamadı",
 				"issuesImported": "Sorunlar başarıyla içe aktarıldı",
 				"importError": "Sorunlar içe aktarılamadı",
-				"commentOnEnabled": "Kaneo yeni sorunlara talep bağlantısıyla yorum yapacak",
+				"commentOnEnabled": "{{instanceName}} yeni sorunlara talep bağlantısıyla yorum yapacak",
 				"commentOnDisabled": "Yeni sorunlardaki talep bağlantısı yorumları kapatıldı",
 				"settingsUpdateError": "GitHub entegrasyonu güncellenemedi"
 			},
-			"commentTaskLinkTitle": "Yeni sorunlara Kaneo bağlantısıyla yorum yap",
+			"commentTaskLinkTitle": "Yeni sorunlara {{instanceName}} bağlantısıyla yorum yap",
 			"commentTaskLinkHint": "Böylece GitHub kullanıcıları doğrudan talebe gidebilir.",
 			"updatePermissions": "İzinleri güncelle",
 			"installGithubApp": "GitHub Uygulamasını Kur",
@@ -1072,13 +1072,13 @@
 				"removeError": "Gitea entegrasyonu kaldırılamadı",
 				"issuesImported": "Sorunlar başarıyla içe aktarıldı",
 				"importError": "Sorunlar içe aktarılamadı",
-				"commentOnEnabled": "Kaneo yeni sorunlara talep bağlantısıyla yorum yapacak",
+				"commentOnEnabled": "{{instanceName}} yeni sorunlara talep bağlantısıyla yorum yapacak",
 				"commentOnDisabled": "Yeni sorunlardaki talep bağlantısı yorumları kapatıldı",
 				"settingsUpdateError": "Gitea entegrasyonu güncellenemedi"
 			},
-			"commentTaskLinkTitle": "Yeni sorunlara Kaneo bağlantısıyla yorum yap",
+			"commentTaskLinkTitle": "Yeni sorunlara {{instanceName}} bağlantısıyla yorum yap",
 			"commentTaskLinkHint": "Böylece Gitea kullanıcıları doğrudan talebe gidebilir.",
-			"webhookHint": "Değişikliklerin Kaneo'ya yansıması için bu webhook'u depo ayarlarına ekleyin.",
+			"webhookHint": "Değişikliklerin {{instanceName}}'ya yansıması için bu webhook'u depo ayarlarına ekleyin.",
 			"baseUrlLabel": "Gitea URL'si",
 			"tokenLabel": "Kişisel erişim belirteci",
 			"tokenPlaceholder": "Belirteci yapıştır",
@@ -1143,10 +1143,10 @@
 			},
 			"webhookLabel": "Uç nokta URL'si",
 			"webhookPlaceholder": "https://example.com/webhooks/kaneo",
-			"webhookHint": "Kaneo, etkinleştirilen her olay için JSON yükü ile POST istekleri gönderir.",
+			"webhookHint": "{{instanceName}}, etkinleştirilen her olay için JSON yükü ile POST istekleri gönderir.",
 			"secretLabel": "İmzalama gizli anahtarı",
 			"secretPlaceholder": "Paylaşılan gizli anahtar",
-			"secretHint": "Kaneo her isteği bununla imzalar ve özeti X-Kaneo-Signature başlığında gönderir.",
+			"secretHint": "{{instanceName}} her isteği bununla imzalar ve özeti X-Kaneo-Signature başlığında gönderir.",
 			"secretHintConfigured": "Mevcut gizli anahtar: {{secret}}. Değiştirmek için yenisini yapıştırın.",
 			"eventsTitle": "Şu durumlarda gönder",
 			"events": {
@@ -1166,7 +1166,7 @@
 			"connect": "Webhook bağla",
 			"reminderLeadTimeLabel": "Talebin bitiş tarihinden kaç saat önce",
 			"activeTitle": "Olaylar gönderiliyor",
-			"disconnectDescription": "Kaneo olay göndermeyi durdurur ve kayıtlı uç noktayı ve gizli anahtarı kaldırır.",
+			"disconnectDescription": "{{instanceName}} olay göndermeyi durdurur ve kayıtlı uç noktayı ve gizli anahtarı kaldırır.",
 			"disconnectTitle": "Webhook bağlantısı kesilsin mi?",
 			"reminderLeadTimeAfter": "saat önce gönder",
 			"reminderLeadTimeBefore": "Hatırlatmaları talebin bitiş tarihinden"
@@ -1677,7 +1677,7 @@
 				"active": "Etkin",
 				"deactivated": "Devre dışı"
 			},
-			"subtitle": "Bu Kaneo örneğinde hesabı olan herkes.",
+			"subtitle": "Bu {{instanceName}} örneğinde hesabı olan herkes.",
 			"title": "Kullanıcılar",
 			"toast": {
 				"actionError": "Kullanıcı durumu güncellenemedi",
@@ -1774,7 +1774,7 @@
 			"sectionTitle": "Oturum açma",
 			"submit": "Parolayı değiştir",
 			"submitting": "Değiştiriliyor...",
-			"subtitle": "Kaneo'da nasıl oturum açtığınız.",
+			"subtitle": "{{instanceName}}'da nasıl oturum açtığınız.",
 			"title": "Güvenlik",
 			"updateError": "Şifre güncellenemedi.",
 			"updateSuccess": "Şifre güncellendi.",
@@ -1803,14 +1803,14 @@
 			"browseModalHint": "Belirtecinizin üyesi olduğu projeler.",
 			"browseNeedsCredentials": "Göz atmak için GitLab URL'sini ve bir belirteç girin.",
 			"commentTaskLinkHint": "Böylece GitLab kullanıcıları doğrudan talebe gidebilir.",
-			"commentTaskLinkTitle": "GitLab'da açılan sorunlara Kaneo bağlantısıyla yorum yap",
+			"commentTaskLinkTitle": "GitLab'da açılan sorunlara {{instanceName}} bağlantısıyla yorum yap",
 			"importSectionHint": "Açık sorunları ve merge request'leri talep olarak içe aktarın.",
 			"openInGitlab": "{{project}} projesini GitLab'da aç",
 			"projectPathLabel": "Proje yolu",
 			"searchProjects": "Proje ara",
 			"toast": {
 				"commentOnDisabled": "GitLab'da açılan sorunlara talep bağlantısı yorumları kapatıldı",
-				"commentOnEnabled": "Kaneo, GitLab'da açılan sorunlara talep bağlantısıyla yorum yapacak",
+				"commentOnEnabled": "{{instanceName}}, GitLab'da açılan sorunlara talep bağlantısıyla yorum yapacak",
 				"importError": "Sorunlar içe aktarılamadı",
 				"issuesImported": "Sorunlar başarıyla içe aktarıldı",
 				"removed": "GitLab entegrasyonu kaldırıldı",
@@ -1832,7 +1832,7 @@
 				"baseUrlRequired": "GitLab temel URL'si gereklidir",
 				"pathInvalid": "Tam yolu girin, örn. grup/proje"
 			},
-			"webhookHint": "Değişikliklerin Kaneo'ya yansıması için bu webhook'u proje ayarlarına ekleyin.",
+			"webhookHint": "Değişikliklerin {{instanceName}}'ya yansıması için bu webhook'u proje ayarlarına ekleyin.",
 			"loadProjectsError": "Projeler yüklenemedi.",
 			"importPermissionHint": "İçe aktarma için talep oluşturma ve güncelleme izni gerekir.",
 			"browseEmpty": "Bu belirteç hiçbir projenin üyesi değil.",
@@ -2029,8 +2029,8 @@
 			"filtered": "Yalnızca eşleşen etiketler",
 			"impact": "Eşleşen talepler: {{matching}} / {{total}} · Yeni dışa aktarmalar: {{create}} · Duraklatılacak bağlantılar: {{pause}} · İncelenecek bağlantılar: {{review}}",
 			"impactTitle": "Neler değişecek",
-			"incoming": "Depo → Kaneo",
-			"incomingHint": "Hangi sorunların içe aktarılabileceğini veya talep oluşturabileceğini seçin. Tam depo etiket adlarını kullanın. Mevcut bağlantılar Kaneo talep kuralını izler.",
+			"incoming": "Depo → {{instanceName}}",
+			"incomingHint": "Hangi sorunların içe aktarılabileceğini veya talep oluşturabileceğini seçin. Tam depo etiket adlarını kullanın. Mevcut bağlantılar {{instanceName}} talep kuralını izler.",
 			"loadError": "Senkronizasyon kuralları yüklenemedi.",
 			"loading": "Senkronizasyon kuralları yükleniyor…",
 			"matchLabels": "Etiket eşleştirme",
@@ -2040,8 +2040,8 @@
 			"noDescription": "Açıklama yok",
 			"noLabels": "Talep filtresi yapılandırmadan önce çalışma alanı etiketleri oluşturun.",
 			"open": "Açık",
-			"outgoing": "Kaneo → depo",
-			"outgoingHint": "Hangi Kaneo taleplerinin senkronize edileceğini seçin. Eşleşen bir etiketin kaldırılması, mevcut bir talep için her iki yönü de duraklatır.",
+			"outgoing": "{{instanceName}} → depo",
+			"outgoingHint": "Hangi {{instanceName}} taleplerinin senkronize edileceğini seçin. Eşleşen bir etiketin kaldırılması, mevcut bir talep için her iki yönü de duraklatır.",
 			"paused": "Senkronizasyon duraklatıldı",
 			"pausedHint": "Kayıtlar ve bağlantılar korunur. Yeniden eşleşen taleplerin senkronizasyona devam etmesi için inceleme gerekir.",
 			"preserveHint": "Duraklatmak hem kayıtları hem de aralarındaki bağlantıyı korur. Devam etmek için karşılaştırma gerekir; geçmiş yorumlar yeniden oynatılmaz.",
@@ -2063,7 +2063,7 @@
 			"sharedHint": "Bu kurallar bu projeyi kullanan herkes için geçerlidir. Gelişmiş ayarları gizlemek bunları devre dışı bırakmaz.",
 			"title": "Neler senkronize edilir",
 			"unavailableLabel": "Kullanılamayan etiket",
-			"useKaneo": "Kaneo değerlerini koru",
+			"useKaneo": "{{instanceName}} değerlerini koru",
 			"useRepository": "Depo değerlerini koru",
 			"exportPending": "Eşleşen talepleri dışa aktar",
 			"inactiveHint": "Bu entegrasyon duraklatıldı. Yeniden etkinleştirilene kadar hiçbir talep dışa aktarılmayacak.",
@@ -2076,10 +2076,10 @@
 			"issuesLabelled": "Şu etiketlere sahip sorunlar",
 			"joinAnd": "ve",
 			"joinOr": "veya",
-			"kaneoToProvider": "Kaneo → {{provider}}",
+			"kaneoToProvider": "{{instanceName}} → {{provider}}",
 			"pausedSummary_one": "{{count}} talep, artık senkronizasyon kurallarıyla eşleşmediği için senkronize edilmiyor.",
 			"pausedSummary_other": "{{count}} talep, artık senkronizasyon kurallarıyla eşleşmediği için senkronize edilmiyor.",
-			"providerToKaneo": "{{provider}} → Kaneo",
+			"providerToKaneo": "{{provider}} → {{instanceName}}",
 			"reviewPaused": "İncele",
 			"tasksLabelled": "Şu etiketlere sahip talepler"
 		},
@@ -2165,7 +2165,7 @@
 			"searchCount_other": "{{count}} eşleşen çalışma alanı",
 			"searchLabel": "Çalışma alanlarında ara",
 			"searchPlaceholder": "Ad veya slug ile ara",
-			"subtitle": "Üyesi olmadıklarınız dahil, bu Kaneo örneğindeki tüm çalışma alanları.",
+			"subtitle": "Üyesi olmadıklarınız dahil, bu {{instanceName}} örneğindeki tüm çalışma alanları.",
 			"title": "Çalışma alanları",
 			"toast": {
 				"added": "Üye eklendi",
@@ -2200,7 +2200,7 @@
 				"cancel": "İptal",
 				"continue": "Devam et",
 				"hideSecret": "{{field}} gizle",
-				"sectionDescription": "Kaneo {{source}} kaynağından yalnızca okuma yapar. Anahtar bu içe aktarma için kullanılır ve asla saklanmaz.",
+				"sectionDescription": "{{instanceName}} {{source}} kaynağından yalnızca okuma yapar. Anahtar bu içe aktarma için kullanılır ve asla saklanmaz.",
 				"sectionTitle": "Bağlan",
 				"showSecret": "{{field}} göster",
 				"title": "{{source}} üzerinden içe aktar",
@@ -2360,7 +2360,7 @@
 				"import": "İçe aktar",
 				"label": "İçe aktarma adımları"
 			},
-			"subtitle": "Başka bir araçtaki projelerinizi {{workspace}} çalışma alanına aktarın. Kaneo kaynaktan yalnızca okuma yapar.",
+			"subtitle": "Başka bir araçtaki projelerinizi {{workspace}} çalışma alanına aktarın. {{instanceName}} kaynaktan yalnızca okuma yapar.",
 			"title": "İçe aktar",
 			"toast": {
 				"failed": "{{source}} içe aktarması başarısız oldu",
@@ -2461,7 +2461,7 @@
 			"channelLabel": "Kanal",
 			"channelPlaceholder": "#ekip-guncellemeleri",
 			"disconnect": "Bağlantıyı kes",
-			"disconnectDescription": "Kaneo, {{provider}} üzerinde paylaşımı durdurur ve kayıtlı ayarları kaldırır.",
+			"disconnectDescription": "{{instanceName}}, {{provider}} üzerinde paylaşımı durdurur ve kayıtlı ayarları kaldırır.",
 			"disconnecting": "Bağlantı kesiliyor…",
 			"disconnectTitle": "{{provider}} bağlantısı kesilsin mi?",
 			"events": {
@@ -2912,7 +2912,7 @@
 			"connect": "Tangled bağla",
 			"disconnectDescription": "Bu işlem bağlantıyı ve yönetilen bağlantıları kaldırır. Manuel bağlantılar ve talepler kalır.",
 			"disconnectTitle": "Tangled bağlantısı kesilsin mi?",
-			"instructions": "Tangled'da bir spindle seçin, ardından aşağıdaki URL ile imzalı bir webhook oluşturun. Kaneo API'si yönlendirme olmadan herkese açık erişilebilir olmalıdır. Pull request olayları otomatik olarak bağlanmaz.",
+			"instructions": "Tangled'da bir spindle seçin, ardından aşağıdaki URL ile imzalı bir webhook oluşturun. {{instanceName}} API'si yönlendirme olmadan herkese açık erişilebilir olmalıdır. Pull request olayları otomatik olarak bağlanmaz.",
 			"loadError": "Tangled bağlantısı yüklenemedi.",
 			"outcomeEmpty": "Henüz işlenmiş bir Tangled teslimi yok.",
 			"outcomeError": "Son teslim sonucu yüklenemedi.",
@@ -4481,13 +4481,13 @@
 		},
 		"email": {
 			"subject": "{{inviterName}}, sizi {{instanceName}}'da {{workspaceName}} çalışma alanına davet etti",
-			"preview": "Kaneo'da {{workspaceName}} çalışma alanına davet edildiniz",
+			"preview": "{{instanceName}}'da {{workspaceName}} çalışma alanına davet edildiniz",
 			"title": "{{workspaceName}} çalışma alanına katılın",
-			"subtitle": "{{inviterName}} ({{inviterEmail}}) sizi Kaneo'da birlikte çalışmaya davet etti.",
+			"subtitle": "{{inviterName}} ({{inviterEmail}}) sizi {{instanceName}}'da birlikte çalışmaya davet etti.",
 			"cta": "Daveti kabul et",
 			"sameEmail": "Daveti, bu mesajı alan e-posta adresiyle kabul edebilirsiniz.",
 			"ignore": "Bu davet beklenmedikse bu e-postayı güvenle yok sayabilirsiniz.",
-			"footer": "Kaneo çalışma alanı daveti",
+			"footer": "{{instanceName}} çalışma alanı daveti",
 			"details": {
 				"title": "Davet ayrıntıları",
 				"sentTo": "Gönderilen adres",

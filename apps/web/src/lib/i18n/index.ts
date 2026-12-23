@@ -8,6 +8,7 @@ import {
 import i18n from "i18next";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { initReactI18next } from "react-i18next";
+import { DEFAULT_I18N_VARIABLES } from "./instance-name-variable";
 
 function getLanguageCode(locale: string) {
   return locale.toLowerCase().split("-")[0];
@@ -142,6 +143,7 @@ void i18n
     defaultNS: "common",
     interpolation: {
       escapeValue: false,
+      defaultVariables: { ...DEFAULT_I18N_VARIABLES },
     },
   })
   .then(() => preloadNamespaces(initialLocale));

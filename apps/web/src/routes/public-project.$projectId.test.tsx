@@ -28,6 +28,9 @@ vi.mock("@/components/public-project/project-description", () => ({
   PublicProjectDescription: () => null,
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
+vi.mock("@/hooks/use-branding", () => ({
+  default: () => ({ hidePoweredBy: false }),
+}));
 vi.mock("@/components/public-project/kanban-view", () => ({
   PublicKanbanView: ({
     project,

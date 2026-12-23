@@ -118,4 +118,20 @@ describe("WorkspaceInvitationEmail default copy", () => {
     expect(html).toContain("Membre");
     expect(html).toContain("13 oct. 2026");
   });
+
+  it("uses the instance name in the copy", async () => {
+    const html = await render(
+      createElement(WorkspaceInvitationEmail, {
+        workspaceName: "Acme Inc",
+        inviterName: "John Doe",
+        inviterEmail: "john@acme.com",
+        invitationLink: "https://kaneo.app/invite/abc123",
+        to: "invitee@example.com",
+        instanceName: "Acme Tasks",
+      }),
+    );
+
+    expect(html).toContain("Acme Tasks workspace invitation");
+    expect(html).not.toContain("{{instanceName}}");
+  });
 });

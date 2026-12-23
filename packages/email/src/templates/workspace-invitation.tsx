@@ -24,6 +24,7 @@ export type WorkspaceInvitationEmailProps = {
   role?: string;
   expiresAt?: DateInput;
   instance?: string;
+  instanceName?: string;
   copy?: WorkspaceInvitationEmailCopy;
 };
 
@@ -48,14 +49,14 @@ export type WorkspaceInvitationEmailCopy = {
 const DEFAULT_COPY: WorkspaceInvitationEmailCopy = {
   subject:
     "{{inviterName}} invited you to join {{workspaceName}} on {{instanceName}}",
-  preview: "You're invited to {{workspaceName}} on Kaneo",
+  preview: "You're invited to {{workspaceName}} on {{instanceName}}",
   title: "Join {{workspaceName}}",
   subtitle:
-    "{{inviterName}} ({{inviterEmail}}) invited you to collaborate in Kaneo.",
+    "{{inviterName}} ({{inviterEmail}}) invited you to collaborate in {{instanceName}}.",
   cta: "Accept invitation",
   sameEmail: "You can accept with the same email that received this message.",
   ignore: "If this wasn't expected, you can safely ignore this email.",
-  footer: "Kaneo workspace invitation",
+  footer: "{{instanceName}} workspace invitation",
   details: {
     title: "Invitation details",
     sentTo: "Sent to",
@@ -81,9 +82,10 @@ const WorkspaceInvitationEmail = ({
   role,
   expiresAt,
   instance,
+  instanceName = "Kaneo",
   copy = DEFAULT_COPY,
 }: WorkspaceInvitationEmailProps) => {
-  const values = { workspaceName, inviterName, inviterEmail };
+  const values = { workspaceName, inviterName, inviterEmail, instanceName };
   const lang = locale ?? "en";
   const details = copy.details;
   const detailRows = details
@@ -124,7 +126,7 @@ const WorkspaceInvitationEmail = ({
       ) : null}
       <EmailNote>{copy.ignore}</EmailNote>
       <EmailFooter
-        title={copy.footer}
+        title={interpolate(copy.footer, values)}
         links={footerLinks(resolveEmailLocale(locale))}
       />
     </EmailShell>
