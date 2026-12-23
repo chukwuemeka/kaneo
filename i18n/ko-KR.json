@@ -4070,7 +4070,18 @@
 		},
 		"kanban": {
 			"addTask": "작업 추가",
-			"automaticallySortedHint": "{{sort}} 기준으로 자동 정렬됨"
+			"automaticallySortedHint": "{{sort}} 기준으로 자동 정렬됨",
+			"sort": {
+				"dueLatest": "Due date (latest first)",
+				"dueSoonest": "Due date (soonest first)",
+				"error": "Could not sort this list. Please try again.",
+				"label": "Sort by",
+				"nameAsc": "Name (A→Z)",
+				"newest": "Newest created",
+				"oldest": "Oldest created",
+				"priorityHighest": "Priority (highest first)",
+				"viewSortNote": "The list order is saved, but your current view sort is overriding it on screen."
+			}
 		},
 		"pr": {
 			"merged": "병합됨",

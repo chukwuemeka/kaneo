@@ -16,7 +16,10 @@ import {
 import type { ProjectWithTasks } from "@/types/project";
 import Column from "./index";
 
-const mocks = vi.hoisted(() => ({ canCreate: vi.fn(() => true) }));
+const mocks = vi.hoisted(() => ({
+  canCreate: vi.fn(() => true),
+  canUpdate: vi.fn(() => true),
+}));
 
 vi.mock("@dnd-kit/core", () => ({
   useDroppable: () => ({ setNodeRef: vi.fn(), isOver: false }),
@@ -25,7 +28,10 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canCreateTasks: mocks.canCreate }),
+  useWorkspacePermission: () => ({
+    canCreateTasks: mocks.canCreate,
+    canUpdateTasks: mocks.canUpdate,
+  }),
 }));
 vi.mock("@/store/background", () => ({
   useBackgroundStore: () => ({ background: null }),
@@ -49,6 +55,11 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
         </button>
       </div>
     ) : null,
+}));
+vi.mock("./column-sort-submenu", () => ({
+  ColumnSortSubmenu: ({ columnId }: { columnId: string }) => (
+    <div role="menuitem">sort:{columnId}</div>
+  ),
 }));
 vi.mock("./column-header", () => ({
   ColumnHeader: ({ onCreateTask }: { onCreateTask: () => void }) => (
@@ -78,7 +89,10 @@ const column = {
   tasks: [],
 } satisfies ProjectWithTasks["columns"][number];
 
-beforeEach(() => mocks.canCreate.mockReturnValue(true));
+beforeEach(() => {
+  mocks.canCreate.mockReturnValue(true);
+  mocks.canUpdate.mockReturnValue(true);
+});
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -131,5 +145,30 @@ describe("column context menu", () => {
     expect(
       screen.queryByRole("menuitem", { name: "tasks:kanban.addTask" }),
     ).not.toBeInTheDocument();
+  });
+  it("offers sorting for the clicked column only with update permission", async () => {
+    renderColumn();
+    fireEvent.contextMenu(screen.getByRole("region", { name: "In progress" }));
+    expect(await screen.findByText("sort:column-1")).toBeVisible();
+    cleanup();
+    mocks.canUpdate.mockReturnValue(false);
+    renderColumn();
+    fireEvent.contextMenu(screen.getByRole("region", { name: "In progress" }));
+    await screen.findByRole("menuitem", { name: "tasks:kanban.addTask" });
+    expect(screen.queryByText("sort:column-1")).not.toBeInTheDocument();
+  });
+  it("offers no sort submenu for a column without a columnId", async () => {
+    render(
+      <Column
+        projectId="project-1"
+        workspaceId="workspace-1"
+        column={{ ...column, columnId: undefined }}
+        archiveTasks={[]}
+        activeTaskId={null}
+      />,
+    );
+    fireEvent.contextMenu(screen.getByRole("region", { name: "In progress" }));
+    await screen.findByRole("menuitem", { name: "tasks:kanban.addTask" });
+    expect(screen.queryByText(/^sort:/)).not.toBeInTheDocument();
   });
 });

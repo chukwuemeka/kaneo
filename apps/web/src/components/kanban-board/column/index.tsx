@@ -22,6 +22,7 @@ import {
 import ColumnDropzone from "./column-dropzone";
 import { ColumnHeader } from "./column-header";
 import { ColumnSortHint } from "./column-sort-hint";
+import { ColumnSortSubmenu } from "./column-sort-submenu";
 
 type ColumnProps = {
   projectId: string;
@@ -82,8 +83,10 @@ function Column({
   animateEntries = true,
 }: ColumnProps) {
   const { t } = useTranslation();
-  const { canCreateTasks } = useWorkspacePermission();
+  const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
   const canCreate = canCreateTasks();
+  const sortColumnId = canUpdateTasks() ? column.columnId : null;
+  const hasMenu = canCreate || !!sortColumnId;
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const { setNodeRef, isOver } = useDroppable({
     id: columnKey(column),
@@ -96,11 +99,11 @@ function Column({
 
   return (
     <>
-      <ContextMenu disabled={!canCreate}>
+      <ContextMenu disabled={!hasMenu}>
         <ContextMenuTrigger
           asChild
           onContextMenu={guardBoardContextMenu}
-          onKeyDown={canCreate ? openBoardContextMenu : undefined}
+          onKeyDown={hasMenu ? openBoardContextMenu : undefined}
           onTouchStart={guardBoardContextMenu}
         >
           <div
@@ -108,7 +111,7 @@ function Column({
             role="region"
             aria-label={column.name}
             /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the column is a keyboard-accessible context menu trigger */
-            tabIndex={canCreate ? 0 : undefined}
+            tabIndex={hasMenu ? 0 : undefined}
             className={columnVariants({
               isDropzoneOver: isOver && !disableDragDrop,
               backgroundImage: !!background,
@@ -146,12 +149,20 @@ function Column({
             {sortHint && <ColumnSortHint label={sortHint} />}
           </div>
         </ContextMenuTrigger>
-        {canCreate && (
+        {hasMenu && (
           <ContextMenuContent>
-            <ContextMenuItem onClick={() => setIsTaskModalOpen(true)}>
-              <Plus />
-              {t("tasks:kanban.addTask")}
-            </ContextMenuItem>
+            {canCreate && (
+              <ContextMenuItem onClick={() => setIsTaskModalOpen(true)}>
+                <Plus />
+                {t("tasks:kanban.addTask")}
+              </ContextMenuItem>
+            )}
+            {sortColumnId && (
+              <ColumnSortSubmenu
+                projectId={projectId}
+                columnId={sortColumnId}
+              />
+            )}
           </ContextMenuContent>
         )}
       </ContextMenu>

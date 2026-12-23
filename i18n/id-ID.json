@@ -4054,7 +4054,18 @@
 		},
 		"kanban": {
 			"addTask": "Tambah tugas",
-			"automaticallySortedHint": "Diurutkan otomatis berdasarkan {{sort}}"
+			"automaticallySortedHint": "Diurutkan otomatis berdasarkan {{sort}}",
+			"sort": {
+				"dueLatest": "Due date (latest first)",
+				"dueSoonest": "Due date (soonest first)",
+				"error": "Could not sort this list. Please try again.",
+				"label": "Sort by",
+				"nameAsc": "Name (A→Z)",
+				"newest": "Newest created",
+				"oldest": "Oldest created",
+				"priorityHighest": "Priority (highest first)",
+				"viewSortNote": "The list order is saved, but your current view sort is overriding it on screen."
+			}
 		},
 		"pr": {
 			"merged": "Digabung",

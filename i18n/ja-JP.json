@@ -4065,7 +4065,18 @@
 		},
 		"kanban": {
 			"addTask": "タスクを追加",
-			"automaticallySortedHint": "{{sort}}で自動的に並べ替え"
+			"automaticallySortedHint": "{{sort}}で自動的に並べ替え",
+			"sort": {
+				"dueLatest": "Due date (latest first)",
+				"dueSoonest": "Due date (soonest first)",
+				"error": "Could not sort this list. Please try again.",
+				"label": "Sort by",
+				"nameAsc": "Name (A→Z)",
+				"newest": "Newest created",
+				"oldest": "Oldest created",
+				"priorityHighest": "Priority (highest first)",
+				"viewSortNote": "The list order is saved, but your current view sort is overriding it on screen."
+			}
 		},
 		"pr": {
 			"merged": "マージ済み",

@@ -4124,6 +4124,17 @@
 			"subtasksLoadError": "Subtasks couldn't be loaded, so tasks are shown without their hierarchy."
 		},
 		"kanban": {
+			"sort": {
+				"label": "Sort by",
+				"dueSoonest": "Due date (soonest first)",
+				"dueLatest": "Due date (latest first)",
+				"priorityHighest": "Priority (highest first)",
+				"newest": "Newest created",
+				"oldest": "Oldest created",
+				"nameAsc": "Name (A→Z)",
+				"viewSortNote": "The list order is saved, but your current view sort is overriding it on screen.",
+				"error": "Could not sort this list. Please try again."
+			},
 			"addTask": "Add task",
 			"automaticallySortedHint": "Automatically sorted by {{sort}}"
 		},

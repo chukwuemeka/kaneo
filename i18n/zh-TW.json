@@ -4070,7 +4070,18 @@
 		},
 		"kanban": {
 			"addTask": "新增任務",
-			"automaticallySortedHint": "依{{sort}}自動排序"
+			"automaticallySortedHint": "依{{sort}}自動排序",
+			"sort": {
+				"dueLatest": "Due date (latest first)",
+				"dueSoonest": "Due date (soonest first)",
+				"error": "Could not sort this list. Please try again.",
+				"label": "Sort by",
+				"nameAsc": "Name (A→Z)",
+				"newest": "Newest created",
+				"oldest": "Oldest created",
+				"priorityHighest": "Priority (highest first)",
+				"viewSortNote": "The list order is saved, but your current view sort is overriding it on screen."
+			}
 		},
 		"pr": {
 			"merged": "已合併",
