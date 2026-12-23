@@ -7,6 +7,7 @@ import { lockAccessChange } from "../../project-access/lock-access-change";
 import { replaceMemberProjectAccess } from "../../project-access/replace-member-project-access";
 import type { ProjectAccessMode } from "../../project-access/project-access-mode";
 import { resolveProjectAccessRequest } from "../../project-access/resolve-project-access-request";
+import { removeInaccessibleTaskMembers } from "../../project-access/remove-inaccessible-task-members";
 import { unassignInaccessibleTasks } from "../../project-access/unassign-inaccessible-tasks";
 
 async function updateMemberProjectAccess(request: {
@@ -24,8 +25,8 @@ async function updateMemberProjectAccess(request: {
     });
   }
 
-  const { access, changedProjectIds, unassigned } = await db.transaction(
-    async (tx) => {
+  const { access, changedProjectIds, unassigned, memberProjectIds } =
+    await db.transaction(async (tx) => {
       const lock = await lockAccessChange(tx, { workspaceId, actorId, userId });
       if (!lock.actorAllowed) {
         throw new HTTPException(403, { message: "Insufficient permissions" });
@@ -77,16 +78,23 @@ async function updateMemberProjectAccess(request: {
           userId,
           actorId,
         }),
+        memberProjectIds: await removeInaccessibleTaskMembers(tx, {
+          workspaceId,
+          userId,
+        }),
       };
-    },
-  );
+    });
 
   await publishEvent("project_access.updated", {
     workspaceId,
     userId,
     projectIds: changedProjectIds,
   });
-  for (const projectId of new Set(unassigned.map((task) => task.projectId))) {
+  const refreshProjectIds = new Set([
+    ...unassigned.map((task) => task.projectId),
+    ...memberProjectIds,
+  ]);
+  for (const projectId of refreshProjectIds) {
     await publishEvent("task.bulk_unassigned", { projectId, userId: actorId });
   }
 

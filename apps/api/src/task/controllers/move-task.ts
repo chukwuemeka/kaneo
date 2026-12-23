@@ -15,6 +15,7 @@ import { publishEvent } from "../../events";
 import { prepareGithubMove } from "../../plugins/github/services/detached-issue";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
+import { removeTaskMembersWithoutAccess } from "../../project-access/remove-inaccessible-task-members";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 
@@ -201,6 +202,12 @@ async function moveTask({
         tx,
       );
     }
+
+    await removeTaskMembersWithoutAccess(tx, {
+      projectId: destinationProjectId,
+      workspaceId: destinationProject.workspaceId,
+      taskId,
+    });
 
     await tx
       .delete(externalLinkTable)

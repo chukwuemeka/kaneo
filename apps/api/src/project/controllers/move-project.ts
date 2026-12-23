@@ -23,6 +23,7 @@ import {
 import { publishEvent } from "../../events";
 import { grantProjectToRestrictedMember } from "../../project-access/grant-project-to-restricted-member";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
+import { removeTaskMembersWithoutAccess } from "../../project-access/remove-inaccessible-task-members";
 import { closeProjectConnections } from "../../ws";
 import { findProjectKeyConflict } from "../project-key";
 import { lockProjectOrdering } from "./project-placement";
@@ -230,6 +231,11 @@ async function moveProject(
           );
       }
     }
+
+    await removeTaskMembersWithoutAccess(tx, {
+      projectId: id,
+      workspaceId: targetWorkspaceId,
+    });
 
     // Older task moves could leave links owned by a different project.
     await tx
