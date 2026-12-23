@@ -13,6 +13,8 @@ import {
 import { passwordResetReason } from "../components/security-reasons";
 import { emailHtmlLang, resolveEmailLocale } from "./resolve-locale";
 
+import { brandCopy, brandText } from "../brand-copy";
+
 void React;
 
 export type PasswordResetEmailProps = RequestContext & {
@@ -123,9 +125,10 @@ const PasswordResetEmail = ({
   instance,
   requestedAt,
   device,
+  brandName = "Kaneo",
 }: PasswordResetEmailProps) => {
   const emailLocale = resolveEmailLocale(locale);
-  const copy = messages[emailLocale];
+  const copy = brandCopy(messages[emailLocale], brandName);
 
   return (
     <EmailShell
@@ -154,7 +157,12 @@ const PasswordResetEmail = ({
       <EmailFooter
         title={copy.footer}
         reason={
-          email ? passwordResetReason[emailLocale](email, instance) : undefined
+          email
+            ? brandText(
+                passwordResetReason[emailLocale](email, instance),
+                brandName,
+              )
+            : undefined
         }
         links={footerLinks(emailLocale)}
       />

@@ -13,6 +13,8 @@ import {
 import { signInReason } from "../components/security-reasons";
 import { emailHtmlLang, resolveEmailLocale } from "./resolve-locale";
 
+import { brandCopy, brandText } from "../brand-copy";
+
 void React;
 
 export type MagicLinkEmailProps = RequestContext & {
@@ -105,9 +107,10 @@ const MagicLinkEmail = ({
   instance,
   requestedAt,
   device,
+  brandName = "Kaneo",
 }: MagicLinkEmailProps) => {
   const emailLocale = resolveEmailLocale(locale);
-  const copy = messages[emailLocale];
+  const copy = brandCopy(messages[emailLocale], brandName);
 
   return (
     <EmailShell
@@ -130,7 +133,11 @@ const MagicLinkEmail = ({
       <EmailNote title={copy.ignoreTitle}>{copy.ignore}</EmailNote>
       <EmailFooter
         title={copy.footer}
-        reason={email ? signInReason[emailLocale](email, instance) : undefined}
+        reason={
+          email
+            ? brandText(signInReason[emailLocale](email, instance), brandName)
+            : undefined
+        }
         links={footerLinks(emailLocale)}
       />
     </EmailShell>

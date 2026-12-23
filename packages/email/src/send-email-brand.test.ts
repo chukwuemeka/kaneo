@@ -8,7 +8,7 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { setBrandNameResolver } from "./brand";
+import { setBrandNameResolver, setBrandResolver } from "./brand";
 import {
   sendMagicLinkEmail,
   sendNotificationEmail,
@@ -30,7 +30,7 @@ describe("email instance name", () => {
     smtp.sendMail.mockClear();
   });
   afterEach(() => {
-    setBrandNameResolver(async () => null);
+    setBrandResolver(async () => null);
     vi.unstubAllEnvs();
   });
 
@@ -143,5 +143,37 @@ describe("email instance name", () => {
         }),
       );
     }
+  });
+
+  it("brands the copy and shows the uploaded logos", async () => {
+    setBrandResolver(async () => ({
+      name: "Acme",
+      logoLight: "https://tasks.example.test/api/branding/logo_light?v=1",
+      logoDark: "https://tasks.example.test/api/branding/logo_dark?v=2",
+    }));
+    await sendMagicLinkEmail("member@example.test", (name) => `Login ${name}`, {
+      magicLink: "https://example.test/sign-in",
+    });
+    const html = smtp.sendMail.mock.calls[0]?.[0].html as string;
+    expect(html).toContain("Sign in to Acme");
+    expect(html).not.toContain("Sign in to Kaneo");
+    expect(html).toContain(
+      "https://tasks.example.test/api/branding/logo_light?v=1",
+    );
+    expect(html).toContain(
+      "https://tasks.example.test/api/branding/logo_dark?v=2",
+    );
+    expect(html).not.toContain("/mark.png");
+  });
+
+  it("keeps the Kaneo copy and mark without branding", async () => {
+    setBrandResolver(async () => null);
+    await sendMagicLinkEmail("member@example.test", (name) => `Login ${name}`, {
+      magicLink: "https://example.test/sign-in",
+    });
+    const html = smtp.sendMail.mock.calls[0]?.[0].html as string;
+    expect(html).toContain("Sign in to Kaneo");
+    expect(html).toContain("/mark.png");
+    expect(html).not.toContain("branding/logo");
   });
 });

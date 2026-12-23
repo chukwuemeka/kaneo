@@ -16,6 +16,8 @@ import {
 import { colors } from "../components/tokens";
 import { emailHtmlLang, resolveEmailLocale } from "./resolve-locale";
 
+import { brandCopy } from "../brand-copy";
+
 void React;
 
 export type NotificationEmailTask = Omit<
@@ -31,6 +33,7 @@ export type NotificationEmailTask = Omit<
 };
 
 export type NotificationEmailProps = {
+  brandName?: string;
   title: string;
   message: string;
   actionUrl?: string | null;
@@ -138,9 +141,10 @@ const NotificationEmail = ({
   breadcrumb,
   task,
   settingsUrl,
+  brandName = "Kaneo",
 }: NotificationEmailProps) => {
   const emailLocale = resolveEmailLocale(locale);
-  const copy = messages[emailLocale];
+  const copy = brandCopy(messages[emailLocale], brandName);
   const lang = emailHtmlLang(emailLocale);
   const priority: TaskCardPriority | undefined = task?.priority;
   const card = task ? (

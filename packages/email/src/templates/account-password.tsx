@@ -9,6 +9,8 @@ import { footerLinks } from "../components/footer-links";
 import { administratorReason } from "../components/security-reasons";
 import { emailHtmlLang, resolveEmailLocale } from "./resolve-locale";
 
+import { brandCopy, brandText } from "../brand-copy";
+
 void React;
 
 /**
@@ -24,6 +26,7 @@ export type AccountPasswordEmailProps = {
   locale?: string | null;
   email?: string;
   instance?: string;
+  brandName?: string;
 };
 
 type Copy = {
@@ -184,9 +187,13 @@ const AccountPasswordEmail = ({
   locale,
   email,
   instance,
+  brandName = "Kaneo",
 }: AccountPasswordEmailProps) => {
   const emailLocale = resolveEmailLocale(locale);
-  const copy = (purpose === "setup" ? setup : reset)[emailLocale];
+  const copy = brandCopy(
+    (purpose === "setup" ? setup : reset)[emailLocale],
+    brandName,
+  );
 
   return (
     <EmailShell
@@ -201,9 +208,14 @@ const AccountPasswordEmail = ({
       <FallbackLink label={fallback[emailLocale]} href={passwordLink} />
       <EmailNote title={copy.noteTitle}>{copy.note}</EmailNote>
       <EmailFooter
-        title={footer[emailLocale]}
+        title={brandText(footer[emailLocale], brandName)}
         reason={
-          email ? administratorReason[emailLocale](email, instance) : undefined
+          email
+            ? brandText(
+                administratorReason[emailLocale](email, instance),
+                brandName,
+              )
+            : undefined
         }
         links={footerLinks(emailLocale)}
       />

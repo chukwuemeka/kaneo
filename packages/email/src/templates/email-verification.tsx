@@ -12,6 +12,8 @@ import {
 } from "../components/security-reasons";
 import { emailHtmlLang, resolveEmailLocale } from "./resolve-locale";
 
+import { brandCopy, brandText } from "../brand-copy";
+
 void React;
 
 export type EmailVerificationEmailProps = {
@@ -20,6 +22,7 @@ export type EmailVerificationEmailProps = {
   locale?: string | null;
   email?: string;
   instance?: string;
+  brandName?: string;
   /** Who asked for the email. Defaults to an administrator. */
   requestedBy?: "administrator" | "sign-up";
 };
@@ -102,9 +105,10 @@ const EmailVerificationEmail = ({
   email,
   instance,
   requestedBy = "administrator",
+  brandName = "Kaneo",
 }: EmailVerificationEmailProps) => {
   const emailLocale = resolveEmailLocale(locale);
-  const copy = messages[emailLocale];
+  const copy = brandCopy(messages[emailLocale], brandName);
 
   return (
     <EmailShell
@@ -122,9 +126,13 @@ const EmailVerificationEmail = ({
         title={copy.footer}
         reason={
           email
-            ? (requestedBy === "sign-up" ? signUpReason : administratorReason)[
-                emailLocale
-              ](email, instance)
+            ? brandText(
+                (requestedBy === "sign-up"
+                  ? signUpReason
+                  : administratorReason
+                )[emailLocale](email, instance),
+                brandName,
+              )
             : undefined
         }
         links={footerLinks(emailLocale)}

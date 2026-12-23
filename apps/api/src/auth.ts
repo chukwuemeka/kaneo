@@ -10,7 +10,7 @@ import { apiKey } from "@better-auth/api-key";
 import {
   isSmtpConfigured,
   OTP_EXPIRY_SECONDS,
-  setBrandNameResolver,
+  setBrandResolver,
   sendMagicLinkEmail,
   sendOtpEmail,
   sendPasswordResetEmail,
@@ -60,6 +60,7 @@ import {
   emailVerificationContext,
   signUpNeedsVerification,
 } from "./instance-settings/email-verification-gate";
+import { loadBrand } from "./branding/load-brand";
 import { getInstanceSettings } from "./instance-settings/get-instance-settings";
 import { readStoredSettings } from "./instance-settings/read-stored-settings";
 import { lockedSessionRevocation } from "./utils/locked-session-revocation";
@@ -147,7 +148,7 @@ import { authCaptchaPaths, verifyTurnstile } from "./utils/verify-turnstile";
 
 config();
 
-setBrandNameResolver(async () => (await getInstanceSettings()).instanceName);
+setBrandResolver(loadBrand);
 
 const githubSso = getGithubSsoOAuthCredentials();
 
@@ -637,7 +638,6 @@ export const auth = betterAuth({
         const inviteLink = `${process.env.KANEO_CLIENT_URL}/invitation/accept/${data.id}`;
         const locale = await getUserLocale(data.email);
         const copy = getWorkspaceInvitationEmailCopy(locale);
-        const { instanceName } = await getInstanceSettings();
 
         const result = await sendWorkspaceInvitationEmail(
           data.email,
@@ -656,7 +656,6 @@ export const auth = betterAuth({
             to: data.email,
             locale,
             role: getInvitationRoleLabel(locale, data.role),
-            instanceName,
             expiresAt: data.invitation.expiresAt,
             copy,
           },

@@ -2,8 +2,11 @@ import { createElement, type ReactElement } from "react";
 import { render as renderEmail } from "react-email";
 import { config } from "dotenv-mono";
 import * as nodemailer from "nodemailer";
-import { type EmailSubject, loadBrandName } from "./brand";
-import { BrandNameContext } from "./components/brand-name-context";
+import { type EmailSubject, loadBrand } from "./brand";
+import {
+  BrandLogosContext,
+  BrandNameContext,
+} from "./components/brand-name-context";
 import { instanceHost } from "./components/instance-host";
 import { getSmtpTransportOptions, isSmtpConfigured } from "./smtp-config";
 import { getSmtpErrorDetails } from "./smtp-error-details";
@@ -35,14 +38,24 @@ config();
 
 const transporter = nodemailer.createTransport(getSmtpTransportOptions());
 
-async function render(template: ReactElement, subject: EmailSubject) {
-  const instanceName = await loadBrandName();
+type TemplateFactory = (brandName: string) => ReactElement;
+
+async function render(template: TemplateFactory, subject: EmailSubject) {
+  const brand = await loadBrand();
   const html = await renderEmail(
-    createElement(BrandNameContext.Provider, { value: instanceName }, template),
+    createElement(
+      BrandNameContext.Provider,
+      { value: brand.name },
+      createElement(
+        BrandLogosContext.Provider,
+        { value: brand.logos },
+        template(brand.name),
+      ),
+    ),
   );
   return {
     html,
-    subject: typeof subject === "function" ? subject(instanceName) : subject,
+    subject: typeof subject === "function" ? subject(brand.name) : subject,
   };
 }
 
@@ -52,7 +65,13 @@ export const sendMagicLinkEmail = async (
   data: MagicLinkEmailProps,
 ) => {
   const email = await render(
-    MagicLinkEmail({ email: to, instance: instanceHost(), ...data }),
+    (brandName) =>
+      MagicLinkEmail({
+        email: to,
+        instance: instanceHost(),
+        brandName,
+        ...data,
+      }),
     subject,
   );
   try {
@@ -72,7 +91,13 @@ export const sendOtpEmail = async (
   data: OtpEmailProps,
 ) => {
   const email = await render(
-    OtpEmail({ email: to, instance: instanceHost(), ...data }),
+    (brandName) =>
+      OtpEmail({
+        email: to,
+        instance: instanceHost(),
+        brandName,
+        ...data,
+      }),
     subject,
   );
   try {
@@ -94,7 +119,13 @@ export const sendPasswordResetEmail = async (
   let email: Awaited<ReturnType<typeof render>>;
   try {
     email = await render(
-      PasswordResetEmail({ email: to, instance: instanceHost(), ...data }),
+      (brandName) =>
+        PasswordResetEmail({
+          email: to,
+          instance: instanceHost(),
+          brandName,
+          ...data,
+        }),
       subject,
     );
   } catch {
@@ -131,7 +162,13 @@ export const sendWorkspaceInvitationEmail = async (
 
   try {
     const email = await render(
-      WorkspaceInvitationEmail({ instance: instanceHost(), ...data, to }),
+      (brandName) =>
+        WorkspaceInvitationEmail({
+          instance: instanceHost(),
+          ...data,
+          to,
+          instanceName: brandName,
+        }),
       subject,
     );
     await transporter.sendMail({
@@ -156,7 +193,10 @@ export const sendNotificationEmail = async (
   }
 
   try {
-    const email = await render(NotificationEmail(data), subject);
+    const email = await render(
+      (brandName) => NotificationEmail({ brandName, ...data }),
+      subject,
+    );
     await transporter.sendMail({
       from: process.env.SMTP_FROM,
       to,
@@ -175,7 +215,7 @@ export const sendTrialReminderEmail = async (
   data: TrialReminderEmailProps,
 ) => {
   const email = await render(
-    TrialReminderEmail({ email: to, ...data }),
+    () => TrialReminderEmail({ email: to, ...data }),
     subject,
   );
   try {
@@ -197,7 +237,7 @@ async function sendAdministratorEmail(
   kind: string,
   to: string,
   subject: EmailSubject,
-  template: ReactElement,
+  template: TemplateFactory,
 ): Promise<EmailResult> {
   if (!isSmtpConfigured()) {
     return { success: false, reason: "SMTP_NOT_CONFIGURED" };
@@ -221,11 +261,13 @@ export const sendAccountPasswordEmail = (
   subject: EmailSubject,
   data: AccountPasswordEmailProps,
 ) =>
-  sendAdministratorEmail(
-    "account password",
-    to,
-    subject,
-    AccountPasswordEmail({ email: to, instance: instanceHost(), ...data }),
+  sendAdministratorEmail("account password", to, subject, (brandName) =>
+    AccountPasswordEmail({
+      email: to,
+      instance: instanceHost(),
+      brandName,
+      ...data,
+    }),
   );
 
 export const sendEmailVerificationEmail = (
@@ -233,11 +275,13 @@ export const sendEmailVerificationEmail = (
   subject: EmailSubject,
   data: EmailVerificationEmailProps,
 ) =>
-  sendAdministratorEmail(
-    "email verification",
-    to,
-    subject,
-    EmailVerificationEmail({ email: to, instance: instanceHost(), ...data }),
+  sendAdministratorEmail("email verification", to, subject, (brandName) =>
+    EmailVerificationEmail({
+      email: to,
+      instance: instanceHost(),
+      brandName,
+      ...data,
+    }),
   );
 
 /**
@@ -254,7 +298,13 @@ export const sendTestEmail = async (
   }
 
   const email = await render(
-    TestEmail({ email: to, instance: instanceHost(), ...data }),
+    (brandName) =>
+      TestEmail({
+        email: to,
+        instance: instanceHost(),
+        brandName,
+        ...data,
+      }),
     subject,
   );
   const testTransport = nodemailer.createTransport({

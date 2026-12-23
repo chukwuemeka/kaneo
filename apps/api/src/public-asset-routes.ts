@@ -5,6 +5,7 @@ import type { ApiEnvironment } from "./api-environment";
 import db, { schema } from "./database";
 import { createRoute, errorResponse, z } from "./openapi";
 import { getPrivateObject } from "./storage/s3";
+import { registerManifestRoute } from "./branding/manifest-route";
 import { getBranding } from "./branding/get-branding";
 import { brandingKindParam } from "./branding/schema";
 import getAvatar from "./user/controllers/get-avatar";
@@ -190,6 +191,8 @@ export function registerPublicAssetRoutes(
       });
     },
   );
+
+  registerManifestRoute(api);
 
   api.openapi(
     createRoute({

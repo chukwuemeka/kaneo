@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createApp } from "../../apps/api/src/index";
+import { loadBrand } from "../../apps/api/src/branding/load-brand";
 import { invalidateInstanceSettings } from "../../apps/api/src/instance-settings/get-instance-settings";
 import { resetTestDatabase } from "./helpers/database";
 import { signInWithRole } from "./helpers/admin/instance-roles";
@@ -132,5 +133,70 @@ describe("instance branding API", () => {
     expect((await app.request("/api/branding/logo_dark")).status).toBe(404);
     const again = await admin.api("/branding/logo_dark", { method: "DELETE" });
     expect(await again.json()).toEqual({ removed: false });
+  });
+
+  it("serves the default manifest and a branded one", async () => {
+    const { app, admin } = await setUp();
+    const plain = await app.request("/api/manifest.webmanifest");
+    expect(plain.status).toBe(200);
+    expect(plain.headers.get("content-type")).toContain(
+      "application/manifest+json",
+    );
+    const defaults = (await plain.json()) as {
+      name: string;
+      icons: { src: string; purpose: string }[];
+    };
+    expect(defaults.name).toBe("Kaneo");
+    expect(defaults.icons.map((icon) => icon.src)).toEqual([
+      "http://localhost:5173/web-app-manifest-192x192.png",
+      "http://localhost:5173/web-app-manifest-512x512.png",
+    ]);
+
+    await admin.api("/branding/icon", {
+      method: "PUT",
+      body: upload("image/png", PNG),
+    });
+    await admin.api("/settings", {
+      method: "PATCH",
+      body: { instanceName: "Acme Tasks" },
+    });
+    const branded = (await (
+      await app.request("/api/manifest.webmanifest")
+    ).json()) as {
+      name: string;
+      short_name: string;
+      icons: { src: string; type: string }[];
+    };
+    expect(branded.name).toBe("Acme Tasks");
+    expect(branded.short_name).toBe("Acme Tasks");
+    expect(branded.icons).toHaveLength(1);
+    expect(branded.icons[0]?.src).toMatch(
+      /^http:\/\/localhost:1337\/api\/branding\/icon\?v=\d+$/,
+    );
+    expect(branded.icons[0]?.type).toBe("image/png");
+  });
+
+  it("gives server-sent messages the name and absolute logo URLs", async () => {
+    const { admin } = await setUp();
+    expect(await loadBrand()).toEqual({
+      name: "Kaneo",
+      logoLight: null,
+      logoDark: null,
+    });
+
+    await admin.api("/branding/logo_light", {
+      method: "PUT",
+      body: upload("image/png", PNG),
+    });
+    await admin.api("/settings", {
+      method: "PATCH",
+      body: { instanceName: "Acme Tasks" },
+    });
+    const brand = await loadBrand();
+    expect(brand.name).toBe("Acme Tasks");
+    expect(brand.logoLight).toMatch(
+      /^http:\/\/localhost:1337\/api\/branding\/logo_light\?v=\d+$/,
+    );
+    expect(brand.logoDark).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { getInstanceName } from "../../instance-settings/get-instance-name";
 import db from "../../database";
 import {
   projectTable,
@@ -138,7 +139,9 @@ async function sendMattermostMessage(
           },
           {
             title: "Triggered by",
-            value: data.actorName ? escapeText(data.actorName) : "Kaneo",
+            value: data.actorName
+              ? escapeText(data.actorName)
+              : await getInstanceName(),
             short: true,
           },
         ],

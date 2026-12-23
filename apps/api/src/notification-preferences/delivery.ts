@@ -11,6 +11,7 @@ import {
   userTable,
   workspaceTable,
 } from "../database/schema";
+import { getInstanceSettings } from "../instance-settings/get-instance-settings";
 import { canReceiveResourceNotification } from "../notification/resource-access";
 import {
   safeOutboundError,
@@ -70,6 +71,7 @@ function buildDeliveryContent(
     eventData: Record<string, unknown> | null;
   },
   locale: string | null,
+  instanceName = "Kaneo",
 ): DeliveryContent {
   if (notification.title && notification.content) {
     return {
@@ -94,7 +96,7 @@ function buildDeliveryContent(
         title: "New task created",
         body: taskTitle
           ? `A new task was created: ${taskTitle}`
-          : "A new task was created in Kaneo.",
+          : `A new task was created in ${instanceName}.`,
       };
     }
     case "workspace_created": {
@@ -106,7 +108,7 @@ function buildDeliveryContent(
         title: "Workspace created",
         body: workspaceName
           ? `Workspace created: ${workspaceName}`
-          : "A new workspace was created in Kaneo.",
+          : `A new workspace was created in ${instanceName}.`,
       };
     }
     case "task_status_changed": {
@@ -118,7 +120,7 @@ function buildDeliveryContent(
         body:
           taskTitle && oldStatus && newStatus
             ? `${taskTitle} moved from ${oldStatus} to ${newStatus}.`
-            : "A task status changed in Kaneo.",
+            : `A task status changed in ${instanceName}.`,
       };
     }
     case "task_assignee_changed": {
@@ -127,7 +129,7 @@ function buildDeliveryContent(
         title: "Task assigned to you",
         body: taskTitle
           ? `You were assigned to ${taskTitle}.`
-          : "A task was assigned to you in Kaneo.",
+          : `A task was assigned to you in ${instanceName}.`,
       };
     }
     case "time_entry_created": {
@@ -136,7 +138,7 @@ function buildDeliveryContent(
         title: "Time entry created",
         body: taskTitle
           ? `A time entry was created for ${taskTitle}.`
-          : "A time entry was created in Kaneo.",
+          : `A time entry was created in ${instanceName}.`,
       };
     }
     case "due_date_reminder": {
@@ -172,7 +174,7 @@ function buildDeliveryContent(
           : "You were mentioned",
         body: taskTitle
           ? `You were mentioned in ${taskTitle}.`
-          : "You were mentioned in a Kaneo task.",
+          : `You were mentioned in a ${instanceName} task.`,
       };
     }
     case "task_comment": {
@@ -187,13 +189,15 @@ function buildDeliveryContent(
           : "New task comment",
         body: taskTitle
           ? `A new comment was added to ${taskTitle}.`
-          : "A new comment was added to a Kaneo task.",
+          : `A new comment was added to a ${instanceName} task.`,
       };
     }
     default:
       return {
-        title: notification.title ?? "New Kaneo notification",
-        body: notification.content ?? "You have a new notification in Kaneo.",
+        title: notification.title ?? `New ${instanceName} notification`,
+        body:
+          notification.content ??
+          `You have a new notification in ${instanceName}.`,
       };
   }
 }
@@ -449,6 +453,7 @@ export async function deliverNotification(
           : null,
     },
     user.locale ?? null,
+    (await getInstanceSettings()).instanceName,
   );
 
   const webhookPayload = {

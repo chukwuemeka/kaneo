@@ -1,6 +1,6 @@
 import { Column, Container, Head, Html, Img, Preview } from "react-email";
 import React, { useContext } from "react";
-import { BrandNameContext } from "./brand-name-context";
+import { BrandLogosContext, BrandNameContext } from "./brand-name-context";
 import { Row } from "./row";
 import { emailAsset } from "./assets";
 import { themeCss } from "./theme";
@@ -22,6 +22,7 @@ export function EmailShell({
   children,
 }: EmailShellProps) {
   const instanceName = useContext(BrandNameContext);
+  const logos = useContext(BrandLogosContext);
   return (
     <Html lang={lang} dir="ltr">
       <Head>
@@ -48,18 +49,39 @@ export function EmailShell({
         >
           <Container style={container}>
             <Row style={brand}>
-              <Column style={markCell}>
-                <Img
-                  src={emailAsset("mark")}
-                  width="28"
-                  height="28"
-                  alt=""
-                  style={mark}
-                />
-              </Column>
-              <Column className="k-text" style={wordmark}>
-                {instanceName}
-              </Column>
+              {logos ? (
+                <Column>
+                  <Img
+                    className="k-light-img"
+                    src={logos.light}
+                    height="28"
+                    alt={instanceName}
+                    style={logo}
+                  />
+                  <Img
+                    className="k-dark-img"
+                    src={logos.dark}
+                    height="28"
+                    alt={instanceName}
+                    style={logo}
+                  />
+                </Column>
+              ) : (
+                <>
+                  <Column style={markCell}>
+                    <Img
+                      src={emailAsset("mark")}
+                      width="28"
+                      height="28"
+                      alt=""
+                      style={mark}
+                    />
+                  </Column>
+                  <Column className="k-text" style={wordmark}>
+                    {instanceName}
+                  </Column>
+                </>
+              )}
             </Row>
             {children}
           </Container>
@@ -89,6 +111,13 @@ const container = {
 
 const brand = {
   marginBottom: "40px",
+};
+
+const logo = {
+  border: "0",
+  height: "28px",
+  width: "auto",
+  maxWidth: "200px",
 };
 
 const markCell = {

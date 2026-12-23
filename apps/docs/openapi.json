@@ -633,6 +633,60 @@
           "nextOffset"
         ]
       },
+      "WebManifest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "short_name": {
+            "type": "string"
+          },
+          "icons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "sizes": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "src",
+                "sizes",
+                "type",
+                "purpose"
+              ]
+            }
+          },
+          "theme_color": {
+            "type": "string"
+          },
+          "background_color": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "short_name",
+          "icons",
+          "theme_color",
+          "background_color",
+          "display"
+        ]
+      },
       "Config": {
         "type": "object",
         "properties": {
@@ -9783,6 +9837,29 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manifest.webmanifest": {
+      "get": {
+        "operationId": "getWebManifest",
+        "tags": [
+          "Config"
+        ],
+        "summary": "Get web app manifest",
+        "description": "The web app manifest built from the instance name and uploaded icon, so installed copies of the app carry them. Public. The web app switches to it only when branding is set; otherwise its static manifest stays.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The manifest",
+            "content": {
+              "application/manifest+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebManifest"
                 }
               }
             }

@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { getInstanceName } from "../../instance-settings/get-instance-name";
 import db from "../../database";
 import {
   columnTable,
@@ -166,7 +167,7 @@ async function sendDiscordMessage(
           footer: {
             text: safeActor
               ? `Triggered by ${safeActor}`
-              : "Triggered by Kaneo",
+              : `Triggered by ${await getInstanceName()}`,
           },
         },
       ],

@@ -9,15 +9,17 @@ import {
   RequestDetails,
 } from "../components/request-details";
 
+import { brandCopy } from "../brand-copy";
+
 void React;
 
 // Only instance administrators receive this diagnostic, so it stays English.
 export type TestEmailProps = Pick<
   RequestContext,
-  "email" | "instance" | "requestedAt"
+  "email" | "instance" | "requestedAt" | "brandName"
 >;
 
-const copy = {
+const baseCopy = {
   preview: "Outgoing email from your Kaneo instance is working.",
   title: "Your email settings work",
   subtitle:
@@ -27,19 +29,27 @@ const copy = {
   footer: "Kaneo test email",
 };
 
-const TestEmail = ({ email, instance, requestedAt }: TestEmailProps) => (
-  <EmailShell title={copy.title} preview={copy.preview} lang="en">
-    <EmailIntro title={copy.title} subtitle={copy.subtitle} />
-    <RequestDetails
-      locale="en"
-      email={email}
-      instance={instance}
-      requestedAt={requestedAt}
-    />
-    <EmailNote title={copy.noteTitle}>{copy.note}</EmailNote>
-    <EmailFooter title={copy.footer} links={footerLinks("en")} />
-  </EmailShell>
-);
+const TestEmail = ({
+  email,
+  instance,
+  requestedAt,
+  brandName = "Kaneo",
+}: TestEmailProps) => {
+  const copy = brandCopy(baseCopy, brandName);
+  return (
+    <EmailShell title={copy.title} preview={copy.preview} lang="en">
+      <EmailIntro title={copy.title} subtitle={copy.subtitle} />
+      <RequestDetails
+        locale="en"
+        email={email}
+        instance={instance}
+        requestedAt={requestedAt}
+      />
+      <EmailNote title={copy.noteTitle}>{copy.note}</EmailNote>
+      <EmailFooter title={copy.footer} links={footerLinks("en")} />
+    </EmailShell>
+  );
+};
 
 TestEmail.PreviewProps = {
   email: "maya@example.com",

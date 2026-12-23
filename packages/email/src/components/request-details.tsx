@@ -13,6 +13,8 @@ export type RequestDevice = {
 
 export type RequestContext = {
   email?: string;
+  /** The instance name for template copy; defaults to Kaneo. */
+  brandName?: string;
   instance?: string;
   requestedAt?: DateInput;
   device?: RequestDevice;
