@@ -93,6 +93,7 @@ export const ACTION_TYPES: ActionType[] = [
   "post_to_channel",
   "call_webhook",
   "sort_column",
+  "place_in_column",
 ];
 
 // After a task has left the project, only these steps can still run: the task

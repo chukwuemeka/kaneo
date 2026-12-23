@@ -18,6 +18,7 @@ const SORT_OPTIONS = [
   ["due_date", "dueDate"],
   ["priority", "priority"],
   ["created_at", "createdAt"],
+  ["title", "title"],
   ["custom_field", "customFieldOption"],
 ] as const;
 

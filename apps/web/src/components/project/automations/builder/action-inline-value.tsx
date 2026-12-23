@@ -14,6 +14,7 @@ import { ProjectPicker } from "@/components/automation/pickers/project-picker";
 import { OptionPicker } from "@/components/automation/pickers/option-picker";
 import { PriorityPicker } from "@/components/automation/pickers/priority-picker";
 import { DueDateActionFields } from "./due-date-action-fields";
+import { PlaceActionFields } from "./place-action-fields";
 import { RecipientsFields } from "./recipients-fields";
 import { SortActionFields } from "./sort-action-fields";
 
@@ -237,6 +238,8 @@ export function ActionInlineValue({
           {...slot}
         />
       );
+    case "place_in_column":
+      return <PlaceActionFields action={action} onChange={onChange} />;
     case "sort_column":
       return <SortActionFields action={action} onChange={onChange} {...slot} />;
     default:

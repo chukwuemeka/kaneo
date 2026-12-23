@@ -39,6 +39,25 @@ const ctx: DescribeContext = {
 };
 
 describe("describeAutomation", () => {
+  const manual = { kind: "manual_board", label: "Go" } as never;
+  const describeActions = (actions: unknown[]) =>
+    describeAutomation(
+      { trigger: manual, conditions: [], actions: actions as never },
+      ctx,
+    );
+
+  it("describes placement and sorting by title", () => {
+    expect(
+      describeActions([{ type: "place_in_column", placement: "top" }]),
+    ).toContain("Place it at the top of the list");
+    expect(
+      describeActions([{ type: "place_in_column", placement: "bottom" }]),
+    ).toContain("Place it at the bottom of the list");
+    expect(
+      describeActions([{ type: "sort_column", by: "title", direction: "asc" }]),
+    ).toContain("by title");
+  });
+
   it("reads an event rule as one sentence", () => {
     expect(
       describeAutomation(

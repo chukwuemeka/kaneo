@@ -3067,6 +3067,7 @@
 				"relation": "Relation",
 				"sortField": "Sort by",
 				"sortDirection": "Direction",
+				"placement": "Placement",
 				"dueMode": "Due date",
 				"recipients": "Recipients",
 				"field": "Field"
@@ -3177,6 +3178,14 @@
 				"callWebhook": "call a webhook",
 				"sortColumn": "sort",
 				"placeInColumn": "place in column",
+				"placeIn": {
+					"top": "place it at the top of the list",
+					"bottom": "place it at the bottom of the list"
+				},
+				"placement": {
+					"top": "At the top",
+					"bottom": "At the bottom"
+				},
 				"allColumns": "every column",
 				"now": "now",
 				"dueModes": {

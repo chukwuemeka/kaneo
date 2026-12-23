@@ -2891,7 +2891,15 @@
 				},
 				"unassign": "unassign everyone",
 				"sameColumnIfExists": "same column if it exists",
-				"placeInColumn": "place in column"
+				"placeInColumn": "place in column",
+				"placeIn": {
+					"bottom": "place it at the bottom of the list",
+					"top": "place it at the top of the list"
+				},
+				"placement": {
+					"bottom": "At the bottom",
+					"top": "At the top"
+				}
 			},
 			"builder": {
 				"actionType": "Action",
@@ -3020,7 +3028,8 @@
 				"subject": "Subject",
 				"title": "Title",
 				"url": "Webhook URL",
-				"value": "Value"
+				"value": "Value",
+				"placement": "Placement"
 			},
 			"loadError": "Couldn't load automations.",
 			"orderHint": "Rules with the same trigger run top to bottom.",

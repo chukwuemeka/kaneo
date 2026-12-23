@@ -271,6 +271,8 @@ export function describeAction(action: AutomationAction, ctx: DescribeContext) {
       return `${label} ${recipients(ctx, action.recipients)}`;
     case "post_to_channel":
       return `${label} ${name(ctx, "channel", action.integrationId)}`;
+    case "place_in_column":
+      return ctx.t(`${NS}.actions.placeIn.${action.placement}`);
     case "sort_column": {
       const column = action.columnId
         ? name(ctx, "column", action.columnId)

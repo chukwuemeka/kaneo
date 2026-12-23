@@ -29,6 +29,13 @@ describe("project change triggers", () => {
     );
   });
 
+  it("offers place_in_column to every rule kind", () => {
+    expect(ACTION_TYPES).toContain("place_in_column");
+    expect(actionTypesFor({ kind: "event", event: "task.moved" })).toContain(
+      "place_in_column",
+    );
+  });
+
   it("does not restrict other triggers", () => {
     const trigger = { kind: "event", event: "task.moved" } as const;
     expect(conditionTypesFor(trigger)).toEqual(CONDITION_TYPES);
