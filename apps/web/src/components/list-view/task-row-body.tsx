@@ -9,6 +9,7 @@ import { ChecklistChip } from "@/components/task-chips/checklist-chip";
 import { AttachmentChip } from "@/components/task-chips/attachment-chip";
 import { DescriptionChip } from "@/components/task-chips/description-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
+import { MemberAvatars } from "@/components/task-chips/member-avatars";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
@@ -125,6 +126,12 @@ export function TaskRowBody({
           {showAttachmentIcon && <AttachmentChip task={task} />}
         </div>
       )}
+
+      <MemberAvatars
+        task={task}
+        workspaceId={workspaceId}
+        avatarClassName="size-5.5"
+      />
 
       {showAssignees && (
         <AssigneeButton

@@ -38,6 +38,8 @@ type UserPreferencesStore = {
   toggleTaskNumbers: () => void;
   showAssignees: boolean;
   setShowAssignees: (show: boolean) => void;
+  showMembers: boolean;
+  setShowMembers: (show: boolean) => void;
   toggleAssignees: () => void;
   showDueDates: boolean;
   setShowDueDates: (show: boolean) => void;
@@ -124,6 +126,8 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
         set((state) => ({ showTaskNumbers: !state.showTaskNumbers })),
       showAssignees: true,
       setShowAssignees: (show) => set({ showAssignees: show }),
+      showMembers: true,
+      setShowMembers: (show) => set({ showMembers: show }),
       toggleAssignees: () =>
         set((state) => ({ showAssignees: !state.showAssignees })),
       showDueDates: true,
@@ -159,6 +163,7 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
         set({
           hiddenCardFieldIds: [],
           showAssignees: true,
+          showMembers: true,
           showDueDates: true,
           showLabels: true,
           showTaskNumbers: true,

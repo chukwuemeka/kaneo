@@ -19,6 +19,7 @@ beforeEach(() => {
   useUserPreferencesStore.setState({
     showDescriptionIcon: true,
     showAttachmentIcon: true,
+    showMembers: true,
   });
 });
 
@@ -30,6 +31,7 @@ describe("CardFieldToggles icon switches", () => {
   it.each([
     ["tasks:display.descriptionIcon", "showDescriptionIcon"],
     ["tasks:display.attachmentsIcon", "showAttachmentIcon"],
+    ["tasks:members.label", "showMembers"],
   ] as const)("%s reflects and changes %s", (name, key) => {
     render(<CardFieldToggles />);
     const toggle = screen.getByRole("button", { name });

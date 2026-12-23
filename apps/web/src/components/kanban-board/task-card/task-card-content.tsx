@@ -22,6 +22,8 @@ import { ChecklistChip } from "@/components/task-chips/checklist-chip";
 import { AttachmentChip } from "@/components/task-chips/attachment-chip";
 import { DescriptionChip } from "@/components/task-chips/description-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
+import { MemberAvatars } from "@/components/task-chips/member-avatars";
+import { visibleMemberIds } from "@/components/task-chips/visible-member-ids";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { PriorityChip } from "@/components/task-chips/priority-chip";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
@@ -85,6 +87,7 @@ function TaskCardContent({
     showTaskNumbers,
     showTaskItemCounts,
   } = useUserPreferencesStore();
+  const showMembers = useUserPreferencesStore((state) => state.showMembers);
   const showDescriptionIcon = useUserPreferencesStore(
     (state) => state.showDescriptionIcon,
   );
@@ -103,7 +106,10 @@ function TaskCardContent({
   const isTaskFocused = useBulkSelectionStore(
     (state) => state.focusedTaskId === task.id,
   );
-  const showIdRow = showTaskNumbers || showAssignees || isTaskSelected;
+  const hasMembers =
+    showMembers && visibleMemberIds(task.memberIds, task.userId).length > 0;
+  const showIdRow =
+    showTaskNumbers || showAssignees || hasMembers || isTaskSelected;
 
   const cardFields = useTaskCardFields(task.projectId, task.id);
 
@@ -199,19 +205,22 @@ function TaskCardContent({
                     </span>
                   )}
                 </div>
-                {showAssignees && (
-                  <AssigneeButton
-                    task={task}
-                    workspaceId={workspaceId}
-                    name={assignee?.user?.name ?? task.assigneeName}
-                    image={assignee?.user?.image}
-                    avatarFallbackClassName={cn(
-                      isTaskSelected && "bg-avatar-selected",
-                      taskIsCompleted &&
-                        "bg-avatar-done text-avatar-foreground-done",
-                    )}
-                  />
-                )}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <MemberAvatars task={task} workspaceId={workspaceId} />
+                  {showAssignees && (
+                    <AssigneeButton
+                      task={task}
+                      workspaceId={workspaceId}
+                      name={assignee?.user?.name ?? task.assigneeName}
+                      image={assignee?.user?.image}
+                      avatarFallbackClassName={cn(
+                        isTaskSelected && "bg-avatar-selected",
+                        taskIsCompleted &&
+                          "bg-avatar-done text-avatar-foreground-done",
+                      )}
+                    />
+                  )}
+                </div>
               </div>
             )}
 

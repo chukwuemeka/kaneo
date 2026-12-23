@@ -20,6 +20,12 @@ export function CardFieldToggles() {
       onPressedChange: preferences.setShowAssignees,
     },
     {
+      id: "members",
+      label: t("tasks:members.label"),
+      pressed: preferences.showMembers,
+      onPressedChange: preferences.setShowMembers,
+    },
+    {
       id: "dueDates",
       label: t("settings:preferencesPage.dueDates"),
       pressed: preferences.showDueDates,

@@ -4212,7 +4212,8 @@
 			"add": "Add member",
 			"remove": "Remove {{name}}",
 			"searchPlaceholder": "Search people…",
-			"error": "Failed to update task members"
+			"error": "Failed to update task members",
+			"onCard": "Members: {{names}}"
 		},
 		"dueDate": {
 			"label": "Due date",

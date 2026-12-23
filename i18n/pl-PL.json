@@ -4938,7 +4938,8 @@
 			"leave": "Leave",
 			"none": "No members",
 			"remove": "Remove {{name}}",
-			"searchPlaceholder": "Search people…"
+			"searchPlaceholder": "Search people…",
+			"onCard": "Members: {{names}}"
 		}
 	},
 	"press": {
