@@ -234,6 +234,12 @@ export function describeAction(action: AutomationAction, ctx: DescribeContext) {
         ? `${project} › ${name(ctx, "targetColumn", action.targetColumnId)}`
         : project;
     }
+    case "copy_to_project": {
+      const project = `${label} ${name(ctx, "project", action.projectId)}`;
+      return action.columnId
+        ? `${project} › ${name(ctx, "targetColumn", action.columnId)}`
+        : project;
+    }
     case "set_assignee":
       return `${label} ${
         action.assignee.kind === "actor"

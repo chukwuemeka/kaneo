@@ -67,6 +67,8 @@ function actionError(action: AutomationAction): string | null {
       return isBlank(action.columnId) ? "pickColumn" : null;
     case "move_to_project":
       return isBlank(action.targetProjectId) ? "pickProject" : null;
+    case "copy_to_project":
+      return isBlank(action.projectId) ? "pickProject" : null;
     case "set_assignee":
       return action.assignee.kind === "user" && isBlank(action.assignee.userId)
         ? "required"

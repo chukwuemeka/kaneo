@@ -72,6 +72,15 @@ export async function validateReferences(
       throw new HTTPException(400, {
         message: "Use move_to_column to move a task within this project.",
       });
+    if (
+      definition.actions.some(
+        (action) =>
+          action.type === "copy_to_project" && action.projectId === projectId,
+      )
+    )
+      throw new HTTPException(400, {
+        message: "Choose a different project to copy to.",
+      });
   }
 
   await assertAllFound("column", refs.columnIds, (ids) =>

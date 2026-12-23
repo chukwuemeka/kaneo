@@ -26,6 +26,7 @@ export const ACTION_REGISTRY: Record<AutomationActionType, ActionInfo> = {
   create_subtask: taskAction,
   create_linked_task: taskAction,
   move_to_project: taskAction,
+  copy_to_project: taskAction,
   add_comment: taskAction,
   log_time: taskAction,
   notify_members: taskAction,

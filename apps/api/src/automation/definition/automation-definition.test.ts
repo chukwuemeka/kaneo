@@ -124,6 +124,27 @@ describe("automationDefinitionSchema", () => {
     ).toBe(false);
   });
 
+  describe("copy_to_project", () => {
+    const trigger = { kind: "manual_card" };
+    const copy = { type: "copy_to_project", projectId: "proj1" };
+
+    it("accepts the action with and without columnId, anywhere in the list", () => {
+      expect(parse({ trigger, actions: [copy] }).success).toBe(true);
+      expect(
+        parse({
+          trigger,
+          actions: [copy, { ...copy, columnId: "col1" }, { type: "unassign" }],
+        }).success,
+      ).toBe(true);
+    });
+
+    it("rejects a missing projectId", () => {
+      expect(
+        parse({ trigger, actions: [{ type: "copy_to_project" }] }).success,
+      ).toBe(false);
+    });
+  });
+
   describe("move_to_project", () => {
     const trigger = { kind: "manual_card" };
     const move = { type: "move_to_project", targetProjectId: "proj1" };

@@ -20,6 +20,19 @@ describe("collectReferences", () => {
     expect([...refs.numberFieldIds]).toEqual(["field-1"]);
   });
 
+  it("maps a copy's column to its destination project", () => {
+    const refs = collectReferences({
+      trigger: { kind: "manual_board" },
+      conditions: [],
+      actions: [
+        { type: "copy_to_project", projectId: "proj-2", columnId: "col-9" },
+      ],
+    } as never);
+    expect([...refs.projectIds]).toEqual(["proj-2"]);
+    expect([...refs.targetColumns]).toEqual([["col-9", "proj-2"]]);
+    expect(refs.columnIds.size).toBe(0);
+  });
+
   it("collects a move's target project without a column", () => {
     const refs = collectReferences({
       trigger: { kind: "manual_board" },

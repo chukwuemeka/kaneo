@@ -242,6 +242,8 @@ export function defaultAction(type: ActionType): AutomationAction {
       return { type, titleTemplate: "", relationType: "related" };
     case "move_to_project":
       return { type, targetProjectId: "" };
+    case "copy_to_project":
+      return { type, projectId: "" };
     case "add_comment":
       return { type, template: "" };
     case "log_time":

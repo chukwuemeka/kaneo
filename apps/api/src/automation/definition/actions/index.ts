@@ -3,6 +3,7 @@ import { addCommentActionSchema } from "./add-comment";
 import { addLabelActionSchema } from "./add-label";
 import { callWebhookActionSchema } from "./call-webhook";
 import { clearDueDateActionSchema } from "./clear-due-date";
+import { copyToProjectActionSchema } from "./copy-to-project";
 import { createLinkedTaskActionSchema } from "./create-linked-task";
 import { createSubtaskActionSchema } from "./create-subtask";
 import { logTimeActionSchema } from "./log-time";
@@ -33,6 +34,7 @@ export const actionSchemas = [
   createSubtaskActionSchema,
   createLinkedTaskActionSchema,
   moveToProjectActionSchema,
+  copyToProjectActionSchema,
   addCommentActionSchema,
   logTimeActionSchema,
   notifyMembersActionSchema,

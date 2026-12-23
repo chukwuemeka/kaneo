@@ -3194,6 +3194,7 @@
 				"thisProject": "this project",
 				"inProject": "in {{project}}",
 				"moveToProject": "move to another project",
+				"copyToProject": "copy to another project",
 				"addComment": "add a comment",
 				"logTime": "log time",
 				"minutes": "{{count}} min",

@@ -93,6 +93,11 @@ export function collectReferences(
       case "create_linked_task":
         add(refs.projectIds, action.targetProjectId);
         break;
+      case "copy_to_project":
+        add(refs.projectIds, action.projectId);
+        if (action.columnId)
+          refs.targetColumns.set(action.columnId, action.projectId);
+        break;
       case "move_to_project":
         add(refs.projectIds, action.targetProjectId);
         if (action.targetColumnId)

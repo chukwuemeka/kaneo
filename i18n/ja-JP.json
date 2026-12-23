@@ -2927,7 +2927,8 @@
 				"placement": {
 					"bottom": "At the bottom",
 					"top": "At the top"
-				}
+				},
+				"copyToProject": "copy to another project"
 			},
 			"builder": {
 				"actionType": "Action",

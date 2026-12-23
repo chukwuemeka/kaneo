@@ -5609,6 +5609,33 @@
                     "type": {
                       "type": "string",
                       "enum": [
+                        "copy_to_project"
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Project in the same workspace to copy the task into. Another project than the rule's own."
+                    },
+                    "columnId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "description": "Column in that project. Omitted: the project's first column."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "projectId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
                         "add_comment"
                       ]
                     },
@@ -28973,6 +29000,33 @@
                             "type": {
                               "type": "string",
                               "enum": [
+                                "copy_to_project"
+                              ]
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Project in the same workspace to copy the task into. Another project than the rule's own."
+                            },
+                            "columnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Column in that project. Omitted: the project's first column."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "projectId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
                                 "add_comment"
                               ]
                             },
@@ -30735,6 +30789,33 @@
                           "required": [
                             "type",
                             "targetProjectId"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "copy_to_project"
+                              ]
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Project in the same workspace to copy the task into. Another project than the rule's own."
+                            },
+                            "columnId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "Column in that project. Omitted: the project's first column."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "projectId"
                           ]
                         },
                         {
