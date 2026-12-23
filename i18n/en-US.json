@@ -3617,6 +3617,10 @@
 	},
 	"activity": {
 		"assignedToSelf": "assigned the task to themselves",
+		"addedMember": "added {{name}} to the card",
+		"removedMember": "removed {{name}} from the card",
+		"joinedCard": "joined the card",
+		"leftCard": "left the card",
 		"unassigned": "unassigned the task",
 		"assignedTo": "assigned the task to {{name}}",
 		"changedStatus": "changed status from {{from}} to {{to}}",
@@ -4199,6 +4203,16 @@
 		"assignee": {
 			"label": "Assignee",
 			"unassigned": "Unassigned"
+		},
+		"members": {
+			"label": "Members",
+			"none": "No members",
+			"join": "Join",
+			"leave": "Leave",
+			"add": "Add member",
+			"remove": "Remove {{name}}",
+			"searchPlaceholder": "Search people…",
+			"error": "Failed to update task members"
 		},
 		"dueDate": {
 			"label": "Due date",

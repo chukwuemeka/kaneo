@@ -3797,7 +3797,11 @@
 			"byDueDate": "· due date",
 			"triggeredBy": "· triggered by {{user}}",
 			"viaButton": "via {{button}}"
-		}
+		},
+		"addedMember": "added {{name}} to the card",
+		"joinedCard": "joined the card",
+		"leftCard": "left the card",
+		"removedMember": "removed {{name}} from the card"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -4555,6 +4559,16 @@
 			"project": "Project",
 			"success": "Task copied",
 			"title": "Copy to project"
+		},
+		"members": {
+			"add": "Add member",
+			"error": "Failed to update task members",
+			"join": "Join",
+			"label": "Members",
+			"leave": "Leave",
+			"none": "No members",
+			"remove": "Remove {{name}}",
+			"searchPlaceholder": "Search people…"
 		}
 	},
 	"invitations": {

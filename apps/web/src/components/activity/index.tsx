@@ -15,6 +15,7 @@ import { TimelineContent, TimelineItem } from "../ui/timeline";
 import { AutomationActorSuffix } from "./automation-actor";
 import { automationAttribution, ruleIsActor } from "./automation-attribution";
 import CommentCard from "./comment-card";
+import { memberActivityText } from "./member-activity-text";
 import { isCommentActivity } from "./utils";
 
 type ActivityItem = {
@@ -286,6 +287,11 @@ function renderActivityContent({
     }
 
     return <span className="text-muted-foreground">{content}</span>;
+  }
+
+  const memberText = memberActivityText(activity.type, eventData, t);
+  if (memberText) {
+    return <span className="text-muted-foreground">{memberText}</span>;
   }
 
   if (activity.type === "unassigned") {
