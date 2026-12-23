@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     reloadTask: vi.fn(),
     loadUserName: vi.fn(),
     canActInProject: vi.fn(),
+    loadTemplateLookups: vi.fn(),
   },
   recordRun: vi.fn(),
   can: vi.fn(),
@@ -100,6 +101,11 @@ beforeEach(() => {
   mocks.queries.reloadTask.mockImplementation(async (id: string) => task(id));
   mocks.queries.loadUserName.mockResolvedValue("Ada");
   mocks.queries.canActInProject.mockResolvedValue(true);
+  mocks.queries.loadTemplateLookups.mockResolvedValue({
+    projectSlug: "WEB",
+    columnName: "To do",
+    assigneeName: null,
+  });
   mocks.recordRun.mockResolvedValue("run-1");
   mocks.can.mockReturnValue(true);
 });
@@ -225,6 +231,41 @@ describe("runAutomation", () => {
     expect(mocks.recordRun).toHaveBeenCalledWith(
       expect.objectContaining({ taskId: "task-1", taskCount: null }),
     );
+  });
+
+  it("refreshes placeholder lookups from the task reloaded after each step", async () => {
+    const seen: unknown[] = [];
+    const record: ActionExecutor = {
+      permissions: () => ({ task: [] }),
+      async execute(_action, context) {
+        seen.push(context.vars);
+        return { status: "succeeded" };
+      },
+    };
+    mocks.executors.set("set_priority", record);
+    mocks.executors.set("unassign", record);
+    const moved = { ...task("task-1"), columnId: "col-2" };
+    mocks.queries.reloadTask.mockResolvedValueOnce(moved);
+    mocks.queries.loadTemplateLookups
+      .mockResolvedValueOnce({
+        projectSlug: "WEB",
+        columnName: "To do",
+        assigneeName: null,
+      })
+      .mockResolvedValueOnce({
+        projectSlug: "WEB",
+        columnName: "Done",
+        assigneeName: null,
+      });
+    await runAutomation(automation([priority, unassign]), {
+      task: { id: "task-1" },
+      actor: member,
+    });
+    expect(mocks.queries.loadTemplateLookups).toHaveBeenCalledTimes(2);
+    expect(mocks.queries.loadTemplateLookups).toHaveBeenLastCalledWith(moved);
+    expect(seen).toHaveLength(2);
+    expect(seen[0]).toMatchObject({ task: { status: "To do" } });
+    expect(seen[1]).toMatchObject({ task: { status: "Done" } });
   });
 
   it("stops on the first failing step", async () => {

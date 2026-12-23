@@ -14,6 +14,7 @@ import { recordRun } from "./record-run";
 import {
   canActInProject,
   loadProjectTasks,
+  loadTemplateLookups,
   loadUserName,
   loadWorkspaceId,
   loadWorkspaceTask,
@@ -217,18 +218,19 @@ export async function runAutomation(
 
   const stepResults: AutomationStepResult[] = [];
   const processedIds: string[] = [];
-  const contextFor = (task: TaskRow): ExecutorContext => ({
+  const contextFor = async (task: TaskRow): Promise<ExecutorContext> => ({
     task,
     automation,
     workspaceId,
     actingUserId,
     runnerUserId,
     now,
-    vars: taskVariables(task, workspaceId, actorName, {
-      projectSlug: null,
-      columnName: null,
-      assigneeName: null,
-    }),
+    vars: taskVariables(
+      task,
+      workspaceId,
+      actorName,
+      await loadTemplateLookups(task),
+    ),
   });
   // Per-task socket messages are suppressed on board runs, so the batched
   // refresh must go out even when the run throws.
@@ -257,8 +259,8 @@ export async function runAutomation(
           if (!executor) throw new Error(`No executor for ${action.type}`);
           // Whole-run steps (sorting) run once, after every task's steps.
           if (executor.scope === "run") continue;
-          const context = contextFor(task);
           try {
+            const context = await contextFor(task);
             const result = await executor.execute(action, context);
             stepResults.push(
               result.status === "skipped"
@@ -296,7 +298,7 @@ export async function runAutomation(
         const executor = executorFor(action);
         if (executor?.scope !== "run") continue;
         try {
-          const result = await executor.execute(action, contextFor(last));
+          const result = await executor.execute(action, await contextFor(last));
           stepResults.push(
             result.status === "skipped"
               ? {
