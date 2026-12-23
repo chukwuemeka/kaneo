@@ -236,7 +236,21 @@ export const descriptionMatchesQuery = z.object({
   after: z.string().min(1).max(128).optional(),
 });
 
-export const duplicateTaskBody = z.object({ title: z.string().optional() });
+export const duplicateTaskBody = z.object({
+  title: z.string().optional(),
+  destinationProjectId: z
+    .string()
+    .optional()
+    .describe(
+      "Copy the task into this project of the same workspace instead of its own.",
+    ),
+  destinationColumnId: z
+    .string()
+    .optional()
+    .describe(
+      "Column of the destination project to place the copy in. Defaults to the destination's first column. Requires destinationProjectId.",
+    ),
+});
 
 export const stagedImageUploadBody = imageUploadBody.extend({
   surface: z.literal("description"),

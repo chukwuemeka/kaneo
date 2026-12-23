@@ -15590,7 +15590,7 @@
           "Tasks"
         ],
         "summary": "Duplicate a task",
-        "description": "Copy a task into the same project and column, including custom fields, labels, description assets and same-workspace parent links. Copying parent links also requires task:update. Comments, time entries and child tasks are not copied.",
+        "description": "Copy a task into the same project and column, including custom fields, labels, description assets and same-workspace parent links. Copying parent links also requires task:update. Comments, time entries and child tasks are not copied. With destinationProjectId (and optionally destinationColumnId) the copy is created in another project of the same workspace that the caller can access: custom fields are copied only where the destination has a field with the same name and type, the assignee is kept only if they can access the destination, and labels and description assets are copied as usual. Parent links are not copied across projects. A column that does not belong to the destination project is rejected.",
         "parameters": [
           {
             "schema": {
@@ -15610,6 +15610,14 @@
                 "properties": {
                   "title": {
                     "type": "string"
+                  },
+                  "destinationProjectId": {
+                    "type": "string",
+                    "description": "Copy the task into this project of the same workspace instead of its own."
+                  },
+                  "destinationColumnId": {
+                    "type": "string",
+                    "description": "Column of the destination project to place the copy in. Defaults to the destination's first column. Requires destinationProjectId."
                   }
                 }
               }

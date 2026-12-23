@@ -79,7 +79,11 @@ async function seedTask({
 function requestDuplicate(
   app: ReturnType<typeof createApp>["app"],
   taskId: string,
-  body: { title?: string } = {},
+  body: {
+    title?: string;
+    destinationProjectId?: string;
+    destinationColumnId?: string;
+  } = {},
   headers: Record<string, string> = {},
 ) {
   return app.request(`/api/task/duplicate/${taskId}`, {
@@ -988,5 +992,293 @@ describe("API integration: task duplication", () => {
     expect(deleteS3Object).toHaveBeenCalledWith("copied-first");
     expect(await db.query.taskTable.findMany()).toHaveLength(1);
     expect(publishEvent).not.toHaveBeenCalled();
+  });
+  describe("copying into another project", () => {
+    async function twoProjects() {
+      const member = await createWorkspaceMember();
+      const source = await createProjectFixture({
+        workspaceId: member.workspace.id,
+      });
+      const destination = await createProjectFixture({
+        workspaceId: member.workspace.id,
+      });
+      return { member, source, destination };
+    }
+
+    it("copies the task into the destination column, mapping fields by name and type", async () => {
+      const { member, source, destination } = await twoProjects();
+      const assetId = "asset1crossproject00001";
+      const task = await seedTask({
+        projectId: source.project.id,
+        columnId: source.columns.todo.id,
+        userId: member.user.id,
+        overrides: {
+          dueDate: new Date("2026-05-01T00:00:00.000Z"),
+          description: `<img src="http://localhost:1337/api/asset/${assetId}" />`,
+        },
+      });
+      await db.insert(schema.assetTable).values({
+        id: assetId,
+        workspaceId: member.workspace.id,
+        projectId: source.project.id,
+        taskId: task.id,
+        objectKey: "workspace/ws/project/src/task/source/descriptions/a.png",
+        filename: "a.png",
+        mimeType: "image/png",
+        size: 10,
+        kind: "image",
+        surface: "description",
+        createdBy: member.user.id,
+      });
+
+      const [catalog] = await db
+        .insert(schema.labelTable)
+        .values({
+          name: "backend",
+          color: "#FF6600",
+          workspaceId: member.workspace.id,
+        })
+        .returning();
+      await db.insert(schema.labelTable).values({
+        name: "backend",
+        workspaceLabelId: catalog.id,
+        color: "#FF6600",
+        taskId: task.id,
+        workspaceId: member.workspace.id,
+      });
+
+      const defs = (projectId: string, rows: [string, string, unknown?][]) =>
+        db
+          .insert(schema.customFieldDefinitionTable)
+          .values(
+            rows.map(([name, type, options]) => ({
+              projectId,
+              name,
+              type,
+              options: options ?? null,
+            })),
+          )
+          .returning();
+      const sourceDefs = await defs(source.project.id, [
+        ["Estimate", "number"],
+        ["Team", "dropdown", ["A", "B"]],
+        ["Notes", "number"],
+        ["Only source", "number"],
+      ]);
+      const destDefs = await defs(destination.project.id, [
+        ["Estimate", "number"],
+        ["Team", "dropdown", ["A", "C"]],
+        ["Notes", "date"],
+      ]);
+      await db.insert(schema.customFieldValueTable).values([
+        { taskId: task.id, fieldId: sourceDefs[0].id, value: "5" },
+        { taskId: task.id, fieldId: sourceDefs[1].id, value: "B" },
+        { taskId: task.id, fieldId: sourceDefs[2].id, value: "7" },
+        { taskId: task.id, fieldId: sourceDefs[3].id, value: "9" },
+      ]);
+
+      mockAuthenticatedSession(member.user);
+      const { app } = createApp();
+      const response = await requestDuplicate(app, task.id, {
+        destinationProjectId: destination.project.id,
+        destinationColumnId: destination.columns.inReview.id,
+      });
+
+      expect(response.status).toBe(200);
+      const payload = (await response.json()) as {
+        id: string;
+        projectId: string;
+        status: string;
+        description: string;
+        userId: string;
+      };
+      expect(payload).toMatchObject({
+        projectId: destination.project.id,
+        status: "in-review",
+        userId: member.user.id,
+      });
+      const copy = await db.query.taskTable.findFirst({
+        where: eq(schema.taskTable.id, payload.id),
+      });
+      expect(copy).toMatchObject({
+        columnId: destination.columns.inReview.id,
+        priority: "high",
+        createdBy: member.user.id,
+      });
+      expect(copy?.dueDate?.toISOString()).toBe("2026-05-01T00:00:00.000Z");
+
+      const values = await db
+        .select()
+        .from(schema.customFieldValueTable)
+        .where(eq(schema.customFieldValueTable.taskId, payload.id));
+      expect(values.map(({ fieldId, value }) => [fieldId, value])).toEqual([
+        [destDefs[0].id, "5"],
+      ]);
+
+      const labels = await db
+        .select({ name: schema.labelTable.name })
+        .from(schema.labelTable)
+        .where(eq(schema.labelTable.taskId, payload.id));
+      expect(labels).toEqual([{ name: "backend" }]);
+
+      expect(copyTaskAssetObject).toHaveBeenCalledWith(
+        expect.objectContaining({
+          destination: expect.objectContaining({
+            projectId: destination.project.id,
+            taskId: payload.id,
+          }),
+        }),
+      );
+      const [asset] = await db
+        .select()
+        .from(schema.assetTable)
+        .where(eq(schema.assetTable.taskId, payload.id));
+      expect(asset?.projectId).toBe(destination.project.id);
+      expect(payload.description).toContain(`/api/asset/${asset?.id}`);
+      expect(payload.description).not.toContain(assetId);
+
+      expect(publishEvent).toHaveBeenCalledWith(
+        "task.created",
+        expect.objectContaining({
+          taskId: payload.id,
+          projectId: destination.project.id,
+        }),
+      );
+      const activities = await db.query.activityTable.findMany({
+        where: eq(schema.activityTable.taskId, payload.id),
+      });
+      expect(activities.map(({ type }) => type)).toEqual(["created"]);
+    });
+
+    it("places the copy in the destination's first column by default", async () => {
+      const { member, source, destination } = await twoProjects();
+      const task = await seedTask({
+        projectId: source.project.id,
+        columnId: source.columns.inProgress.id,
+        overrides: { status: "in-progress" },
+      });
+      mockAuthenticatedSession(member.user);
+      const { app } = createApp();
+      const response = await requestDuplicate(app, task.id, {
+        destinationProjectId: destination.project.id,
+      });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        projectId: destination.project.id,
+        status: "to-do",
+        columnId: destination.columns.todo.id,
+      });
+    });
+
+    it("hides a destination project from another workspace", async () => {
+      const { member, source } = await twoProjects();
+      const other = await createWorkspaceMember();
+      const foreign = await createProjectFixture({
+        workspaceId: other.workspace.id,
+      });
+      const task = await seedTask({
+        projectId: source.project.id,
+        columnId: source.columns.todo.id,
+      });
+      mockAuthenticatedSession(member.user);
+      const { app } = createApp();
+      const response = await requestDuplicate(app, task.id, {
+        destinationProjectId: foreign.project.id,
+      });
+      expect(response.status).toBe(404);
+      expect(
+        await db.query.taskTable.findMany({
+          where: eq(schema.taskTable.projectId, foreign.project.id),
+        }),
+      ).toHaveLength(0);
+    });
+
+    it("rejects a destination project the member cannot access", async () => {
+      const { member, source, destination } = await twoProjects();
+      const task = await seedTask({
+        projectId: source.project.id,
+        columnId: source.columns.todo.id,
+      });
+      await db.insert(schema.workspaceMemberAccessTable).values({
+        workspaceId: member.workspace.id,
+        userId: member.user.id,
+        projectAccess: "selected",
+      });
+      await db.insert(schema.workspaceMemberProjectTable).values({
+        workspaceId: member.workspace.id,
+        userId: member.user.id,
+        projectId: source.project.id,
+      });
+      mockAuthenticatedSession(member.user);
+      const { app } = createApp();
+      const response = await requestDuplicate(app, task.id, {
+        destinationProjectId: destination.project.id,
+      });
+      expect(response.status).toBe(403);
+      expect(
+        await db.query.taskTable.findMany({
+          where: eq(schema.taskTable.projectId, destination.project.id),
+        }),
+      ).toHaveLength(0);
+    });
+
+    it("rejects a column from another project", async () => {
+      const { member, source, destination } = await twoProjects();
+      const task = await seedTask({
+        projectId: source.project.id,
+        columnId: source.columns.todo.id,
+      });
+      mockAuthenticatedSession(member.user);
+      const { app } = createApp();
+      const response = await requestDuplicate(app, task.id, {
+        destinationProjectId: destination.project.id,
+        destinationColumnId: source.columns.done.id,
+      });
+      expect(response.status).toBe(400);
+    });
+    it("copies a subtask into another project without its parent link, without task:update", async () => {
+      const { member, source, destination } = await twoProjects();
+      await db.insert(schema.workspaceRoleTable).values({
+        workspaceId: member.workspace.id,
+        role: "creator",
+        permission: JSON.stringify({
+          workspace: ["read"],
+          project: ["read"],
+          task: ["create", "read"],
+        }),
+      });
+      await db
+        .update(schema.workspaceUserTable)
+        .set({ role: "creator" })
+        .where(eq(schema.workspaceUserTable.userId, member.user.id));
+      const parent = await seedTask({
+        projectId: source.project.id,
+        columnId: source.columns.todo.id,
+        overrides: { title: "Epic", number: 1, position: 1 },
+      });
+      const subtask = await seedTask({
+        projectId: source.project.id,
+        columnId: source.columns.todo.id,
+        overrides: { title: "Part", number: 2, position: 2 },
+      });
+      await db.insert(schema.taskRelationTable).values({
+        sourceTaskId: parent.id,
+        targetTaskId: subtask.id,
+        relationType: "subtask",
+      });
+      mockAuthenticatedSession(member.user);
+      const { app } = createApp();
+      const response = await requestDuplicate(app, subtask.id, {
+        destinationProjectId: destination.project.id,
+      });
+      expect(response.status).toBe(200);
+      const { id } = (await response.json()) as { id: string };
+      expect(
+        await db
+          .select()
+          .from(schema.taskRelationTable)
+          .where(eq(schema.taskRelationTable.targetTaskId, id)),
+      ).toHaveLength(0);
+    });
   });
 });

@@ -329,7 +329,7 @@ const duplicateTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Duplicate a task",
   description:
-    "Copy a task into the same project and column, including custom fields, labels, description assets and same-workspace parent links. Copying parent links also requires task:update. Comments, time entries and child tasks are not copied.",
+    "Copy a task into the same project and column, including custom fields, labels, description assets and same-workspace parent links. Copying parent links also requires task:update. Comments, time entries and child tasks are not copied. With destinationProjectId (and optionally destinationColumnId) the copy is created in another project of the same workspace that the caller can access: custom fields are copied only where the destination has a field with the same name and type, the assignee is kept only if they can access the destination, and labels and description assets are copied as usual. Parent links are not copied across projects. A column that does not belong to the destination project is rejected.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["create"] }),
@@ -1043,11 +1043,20 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(duplicateTaskRoute, async (c) => {
     const { id } = c.req.valid("param");
-    const { title } = c.req.valid("json");
+    const { title, destinationProjectId, destinationColumnId } =
+      c.req.valid("json");
+    if (destinationColumnId && !destinationProjectId) {
+      throw new HTTPException(400, {
+        message: "destinationColumnId requires destinationProjectId",
+      });
+    }
     return c.json(
       await duplicateTask({
         taskId: id,
         title,
+        destination: destinationProjectId
+          ? { projectId: destinationProjectId, columnId: destinationColumnId }
+          : undefined,
         currentUserId: c.get("userId"),
         canUpdateTasks: await hasWorkspacePermission(c, { task: ["update"] }),
       }),

@@ -29,6 +29,8 @@ import {
   filterAssignableUsers,
   NOT_ASSIGNABLE,
 } from "../../utils/assert-assignable-user";
+import { mapCopiedCustomFields } from "./map-copied-custom-fields";
+import { resolveCopyDestination } from "./resolve-copy-destination";
 import { nextOccurrenceDates } from "../recurrence/next-occurrence-date";
 import { OccurrenceProjectChangedError } from "../recurrence/occurrence-project-changed-error";
 import { taskIsCompleted } from "../task-is-completed";
@@ -56,10 +58,12 @@ async function duplicateDescriptionAssets({
   sourceTask,
   duplicatedTaskId,
   workspaceId,
+  destinationProjectId,
 }: {
   sourceTask: typeof taskTable.$inferSelect;
   duplicatedTaskId: string;
   workspaceId: string;
+  destinationProjectId: string;
 }) {
   const description = sourceTask.description;
 
@@ -92,7 +96,7 @@ async function duplicateDescriptionAssets({
         sourceKey: asset.objectKey,
         destination: {
           workspaceId,
-          projectId: sourceTask.projectId,
+          projectId: destinationProjectId,
           taskId: duplicatedTaskId,
           surface: asset.surface === "comment" ? "comment" : "description",
           filename: asset.filename,
@@ -103,7 +107,7 @@ async function duplicateDescriptionAssets({
       assets.push({
         id: duplicatedAssetId,
         workspaceId,
-        projectId: sourceTask.projectId,
+        projectId: destinationProjectId,
         taskId: duplicatedTaskId,
         objectKey,
         filename: asset.filename,
@@ -136,6 +140,8 @@ type DuplicateTaskOptions = {
   currentUserId: string;
   canUpdateTasks: boolean;
   title?: string;
+  // Copies into another project of the same workspace instead of the source's.
+  destination?: { projectId: string; columnId?: string };
 };
 
 // The next occurrence of a recurring task: a copy in a new status that takes
@@ -164,6 +170,7 @@ async function duplicateTask({
   currentUserId,
   canUpdateTasks,
   title,
+  destination,
   occurrence,
 }: DuplicateTaskOptions & {
   occurrence?: Occurrence;
@@ -194,8 +201,19 @@ async function duplicateTask({
     });
   }
 
-  const status = occurrence?.status ?? sourceTask.status;
-  await assertValidTaskStatus(status, sourceTask.projectId);
+  const copyDestination = destination
+    ? await resolveCopyDestination({
+        workspaceId: project.workspaceId,
+        projectId: destination.projectId,
+        columnId: destination.columnId,
+        currentUserId,
+      })
+    : null;
+  const targetProjectId = copyDestination?.projectId ?? sourceTask.projectId;
+
+  const status =
+    copyDestination?.column.slug ?? occurrence?.status ?? sourceTask.status;
+  await assertValidTaskStatus(status, targetProjectId);
   // A manual copy reports a departed assignee; an occurrence goes unassigned
   // so the series keeps going.
   let userId = sourceTask.userId;
@@ -211,31 +229,40 @@ async function duplicateTask({
   if (userId) {
     const permitted = await filterUsersWithProjectAccess(
       [userId],
-      sourceTask.projectId,
+      targetProjectId,
     );
     if (!permitted.has(userId)) userId = null;
   }
-  const columns = await db.query.columnTable.findMany({
-    columns: { id: true },
-    where: and(
-      eq(columnTable.projectId, sourceTask.projectId),
-      eq(columnTable.slug, status),
-      occurrence ? eq(columnTable.isFinal, false) : undefined,
-    ),
-    orderBy: asc(columnTable.position),
-  });
+  const columns = copyDestination
+    ? []
+    : await db.query.columnTable.findMany({
+        columns: { id: true },
+        where: and(
+          eq(columnTable.projectId, sourceTask.projectId),
+          eq(columnTable.slug, status),
+          occurrence ? eq(columnTable.isFinal, false) : undefined,
+        ),
+        orderBy: asc(columnTable.position),
+      });
   if (occurrence && !columns.length) return null;
   // An occurrence starts in the first open column. A manual copy keeps its
   // source column, leaving an ambiguous legacy status unassigned.
-  const column =
-    occurrence || columns.length === 1
+  const column = copyDestination
+    ? copyDestination.column
+    : occurrence || columns.length === 1
       ? columns[0]
       : columns.find(({ id }) => id === sourceTask.columnId);
 
   const fieldDefinitions = await db
     .select()
     .from(customFieldDefinitionTable)
-    .where(eq(customFieldDefinitionTable.projectId, sourceTask.projectId));
+    .where(eq(customFieldDefinitionTable.projectId, targetProjectId));
+  const sourceDefinitions = copyDestination
+    ? await db
+        .select()
+        .from(customFieldDefinitionTable)
+        .where(eq(customFieldDefinitionTable.projectId, sourceTask.projectId))
+    : fieldDefinitions;
   const sourceCustomFields = await db
     .select({
       fieldId: customFieldValueTable.fieldId,
@@ -255,21 +282,27 @@ async function duplicateTask({
   const definitionsById = new Map(
     fieldDefinitions.map((definition) => [definition.id, definition]),
   );
-  const customFields = sourceCustomFields.map(({ fieldId, value }) => {
-    const definition = definitionsById.get(fieldId);
-    const existing = value ?? "";
-    if (!definition || !isChoiceType(definition.type)) {
-      return { fieldId, value: existing };
-    }
-    const hidden = readHiddenOptions(
-      definition.hiddenOptions,
-      readOptions(definition.options),
-    );
-    return {
-      fieldId,
-      value: omitHiddenChoices(existing, definition.type, hidden),
-    };
-  });
+  const customFields = copyDestination
+    ? mapCopiedCustomFields({
+        sourceDefinitions,
+        destinationDefinitions: fieldDefinitions,
+        values: sourceCustomFields,
+      })
+    : sourceCustomFields.map(({ fieldId, value }) => {
+        const definition = definitionsById.get(fieldId);
+        const existing = value ?? "";
+        if (!definition || !isChoiceType(definition.type)) {
+          return { fieldId, value: existing };
+        }
+        const hidden = readHiddenOptions(
+          definition.hiddenOptions,
+          readOptions(definition.options),
+        );
+        return {
+          fieldId,
+          value: omitHiddenChoices(existing, definition.type, hidden),
+        };
+      });
   // Older tasks may predate a required field. Apply its current default, then
   // fail validation as creation does before copying anything in storage. An
   // occurrence leaves the field empty instead, so the series keeps going.
@@ -287,32 +320,36 @@ async function duplicateTask({
       existing.value = definition.defaultValue.trim();
   }
   if (!occurrence)
-    await assertRequiredCustomFields(sourceTask.projectId, customFields);
+    await assertRequiredCustomFields(targetProjectId, customFields);
 
   // A duplicated subtask stays a subtask of the same parents. The source's own
-  // subtasks are not duplicated: a copy is one task, not a tree.
-  const parentRelations = await db
-    .select({
-      parentTaskId: taskRelationTable.sourceTaskId,
-      parentProjectId: taskTable.projectId,
-      relationType: taskRelationTable.relationType,
-    })
-    .from(taskRelationTable)
-    .innerJoin(taskTable, eq(taskRelationTable.sourceTaskId, taskTable.id))
-    .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
-    .where(
-      and(
-        eq(taskRelationTable.targetTaskId, sourceTask.id),
-        eq(projectTable.workspaceId, project.workspaceId),
-        eq(taskRelationTable.relationType, "subtask"),
-        // An occurrence continues its series with the links it already had,
-        // whoever completed it; only a manual copy is limited to what the
-        // user can see.
-        occurrence
-          ? undefined
-          : projectAccessCondition(currentUserId, taskTable.projectId),
-      ),
-    );
+  // subtasks are not duplicated: a copy is one task, not a tree. A copy into
+  // another project stands alone instead of hanging under a task left behind.
+  const movesProject = targetProjectId !== sourceTask.projectId;
+  const parentRelations = movesProject
+    ? []
+    : await db
+        .select({
+          parentTaskId: taskRelationTable.sourceTaskId,
+          parentProjectId: taskTable.projectId,
+          relationType: taskRelationTable.relationType,
+        })
+        .from(taskRelationTable)
+        .innerJoin(taskTable, eq(taskRelationTable.sourceTaskId, taskTable.id))
+        .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
+        .where(
+          and(
+            eq(taskRelationTable.targetTaskId, sourceTask.id),
+            eq(projectTable.workspaceId, project.workspaceId),
+            eq(taskRelationTable.relationType, "subtask"),
+            // An occurrence continues its series with the links it already had,
+            // whoever completed it; only a manual copy is limited to what the
+            // user can see.
+            occurrence
+              ? undefined
+              : projectAccessCondition(currentUserId, taskTable.projectId),
+          ),
+        );
 
   if (parentRelations.length > 0 && !canUpdateTasks) {
     throw new HTTPException(403, {
@@ -328,6 +365,7 @@ async function duplicateTask({
     sourceTask,
     duplicatedTaskId,
     workspaceId: project.workspaceId,
+    destinationProjectId: targetProjectId,
   });
 
   let duplicated: {
@@ -339,7 +377,7 @@ async function duplicateTask({
     duplicated = await db.transaction(async (tx) => {
       // Locks the project row before the task row, the same order task updates
       // use.
-      const taskNumber = await claimTaskNumber(sourceTask.projectId, tx);
+      const taskNumber = await claimTaskNumber(targetProjectId, tx);
 
       // Moving the rule off the completed task is the claim. The row lock makes
       // a concurrent claim wait and then see no rule, so each completion
@@ -388,7 +426,7 @@ async function duplicateTask({
 
       const nextPosition = await nextTaskPosition(
         tx,
-        sourceTask.projectId,
+        targetProjectId,
         status,
         column?.id ?? null,
       );
@@ -397,7 +435,7 @@ async function duplicateTask({
         .insert(taskTable)
         .values({
           id: duplicatedTaskId,
-          projectId: sourceTask.projectId,
+          projectId: targetProjectId,
           userId,
           // A manual copy belongs to whoever made it; an occurrence keeps the
           // series owner.
