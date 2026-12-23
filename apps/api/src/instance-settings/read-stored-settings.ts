@@ -15,6 +15,7 @@ export async function readStoredSettings(
   const [row] = await tx
     .select({
       instanceName: instanceSettingsTable.instanceName,
+      hidePoweredBy: instanceSettingsTable.hidePoweredBy,
       registrationEnabled: instanceSettingsTable.registrationEnabled,
       passwordRegistrationEnabled:
         instanceSettingsTable.passwordRegistrationEnabled,

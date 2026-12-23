@@ -35,6 +35,7 @@ function getSettings(
   return {
     isCloud: isCloud(),
     instanceName: instance.instanceName,
+    hidePoweredBy: instance.hidePoweredBy,
     disableRegistration: !instance.registrationEnabled,
     disablePasswordRegistration: !instance.passwordRegistrationEnabled,
     disableEmailOtpSignIn: process.env.DISABLE_EMAIL_OTP_SIGN_IN === "true",

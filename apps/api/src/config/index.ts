@@ -1,3 +1,4 @@
+import { readBrandingUrls } from "../branding/read-branding-urls";
 import { getInstanceSettings } from "../instance-settings/get-instance-settings";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
 import getSettings from "../utils/get-settings";
@@ -19,8 +20,12 @@ const getConfigRoute = createRoute({
   },
 });
 
-const config = apiRouter().openapi(getConfigRoute, async (c) =>
-  c.json(getSettings(await getInstanceSettings()), 200),
-);
+const config = apiRouter().openapi(getConfigRoute, async (c) => {
+  const [instance, branding] = await Promise.all([
+    getInstanceSettings(),
+    readBrandingUrls(),
+  ]);
+  return c.json({ ...getSettings(instance), branding }, 200);
+});
 
 export default config;

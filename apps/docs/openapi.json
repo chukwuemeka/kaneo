@@ -643,6 +643,39 @@
             "type": "string",
             "description": "Name shown in page titles and emails. Defaults to Kaneo."
           },
+          "hidePoweredBy": {
+            "type": "boolean",
+            "description": "Whether the Powered by Kaneo mark is hidden."
+          },
+          "branding": {
+            "type": "object",
+            "properties": {
+              "logoLight": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "logoDark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "logoLight",
+              "logoDark",
+              "icon"
+            ],
+            "description": "Versioned URL paths of the logos and icon an administrator set, or null for each one not set."
+          },
           "disableRegistration": {
             "type": "boolean"
           },
@@ -732,6 +765,8 @@
         "required": [
           "isCloud",
           "instanceName",
+          "hidePoweredBy",
+          "branding",
           "disableRegistration",
           "disablePasswordRegistration",
           "disableEmailOtpSignIn",
@@ -8330,6 +8365,9 @@
             ],
             "description": "The saved name, or null for the default Kaneo."
           },
+          "hidePoweredBy": {
+            "type": "boolean"
+          },
           "instanceUrl": {
             "type": [
               "string",
@@ -8401,6 +8439,7 @@
         },
         "required": [
           "instanceName",
+          "hidePoweredBy",
           "instanceUrl",
           "registrationEnabled",
           "passwordRegistrationEnabled",
@@ -8412,6 +8451,42 @@
           "emailDeliveryConfigured",
           "roles",
           "integrationProviders"
+        ]
+      },
+      "InstanceBranding": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "logo_light",
+              "logo_dark",
+              "icon"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Versioned public URL, served from /api/branding/{kind}."
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "url",
+          "size"
+        ]
+      },
+      "InstanceBrandingRemoved": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
         ]
       },
       "InstanceWebhookList": {
@@ -9704,6 +9779,60 @@
           },
           "404": {
             "description": "Avatar not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/branding/{kind}": {
+      "get": {
+        "operationId": "getInstanceBranding",
+        "tags": [
+          "Config"
+        ],
+        "summary": "Download branding image",
+        "description": "Download the instance logo or icon an administrator set. Public so the sign-in page can show it. Revalidated with an ETag; the `v` query value in the URLs from `/config` changes when the image does.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "logo_light",
+                "logo_dark",
+                "icon"
+              ],
+              "description": "`logo_light` for light backgrounds, `logo_dark` for dark backgrounds, `icon` for the square icon."
+            },
+            "required": true,
+            "description": "`logo_light` for light backgrounds, `logo_dark` for dark backgrounds, `icon` for the square icon.",
+            "name": "kind",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "404": {
+            "description": "No image of that kind is set",
             "content": {
               "application/json": {
                 "schema": {
@@ -35780,6 +35909,10 @@
                     "maxLength": 60,
                     "description": "Shown in page titles and email headers and subjects. Empty or null restores Kaneo."
                   },
+                  "hidePoweredBy": {
+                    "type": "boolean",
+                    "description": "Hide the Powered by Kaneo mark in the app."
+                  },
                   "registrationEnabled": {
                     "type": "boolean",
                     "description": "When false, only people with a valid invitation can create an account. Locked when `DISABLE_REGISTRATION=true`."
@@ -35858,6 +35991,185 @@
           },
           "409": {
             "description": "An environment variable locks the setting (code SETTING_LOCKED_BY_ENV)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/admin/branding/{kind}": {
+      "put": {
+        "operationId": "uploadInstanceBranding",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Upload branding image",
+        "description": "Store a base64 encoded light logo, dark logo or square icon (PNG, JPEG, or WebP, up to 1024KB; SVG is not accepted). The bytes must match the declared type. Replaces any existing image of that kind. Requires the `instance:settings` instance permission; API keys are rejected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "logo_light",
+                "logo_dark",
+                "icon"
+              ],
+              "description": "`logo_light` for light backgrounds, `logo_dark` for dark backgrounds, `icon` for the square icon."
+            },
+            "required": true,
+            "description": "`logo_light` for light backgrounds, `logo_dark` for dark backgrounds, `icon` for the square icon.",
+            "name": "kind",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contentType": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "One of image/png, image/jpeg, or image/webp.",
+                    "example": "image/png"
+                  },
+                  "data": {
+                    "type": "string",
+                    "maxLength": 1399128,
+                    "description": "Base64 encoded image bytes."
+                  }
+                },
+                "required": [
+                  "contentType",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Image stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceBranding"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported type, bytes that do not match the type, malformed base64, or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Request body timed out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the upload limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteInstanceBranding",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Remove branding image",
+        "description": "Remove the stored image of that kind. Succeeds even when there was nothing to remove. Requires the `instance:settings` instance permission; API keys are rejected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "logo_light",
+                "logo_dark",
+                "icon"
+              ],
+              "description": "`logo_light` for light backgrounds, `logo_dark` for dark backgrounds, `icon` for the square icon."
+            },
+            "required": true,
+            "description": "`logo_light` for light backgrounds, `logo_dark` for dark backgrounds, `icon` for the square icon.",
+            "name": "kind",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceBrandingRemoved"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
             "content": {
               "application/json": {
                 "schema": {

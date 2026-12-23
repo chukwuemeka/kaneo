@@ -7,6 +7,19 @@ export const configSchema = z
     instanceName: z.string().openapi({
       description: "Name shown in page titles and emails. Defaults to Kaneo.",
     }),
+    hidePoweredBy: z.boolean().openapi({
+      description: "Whether the Powered by Kaneo mark is hidden.",
+    }),
+    branding: z
+      .object({
+        logoLight: z.string().nullable(),
+        logoDark: z.string().nullable(),
+        icon: z.string().nullable(),
+      })
+      .openapi({
+        description:
+          "Versioned URL paths of the logos and icon an administrator set, or null for each one not set.",
+      }),
     disableRegistration: z.boolean(),
     disablePasswordRegistration: z.boolean(),
     disableEmailOtpSignIn: z.boolean(),

@@ -12,6 +12,9 @@ export const updateInstanceSettingsBody = z
       description:
         "Shown in page titles and email headers and subjects. Empty or null restores Kaneo.",
     }),
+    hidePoweredBy: z.boolean().optional().openapi({
+      description: "Hide the Powered by Kaneo mark in the app.",
+    }),
     registrationEnabled: z.boolean().optional().openapi({
       description:
         "When false, only people with a valid invitation can create an account. Locked when `DISABLE_REGISTRATION=true`.",
@@ -50,6 +53,7 @@ export const instanceSettingsSchema = z
     instanceName: z.string().nullable().openapi({
       description: "The saved name, or null for the default Kaneo.",
     }),
+    hidePoweredBy: z.boolean(),
     instanceUrl: z.string().nullable().openapi({
       description: "The web app URL from `KANEO_CLIENT_URL`. Read-only.",
     }),

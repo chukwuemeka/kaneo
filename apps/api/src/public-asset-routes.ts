@@ -5,6 +5,8 @@ import type { ApiEnvironment } from "./api-environment";
 import db, { schema } from "./database";
 import { createRoute, errorResponse, z } from "./openapi";
 import { getPrivateObject } from "./storage/s3";
+import { getBranding } from "./branding/get-branding";
+import { brandingKindParam } from "./branding/schema";
 import getAvatar from "./user/controllers/get-avatar";
 import {
   authorizeAssetAccess,
@@ -184,6 +186,55 @@ export function registerPublicAssetRoutes(
           "X-Content-Type-Options": "nosniff",
           ETag: etag,
           "Last-Modified": avatar.updatedAt.toUTCString(),
+        },
+      });
+    },
+  );
+
+  api.openapi(
+    createRoute({
+      method: "get",
+      operationId: "getInstanceBranding",
+      path: "/branding/{kind}",
+      tags: ["Config"],
+      summary: "Download branding image",
+      description:
+        "Download the instance logo or icon an administrator set. Public so the sign-in page can show it. Revalidated with an ETag; the `v` query value in the URLs from `/config` changes when the image does.",
+      security: [],
+      request: { params: brandingKindParam },
+      responses: {
+        200: {
+          description: "The image",
+          content: {
+            "image/*": { schema: { type: "string", format: "binary" } },
+          },
+        },
+        304: { description: "Not modified" },
+        404: errorResponse("No image of that kind is set"),
+      },
+    }),
+    async (c) => {
+      const branding = await getBranding(c.req.valid("param").kind);
+      if (!branding) {
+        throw new HTTPException(404, { message: "Branding image not found" });
+      }
+
+      const etag = `"${branding.updatedAt.getTime()}"`;
+      const headers = {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "X-Content-Type-Options": "nosniff",
+        ETag: etag,
+      };
+      if (c.req.header("If-None-Match") === etag) {
+        return new Response(null, { status: 304, headers });
+      }
+
+      return new Response(new Uint8Array(branding.data) as BodyInit, {
+        headers: {
+          ...headers,
+          "Content-Length": branding.size.toString(),
+          "Content-Type": branding.mimeType,
+          "Last-Modified": branding.updatedAt.toUTCString(),
         },
       });
     },

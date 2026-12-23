@@ -25,6 +25,7 @@ import transferWorkspaceOwnership from "./controllers/transfer-workspace-ownersh
 import updateWorkspaceMemberRole from "./controllers/update-workspace-member-role";
 import adminRoleRoutes from "./role-routes";
 import adminWebhookRoutes from "./webhook-routes";
+import adminBrandingRoutes from "./branding-routes";
 import adminSettingsRoutes from "./settings-routes";
 import { getUserAccess } from "./roles/get-instance-access";
 import { instanceAccessSchema } from "./roles/schema";
@@ -544,6 +545,7 @@ const admin = apiRouter()
   .route("/users", adminUserAccountRoutes)
   .route("/roles", adminRoleRoutes)
   .route("/settings", adminSettingsRoutes)
+  .route("/branding", adminBrandingRoutes)
   .route("/webhooks", adminWebhookRoutes)
   .route("/", adminUserSecurityRoutes);
 
