@@ -49,6 +49,16 @@ export function getNotificationTitle(
           ...eventData,
           defaultValue: notification.title ?? notification.type,
         });
+      case "list_card_added":
+        return t("notifications:events.list_card_added.title", {
+          ...eventData,
+          defaultValue: notification.title ?? notification.type,
+        });
+      case "list_card_removed":
+        return t("notifications:events.list_card_removed.title", {
+          ...eventData,
+          defaultValue: notification.title ?? notification.type,
+        });
       case "task_status_changed":
         return t("notifications:events.task_status_changed.title", {
           ...eventData,
@@ -106,6 +116,16 @@ export function getNotificationContent(
         });
       case "workspace_created":
         return t("notifications:events.workspace_created.content", {
+          ...eventData,
+          defaultValue: notification.content ?? "",
+        });
+      case "list_card_added":
+        return t("notifications:events.list_card_added.content", {
+          ...eventData,
+          defaultValue: notification.content ?? "",
+        });
+      case "list_card_removed":
+        return t("notifications:events.list_card_removed.content", {
           ...eventData,
           defaultValue: notification.content ?? "",
         });

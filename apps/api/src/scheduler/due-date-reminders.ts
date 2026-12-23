@@ -2,6 +2,7 @@ import { and, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import db from "../database";
 import {
   columnTable,
+  columnWatchTable,
   projectTable,
   taskMemberTable,
   taskReminderSentTable,
@@ -26,17 +27,26 @@ const reminders = [
 
 // Card members get the same reminders as the assignee. A member's "already
 // sent" row is keyed `<type>:member:<userId>`, so each person is reminded once
-// without a schema change; the assignee keeps the plain key.
+// without a schema change; the assignee keeps the plain key. Watchers of the
+// card's list work the same way with a `:watcher:` key, and are only reminded
+// here when they are neither the assignee nor a member.
 async function getTasksNeedingReminder(
   now: Date,
   reminderType: ReminderType,
-  recipient: "assignee" | "member",
+  recipient: "assignee" | "member" | "watcher",
 ) {
   const isMember = recipient === "member";
-  const recipientId = isMember ? taskMemberTable.userId : taskTable.userId;
+  const isWatcher = recipient === "watcher";
+  const recipientId = isMember
+    ? taskMemberTable.userId
+    : isWatcher
+      ? columnWatchTable.userId
+      : taskTable.userId;
   const sentType = isMember
     ? sql<string>`${reminderType} || ':member:' || ${taskMemberTable.userId}`
-    : sql<string>`${reminderType}`;
+    : isWatcher
+      ? sql<string>`${reminderType} || ':watcher:' || ${columnWatchTable.userId}`
+      : sql<string>`${reminderType}`;
   const results = await db
     .select({
       id: taskTable.id,
@@ -52,6 +62,12 @@ async function getTasksNeedingReminder(
     .leftJoin(
       taskMemberTable,
       isMember ? eq(taskMemberTable.taskId, taskTable.id) : sql`false`,
+    )
+    .leftJoin(
+      columnWatchTable,
+      isWatcher
+        ? eq(columnWatchTable.columnId, taskTable.columnId)
+        : sql`false`,
     )
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .innerJoin(
@@ -79,6 +95,15 @@ async function getTasksNeedingReminder(
         // A member who is also the assignee is reminded once, as the assignee.
         isMember
           ? ne(taskMemberTable.userId, sql`coalesce(${taskTable.userId}, '')`)
+          : undefined,
+        isWatcher
+          ? and(
+              ne(
+                columnWatchTable.userId,
+                sql`coalesce(${taskTable.userId}, '')`,
+              ),
+              sql`not exists (select 1 from ${taskMemberTable} where ${taskMemberTable.taskId} = ${taskTable.id} and ${taskMemberTable.userId} = ${columnWatchTable.userId})`,
+            )
           : undefined,
         isNotNull(taskTable.dueDate),
         reminderDueCondition(
@@ -171,7 +196,7 @@ export async function checkDueDateReminders(): Promise<{ degraded: boolean }> {
     try {
       const tasks = (
         await Promise.all(
-          (["assignee", "member"] as const).map((recipient) =>
+          (["assignee", "member", "watcher"] as const).map((recipient) =>
             getTasksNeedingReminder(now, reminder.type, recipient),
           ),
         )

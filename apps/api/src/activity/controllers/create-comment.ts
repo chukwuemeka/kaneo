@@ -38,6 +38,7 @@ async function createComment(
       const [task] = await tx
         .select({
           assigneeId: taskTable.userId,
+          columnId: taskTable.columnId,
           projectId: taskTable.projectId,
           title: taskTable.title,
           workspaceId: projectTable.workspaceId,
@@ -87,7 +88,7 @@ async function createComment(
       // Read with the comment, so nothing is queried after the commit.
       const notifyIds = await getTaskNotifyRecipients(
         taskId,
-        { assigneeId: task.assigneeId },
+        { assigneeId: task.assigneeId, columnId: task.columnId },
         tx,
       );
 

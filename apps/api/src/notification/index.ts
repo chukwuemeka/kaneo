@@ -3,6 +3,7 @@ import db from "../database";
 import { projectTable, taskTable } from "../database/schema";
 import { getTaskNotifyRecipients } from "../task/get-task-notify-recipients";
 import { subscribeToEvent } from "../events";
+import { columnChanged } from "./list-watcher-events";
 import {
   apiRouter,
   createRoute,
@@ -302,11 +303,16 @@ subscribeToEvent<{
   newStatus: string;
   title: string;
   assigneeId?: string;
+  oldColumnId?: string | null;
+  newColumnId?: string | null;
 }>("task.status_changed", async (data) => {
-  // The assignee and card members, never the person who made the change.
+  // The assignee, card members and the list's watchers, never the person who
+  // made the change. When the card changed list, its watchers hear through
+  // list_card_added / list_card_removed instead.
   const recipients = (
     await getTaskNotifyRecipients(data.taskId, {
       assigneeId: data.assigneeId ?? null,
+      watchers: !columnChanged(data),
     })
   ).filter((id) => id !== data.userId);
   if (recipients.length > 0) {

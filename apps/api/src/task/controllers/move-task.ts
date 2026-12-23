@@ -257,6 +257,17 @@ async function moveTask({
     return movedTask;
   });
 
+  if (existingTask.columnId !== resolvedColumn.id) {
+    // Watchers of the list it left and of the one it joined.
+    await publishEvent("task.list_changed", {
+      taskId,
+      title: movedTask.title,
+      userId: currentUserId,
+      fromColumnId: existingTask.columnId,
+      toColumnId: resolvedColumn.id,
+    });
+  }
+
   await publishEvent("task.moved", {
     taskId,
     type: "moved",

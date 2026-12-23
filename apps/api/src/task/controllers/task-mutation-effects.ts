@@ -200,6 +200,14 @@ export async function publishTaskMutation(
     before.columnId !== undefined &&
     after.columnId !== undefined &&
     before.columnId !== after.columnId;
+  if (columnChanged)
+    await publishEvent("task.list_changed", {
+      taskId: after.id,
+      title: after.title,
+      userId,
+      fromColumnId: before.columnId,
+      toColumnId: after.columnId,
+    });
   if (columnChanged && !changed("status") && !options.skipSubtaskParentRefresh)
     await publishEvent("subtask-parents.refresh", {
       projects: await getSubtaskParentProjects([after.id]),

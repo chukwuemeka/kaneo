@@ -8,6 +8,7 @@ import {
 } from "vite-plus/test";
 import {
   activityTable,
+  columnWatchTable,
   projectTable,
   taskMemberTable,
   userTable,
@@ -17,6 +18,7 @@ const mocks = vi.hoisted(() => {
   const state = {
     task: {
       assigneeId: "assignee-1",
+      columnId: "column-1",
       projectId: "project-1",
       title: "Fix flaky check",
       workspaceId: "workspace-1",
@@ -57,6 +59,9 @@ const mocks = vi.hoisted(() => {
         }
         if (table === taskMemberTable) {
           return { where: async () => state.members };
+        }
+        if (table === columnWatchTable) {
+          return { where: async () => [] };
         }
         throw new Error("Unexpected table selected inside transaction");
       },

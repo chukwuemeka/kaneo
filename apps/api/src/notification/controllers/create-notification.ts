@@ -44,7 +44,9 @@ export async function persistNotification(
       ? "taskAssignmentEnabled"
       : type === "task_comment" || type === "task_mention"
         ? "taskCommentEnabled"
-        : type === "task_status_changed"
+        : type === "task_status_changed" ||
+            type === "list_card_added" ||
+            type === "list_card_removed"
           ? "taskStatusChangeEnabled"
           : type === "due_date_reminder" || type === "task_overdue"
             ? "dueDateReminderEnabled"

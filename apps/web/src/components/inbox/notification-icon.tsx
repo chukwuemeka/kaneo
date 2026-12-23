@@ -18,6 +18,8 @@ const icons: Record<string, LucideIcon> = {
   task_assignee_changed: UserRound,
   task_status_changed: History,
   task_created: SquarePlus,
+  list_card_added: SquarePlus,
+  list_card_removed: History,
   due_date_reminder: CalendarClock,
   task_overdue: CalendarX,
   time_entry_created: Timer,
