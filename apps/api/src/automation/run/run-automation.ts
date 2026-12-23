@@ -224,7 +224,11 @@ export async function runAutomation(
     actingUserId,
     runnerUserId,
     now,
-    vars: taskVariables(task, workspaceId, actorName),
+    vars: taskVariables(task, workspaceId, actorName, {
+      projectSlug: null,
+      columnName: null,
+      assigneeName: null,
+    }),
   });
   // Per-task socket messages are suppressed on board runs, so the batched
   // refresh must go out even when the run throws.

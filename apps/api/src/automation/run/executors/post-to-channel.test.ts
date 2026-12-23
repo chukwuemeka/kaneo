@@ -32,7 +32,16 @@ describe("postToChannel", () => {
       action,
       executorContext({
         vars: {
-          task: { title: "<!here> & co", number: 1, url: "u" },
+          task: {
+            title: "<!here> & co",
+            number: 1,
+            url: "u",
+            key: "WEB-7",
+            status: "To do",
+            assignee: null,
+            priority: "low",
+            dueDate: null,
+          },
           actor: { name: "Ada" },
         },
       }),
