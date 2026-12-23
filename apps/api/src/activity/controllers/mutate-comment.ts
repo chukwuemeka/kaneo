@@ -95,6 +95,11 @@ export function mutateComment(
       content,
       detached.map((asset) => asset.id),
     );
-    return { activity, projectId: before.projectId };
+    return {
+      activity,
+      projectId: before.projectId,
+      taskId: before.taskId,
+      previousContent: before.content,
+    };
   });
 }

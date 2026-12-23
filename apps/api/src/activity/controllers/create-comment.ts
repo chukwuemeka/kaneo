@@ -16,6 +16,7 @@ import {
 } from "../../storage/cleanup-assets";
 import { lockTaskUpdateAccess } from "../../task/controllers/lock-task-update-access";
 import { parseMentionIds } from "../../utils/parse-mentions";
+import { notifyCommentMentions } from "./notify-comment-mentions";
 import { withAutomationAttribution } from "../automation-attribution";
 
 async function createComment(
@@ -99,24 +100,16 @@ async function createComment(
   const mentionedIds = (parseMentionIds(content) ?? []).filter(
     (id) => id !== userId,
   );
-  for (const mentionedId of mentionedIds) {
-    try {
-      await createNotification({
-        userId: mentionedId,
-        type: "task_mention",
-        eventData: {
-          taskTitle: task.title,
-          mentionerName: user?.name ?? null,
-          projectId: task.projectId,
-          workspaceId: task.workspaceId,
-        },
-        resourceId: taskId,
-        resourceType: "task",
-      });
-    } catch {
-      console.error("Failed to create mention notification");
-    }
-  }
+  await notifyCommentMentions({
+    mentionedIds,
+    task: {
+      id: taskId,
+      title: task.title,
+      projectId: task.projectId,
+      workspaceId: task.workspaceId,
+    },
+    mentionerName: user?.name ?? null,
+  });
 
   if (
     task.assigneeId &&
