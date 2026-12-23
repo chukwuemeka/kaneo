@@ -25,3 +25,12 @@ export const columnSchema = z
   .openapi("Column");
 
 export const columnListSchema = z.array(columnSchema);
+
+export const sortColumnResponseSchema = z
+  .object({
+    tasks: z.array(z.object({ id: z.string(), position: z.number() })).openapi({
+      description:
+        "Tasks whose position changed. Empty when the column was already in order.",
+    }),
+  })
+  .openapi("SortColumnResult");

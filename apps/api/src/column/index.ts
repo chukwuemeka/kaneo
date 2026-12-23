@@ -9,14 +9,20 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import createColumn from "./controllers/create-column";
 import deleteColumn from "./controllers/delete-column";
 import getColumns from "./controllers/get-columns";
+import sortColumn from "./controllers/sort-column";
 import reorderColumns from "./controllers/reorder-columns";
 import updateColumn from "./controllers/update-column";
-import { columnListSchema, columnSchema } from "./response";
+import {
+  columnListSchema,
+  columnSchema,
+  sortColumnResponseSchema,
+} from "./response";
 import {
   columnParam,
   createColumnBody,
   projectIdParam,
   reorderColumnsBody,
+  sortColumnBody,
   updateColumnBody,
 } from "./schema";
 
@@ -150,6 +156,37 @@ const deleteColumnRoute = createRoute({
   },
 });
 
+const sortColumnRoute = createRoute({
+  method: "post",
+  operationId: "sortColumn",
+  path: "/{id}/sort",
+  tags: ["Columns"],
+  summary: "Sort column",
+  description:
+    "Reorder the tasks in a column once, for everyone, by due date, priority, creation time, title or a number custom field. Later changes are not re-sorted. Tasks with no value for the sort key go last.",
+  middleware: [
+    workspaceAccess.fromColumn("id"),
+    requireWorkspacePermission({ task: ["update"] }),
+  ] as const,
+  request: {
+    params: columnParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: sortColumnBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The tasks that moved", sortColumnResponseSchema),
+    400: errorResponse(
+      "Invalid body, or the custom field is not a number field of this project",
+    ),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Column not found"),
+  },
+});
+
 const column = apiRouter()
   .openapi(getColumnsRoute, async (c) =>
     c.json(await getColumns(c.req.valid("param").projectId), 200),
@@ -170,6 +207,16 @@ const column = apiRouter()
   .openapi(updateColumnRoute, async (c) =>
     c.json(
       await updateColumn(c.req.valid("param").id, c.req.valid("json")),
+      200,
+    ),
+  )
+  .openapi(sortColumnRoute, async (c) =>
+    c.json(
+      await sortColumn(
+        c.req.valid("param").id,
+        c.req.valid("json"),
+        c.get("userId"),
+      ),
       200,
     ),
   )

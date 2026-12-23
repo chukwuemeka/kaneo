@@ -1757,6 +1757,33 @@
           "updatedAt"
         ]
       },
+      "SortColumnResult": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "position"
+              ]
+            },
+            "description": "Tasks whose position changed. Empty when the column was already in order."
+          }
+        },
+        "required": [
+          "tasks"
+        ]
+      },
       "WorkspaceActivity": {
         "type": "object",
         "properties": {
@@ -17631,6 +17658,120 @@
           },
           "409": {
             "description": "The column still contains tasks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/column/{id}/sort": {
+      "post": {
+        "operationId": "sortColumn",
+        "tags": [
+          "Columns"
+        ],
+        "summary": "Sort column",
+        "description": "Reorder the tasks in a column once, for everyone, by due date, priority, creation time, title or a number custom field. Later changes are not re-sorted. Tasks with no value for the sort key go last.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "by": {
+                    "type": "string",
+                    "enum": [
+                      "due_date",
+                      "priority",
+                      "created_at",
+                      "custom_field",
+                      "title"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "asc"
+                  },
+                  "fieldId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Number custom field of the column's project, required when sorting by custom_field."
+                  }
+                },
+                "required": [
+                  "by"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The tasks that moved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SortColumnResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or the custom field is not a number field of this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Column not found",
             "content": {
               "application/json": {
                 "schema": {

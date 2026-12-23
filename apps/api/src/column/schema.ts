@@ -1,3 +1,8 @@
+import {
+  sortByField,
+  sortDirectionField,
+} from "../automation/definition/actions/sort-column";
+import { idSchema } from "../automation/definition/ids";
 import { z } from "../openapi";
 
 export const projectIdParam = z.object({ projectId: z.string() });
@@ -24,3 +29,17 @@ export const reorderColumnsBody = z.object({
       "Every column keeps its new position. Columns from another project are rejected.",
   }),
 });
+
+export const sortColumnBody = z
+  .object({
+    by: sortByField,
+    direction: sortDirectionField.default("asc"),
+    fieldId: idSchema.optional().openapi({
+      description:
+        "Number custom field of the column's project, required when sorting by custom_field.",
+    }),
+  })
+  .refine((body) => body.by !== "custom_field" || body.fieldId, {
+    message: "fieldId is required when sorting by custom_field.",
+    path: ["fieldId"],
+  });
