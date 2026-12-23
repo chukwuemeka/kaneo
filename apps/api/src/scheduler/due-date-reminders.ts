@@ -3,6 +3,7 @@ import db from "../database";
 import {
   columnTable,
   projectTable,
+  taskMemberTable,
   taskReminderSentTable,
   taskTable,
   userNotificationPreferenceTable,
@@ -23,41 +24,62 @@ const reminders = [
   { type: "overdue", notificationType: "task_overdue" },
 ] as const;
 
-async function getTasksNeedingReminder(now: Date, reminderType: ReminderType) {
+// Card members get the same reminders as the assignee. A member's "already
+// sent" row is keyed `<type>:member:<userId>`, so each person is reminded once
+// without a schema change; the assignee keeps the plain key.
+async function getTasksNeedingReminder(
+  now: Date,
+  reminderType: ReminderType,
+  recipient: "assignee" | "member",
+) {
+  const isMember = recipient === "member";
+  const recipientId = isMember ? taskMemberTable.userId : taskTable.userId;
+  const sentType = isMember
+    ? sql<string>`${reminderType} || ':member:' || ${taskMemberTable.userId}`
+    : sql<string>`${reminderType}`;
   const results = await db
     .select({
       id: taskTable.id,
       title: taskTable.title,
-      userId: taskTable.userId,
+      recipientId,
+      sentType,
       dueDate: taskTable.dueDate,
       projectId: taskTable.projectId,
       leadTimeMinutes:
         userNotificationPreferenceTable.dueDateReminderLeadTimeMinutes,
     })
     .from(taskTable)
+    .leftJoin(
+      taskMemberTable,
+      isMember ? eq(taskMemberTable.taskId, taskTable.id) : sql`false`,
+    )
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .innerJoin(
       workspaceUserTable,
       and(
         eq(workspaceUserTable.workspaceId, projectTable.workspaceId),
-        eq(workspaceUserTable.userId, taskTable.userId),
+        eq(workspaceUserTable.userId, recipientId),
       ),
     )
     .leftJoin(columnTable, eq(taskTable.columnId, columnTable.id))
     .leftJoin(
       userNotificationPreferenceTable,
-      eq(userNotificationPreferenceTable.userId, taskTable.userId),
+      eq(userNotificationPreferenceTable.userId, recipientId),
     )
     .leftJoin(
       taskReminderSentTable,
       and(
         eq(taskReminderSentTable.taskId, taskTable.id),
-        eq(taskReminderSentTable.reminderType, reminderType),
+        eq(taskReminderSentTable.reminderType, sentType),
       ),
     )
     .where(
       and(
-        isNotNull(taskTable.userId),
+        isNotNull(recipientId),
+        // A member who is also the assignee is reminded once, as the assignee.
+        isMember
+          ? ne(taskMemberTable.userId, sql`coalesce(${taskTable.userId}, '')`)
+          : undefined,
         isNotNull(taskTable.dueDate),
         reminderDueCondition(
           now,
@@ -85,7 +107,8 @@ async function processReminder(
   task: {
     id: string;
     title: string;
-    userId: string | null;
+    recipientId: string | null;
+    sentType: string;
     dueDate: Date | null;
     projectId: string;
     leadTimeMinutes: number | null;
@@ -93,7 +116,7 @@ async function processReminder(
   reminderType: ReminderType,
   notificationType: "due_date_reminder" | "task_overdue",
 ) {
-  if (!task.userId || !task.dueDate) return;
+  if (!task.recipientId || !task.dueDate) return;
   const now = new Date();
   const leadTimeMinutes =
     reminderType === "overdue" ? 0 : (task.leadTimeMinutes ?? 1440);
@@ -105,7 +128,7 @@ async function processReminder(
       .insert(taskReminderSentTable)
       .values({
         taskId: task.id,
-        reminderType,
+        reminderType: task.sentType,
       })
       .onConflictDoNothing({
         target: [
@@ -118,7 +141,7 @@ async function processReminder(
 
     const created = await persistNotification(
       {
-        userId: task.userId!,
+        userId: task.recipientId!,
         type: notificationType,
         eventData: {
           taskTitle: task.title,
@@ -146,7 +169,13 @@ export async function checkDueDateReminders(): Promise<{ degraded: boolean }> {
 
   for (const reminder of reminders) {
     try {
-      const tasks = await getTasksNeedingReminder(now, reminder.type);
+      const tasks = (
+        await Promise.all(
+          (["assignee", "member"] as const).map((recipient) =>
+            getTasksNeedingReminder(now, reminder.type, recipient),
+          ),
+        )
+      ).flat();
 
       for (const task of tasks) {
         try {

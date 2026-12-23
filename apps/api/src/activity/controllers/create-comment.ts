@@ -14,6 +14,7 @@ import {
   assertAssetsAvailable,
   extractAssetIds,
 } from "../../storage/cleanup-assets";
+import { getTaskNotifyRecipients } from "../../task/get-task-notify-recipients";
 import { lockTaskUpdateAccess } from "../../task/controllers/lock-task-update-access";
 import { parseMentionIds } from "../../utils/parse-mentions";
 import { notifyCommentMentions } from "./notify-comment-mentions";
@@ -29,61 +30,70 @@ async function createComment(
   },
 ) {
   const { external, workspaceId } = options ?? {};
-  const { task, activity, user } = await db.transaction(async (tx) => {
-    if (workspaceId) await lockTaskUpdateAccess(tx, workspaceId, userId);
-    // Lock the project first, as project and task moves do. The comment and
-    // its event must use the same scope even when a move is waiting.
-    const [task] = await tx
-      .select({
-        assigneeId: taskTable.userId,
-        projectId: taskTable.projectId,
-        title: taskTable.title,
-        workspaceId: projectTable.workspaceId,
-      })
-      .from(projectTable)
-      .innerJoin(taskTable, eq(taskTable.projectId, projectTable.id))
-      .where(eq(taskTable.id, taskId))
-      .for("share", { of: [projectTable, taskTable] });
-    if (!task || (workspaceId && task.workspaceId !== workspaceId)) {
-      throw new HTTPException(404, { message: "Task not found" });
-    }
-    if (
-      workspaceId &&
-      (await findInaccessibleProjectIds(userId, [task.projectId], tx)).length
-    ) {
-      throw new HTTPException(403, {
-        message: "You don't have access to this project",
-      });
-    }
+  const { task, activity, user, notifyIds } = await db.transaction(
+    async (tx) => {
+      if (workspaceId) await lockTaskUpdateAccess(tx, workspaceId, userId);
+      // Lock the project first, as project and task moves do. The comment and
+      // its event must use the same scope even when a move is waiting.
+      const [task] = await tx
+        .select({
+          assigneeId: taskTable.userId,
+          projectId: taskTable.projectId,
+          title: taskTable.title,
+          workspaceId: projectTable.workspaceId,
+        })
+        .from(projectTable)
+        .innerJoin(taskTable, eq(taskTable.projectId, projectTable.id))
+        .where(eq(taskTable.id, taskId))
+        .for("share", { of: [projectTable, taskTable] });
+      if (!task || (workspaceId && task.workspaceId !== workspaceId)) {
+        throw new HTTPException(404, { message: "Task not found" });
+      }
+      if (
+        workspaceId &&
+        (await findInaccessibleProjectIds(userId, [task.projectId], tx)).length
+      ) {
+        throw new HTTPException(403, {
+          message: "You don't have access to this project",
+        });
+      }
 
-    await assertAssetsAvailable(tx, taskId, [...extractAssetIds(content)]);
-    const [activity] = await tx
-      .insert(activityTable)
-      .values({
+      await assertAssetsAvailable(tx, taskId, [...extractAssetIds(content)]);
+      const [activity] = await tx
+        .insert(activityTable)
+        .values({
+          taskId,
+          type: "comment",
+          userId,
+          content,
+          eventData: withAutomationAttribution(null),
+          ...(external
+            ? {
+                externalUserName: external.userName,
+                externalSource: external.source,
+              }
+            : {}),
+        })
+        .returning();
+      if (!activity) {
+        throw new HTTPException(500, { message: "Failed to create activity" });
+      }
+
+      const [user] = await tx
+        .select({ name: userTable.name })
+        .from(userTable)
+        .where(eq(userTable.id, userId));
+
+      // Read with the comment, so nothing is queried after the commit.
+      const notifyIds = await getTaskNotifyRecipients(
         taskId,
-        type: "comment",
-        userId,
-        content,
-        eventData: withAutomationAttribution(null),
-        ...(external
-          ? {
-              externalUserName: external.userName,
-              externalSource: external.source,
-            }
-          : {}),
-      })
-      .returning();
-    if (!activity) {
-      throw new HTTPException(500, { message: "Failed to create activity" });
-    }
+        { assigneeId: task.assigneeId },
+        tx,
+      );
 
-    const [user] = await tx
-      .select({ name: userTable.name })
-      .from(userTable)
-      .where(eq(userTable.id, userId));
-
-    return { task, activity, user };
-  });
+      return { task, activity, user, notifyIds };
+    },
+  );
 
   try {
     await publishEvent("comment.created", {
@@ -111,14 +121,15 @@ async function createComment(
     mentionerName: user?.name ?? null,
   });
 
-  if (
-    task.assigneeId &&
-    task.assigneeId !== userId &&
-    !mentionedIds.includes(task.assigneeId)
-  ) {
+  // The assignee and card members hear about the comment, except the author
+  // and anyone already notified because they were mentioned.
+  const recipients = notifyIds.filter(
+    (id) => id !== userId && !mentionedIds.includes(id),
+  );
+  for (const recipientId of recipients) {
     try {
       await createNotification({
-        userId: task.assigneeId,
+        userId: recipientId,
         type: "task_comment",
         eventData: {
           taskTitle: task.title,

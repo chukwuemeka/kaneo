@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import db from "../database";
 import { projectTable, taskTable } from "../database/schema";
+import { getTaskNotifyRecipients } from "../task/get-task-notify-recipients";
 import { subscribeToEvent } from "../events";
 import {
   apiRouter,
@@ -302,7 +303,13 @@ subscribeToEvent<{
   title: string;
   assigneeId?: string;
 }>("task.status_changed", async (data) => {
-  if (data.assigneeId && data.assigneeId !== data.userId) {
+  // The assignee and card members, never the person who made the change.
+  const recipients = (
+    await getTaskNotifyRecipients(data.taskId, {
+      assigneeId: data.assigneeId ?? null,
+    })
+  ).filter((id) => id !== data.userId);
+  if (recipients.length > 0) {
     const [task] = await db
       .select({ projectId: taskTable.projectId })
       .from(taskTable)
@@ -317,19 +324,21 @@ subscribeToEvent<{
           .limit(1)
       : [];
 
-    await createNotification({
-      userId: data.assigneeId,
-      type: "task_status_changed",
-      eventData: {
-        taskTitle: data.title,
-        oldStatus: data.oldStatus,
-        newStatus: data.newStatus,
-        projectId: task?.projectId ?? null,
-        workspaceId: project?.workspaceId ?? null,
-      },
-      resourceId: data.taskId,
-      resourceType: "task",
-    });
+    for (const userId of recipients) {
+      await createNotification({
+        userId,
+        type: "task_status_changed",
+        eventData: {
+          taskTitle: data.title,
+          oldStatus: data.oldStatus,
+          newStatus: data.newStatus,
+          projectId: task?.projectId ?? null,
+          workspaceId: project?.workspaceId ?? null,
+        },
+        resourceId: data.taskId,
+        resourceType: "task",
+      });
+    }
   }
 });
 
@@ -377,7 +386,12 @@ subscribeToEvent<{
   taskOwnerId?: string;
   taskTitle?: string;
 }>("time-entry.created", async (data) => {
-  if (data.taskOwnerId && data.taskOwnerId !== data.userId) {
+  const recipients = (
+    await getTaskNotifyRecipients(data.taskId, {
+      assigneeId: data.taskOwnerId ?? null,
+    })
+  ).filter((id) => id !== data.userId);
+  if (recipients.length > 0) {
     const [task] = await db
       .select({ projectId: taskTable.projectId })
       .from(taskTable)
@@ -392,17 +406,19 @@ subscribeToEvent<{
           .limit(1)
       : [];
 
-    await createNotification({
-      userId: data.taskOwnerId,
-      type: "time_entry_created",
-      eventData: {
-        taskTitle: data.taskTitle ?? null,
-        projectId: task?.projectId ?? null,
-        workspaceId: project?.workspaceId ?? null,
-      },
-      resourceId: data.taskId,
-      resourceType: "task",
-    });
+    for (const userId of recipients) {
+      await createNotification({
+        userId,
+        type: "time_entry_created",
+        eventData: {
+          taskTitle: data.taskTitle ?? null,
+          projectId: task?.projectId ?? null,
+          workspaceId: project?.workspaceId ?? null,
+        },
+        resourceId: data.taskId,
+        resourceType: "task",
+      });
+    }
   }
 });
 
