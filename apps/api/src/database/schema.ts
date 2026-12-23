@@ -272,6 +272,7 @@ export const instanceRoleTable = pgTable("instance_role", {
 export const instanceSettingsTable = pgTable("instance_settings", {
   id: text("id").primaryKey().default("instance"),
   instanceName: text("instance_name"),
+  hidePoweredBy: boolean("hide_powered_by").default(false).notNull(),
   registrationEnabled: boolean("registration_enabled").default(true).notNull(),
   passwordRegistrationEnabled: boolean("password_registration_enabled")
     .default(true)
@@ -292,6 +293,27 @@ export const instanceSettingsTable = pgTable("instance_settings", {
     .array()
     .notNull()
     .default(sql`'{}'`),
+  updatedAt: timestamp("updated_at", { mode: "date" })
+    .default(utcNow)
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+export const INSTANCE_BRANDING_KINDS = [
+  "logo_light",
+  "logo_dark",
+  "icon",
+] as const;
+
+export type InstanceBrandingKind = (typeof INSTANCE_BRANDING_KINDS)[number];
+
+// One row per asset kind. Bytes live here like user_avatar; updated_at is the
+// cache-busting version.
+export const instanceBrandingTable = pgTable("instance_branding", {
+  kind: text("kind", { enum: INSTANCE_BRANDING_KINDS }).primaryKey(),
+  mimeType: text("mime_type").notNull(),
+  size: integer("size").notNull(),
+  data: bytea("data").notNull(),
   updatedAt: timestamp("updated_at", { mode: "date" })
     .default(utcNow)
     .$onUpdate(() => new Date())
