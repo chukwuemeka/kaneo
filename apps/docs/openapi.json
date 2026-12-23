@@ -5343,7 +5343,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 5000,
-                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                     }
                   },
                   "required": [
@@ -5364,7 +5364,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 5000,
-                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                     },
                     "relationType": {
                       "type": "string",
@@ -5426,7 +5426,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 5000,
-                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                     }
                   },
                   "required": [
@@ -5490,7 +5490,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 5000,
-                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                     }
                   },
                   "required": [
@@ -5531,13 +5531,13 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 5000,
-                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                     },
                     "bodyTemplate": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 5000,
-                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                     }
                   },
                   "required": [
@@ -5566,7 +5566,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 5000,
-                      "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                      "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                     }
                   },
                   "required": [
@@ -26841,7 +26841,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -26862,7 +26862,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             },
                             "relationType": {
                               "type": "string",
@@ -26924,7 +26924,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -26988,7 +26988,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -27029,13 +27029,13 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             },
                             "bodyTemplate": {
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -27064,7 +27064,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -28565,7 +28565,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -28586,7 +28586,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             },
                             "relationType": {
                               "type": "string",
@@ -28648,7 +28648,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -28712,7 +28712,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -28753,13 +28753,13 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             },
                             "bodyTemplate": {
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
@@ -28788,7 +28788,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 5000,
-                              "description": "Text with {{task.title}}, {{task.number}}, {{task.url}} or {{actor.name}} placeholders. Templates have no logic."
+                              "description": "Text with {{task.title}}, {{task.number}}, {{task.key}}, {{task.url}}, {{task.status}}, {{task.assignee}}, {{task.priority}}, {{task.dueDate}} or {{actor.name}} placeholders. Templates have no logic."
                             }
                           },
                           "required": [
