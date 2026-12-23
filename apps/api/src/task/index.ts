@@ -59,6 +59,8 @@ import {
   requireTaskAssigneePermission,
   requireTaskRecurrencePermission,
 } from "./controllers/require-task-permission";
+import addTaskMember from "./controllers/add-task-member";
+import removeTaskMember from "./controllers/remove-task-member";
 import updateTask from "./controllers/update-task";
 import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskDescription from "./controllers/update-task-description";
@@ -84,10 +86,13 @@ import {
   taskByTicketIdSchema,
   taskExportSchema,
   taskImportResultSchema,
+  taskMembersSchema,
   taskSchema,
   taskWithAssigneeSchema,
 } from "./response";
+import { getTaskMembers } from "./get-task-members";
 import {
+  addTaskMemberBody,
   assignedTasksQuery,
   bulkUpdateBody,
   createTaskBody,
@@ -104,6 +109,7 @@ import {
   patchTaskBody,
   projectIdParam,
   reorderTasksBody,
+  taskMemberParam,
   taskParam,
   ticketIdParam,
   ticketIdQuery,
@@ -662,6 +668,63 @@ const updateTaskAssigneeRoute = createRoute({
   },
 });
 
+const memberResponses = {
+  400: errorResponse(
+    "Invalid body, or the user is not a workspace member with access to the project",
+  ),
+  403: errorResponse(
+    "No access to the project, or missing task:update permission",
+  ),
+  404: errorResponse("Task not found"),
+};
+
+const addTaskMemberRoute = createRoute({
+  method: "post",
+  operationId: "addTaskMember",
+  path: "/{id}/members",
+  tags: ["Tasks"],
+  summary: "Add a task member",
+  description:
+    "Add a workspace member to a task, alongside its assignee. Joining yourself needs the same task:update permission as adding someone else. Adding an existing member succeeds without changes.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: addTaskMemberBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The task's members", taskMembersSchema),
+    ...memberResponses,
+  },
+});
+
+const removeTaskMemberRoute = createRoute({
+  method: "delete",
+  operationId: "removeTaskMember",
+  path: "/{id}/members/{userId}",
+  tags: ["Tasks"],
+  summary: "Remove a task member",
+  description:
+    "Remove a member from a task. Leaving yourself needs the same task:update permission as removing someone else.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: { params: taskMemberParam },
+  responses: {
+    200: jsonResponse("The task's remaining members", taskMembersSchema),
+    ...memberResponses,
+    404: errorResponse("Task not found, or the user is not a member"),
+  },
+});
+
 const updateTaskDueDateRoute = createRoute({
   method: "put",
   operationId: "updateTaskDueDate",
@@ -1213,6 +1276,17 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const task = await updateTaskAssignee({ id, userId, currentUserId });
 
     return c.json(task, 200);
+  })
+  .openapi(addTaskMemberRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { userId } = c.req.valid("json");
+    await addTaskMember({ id, userId, currentUserId: c.get("userId") });
+    return c.json({ members: await getTaskMembers(db, id) }, 200);
+  })
+  .openapi(removeTaskMemberRoute, async (c) => {
+    const { id, userId } = c.req.valid("param");
+    await removeTaskMember({ id, userId, currentUserId: c.get("userId") });
+    return c.json({ members: await getTaskMembers(db, id) }, 200);
   })
   .openapi(updateTaskDueDateRoute, async (c) => {
     const { id } = c.req.valid("param");

@@ -5,6 +5,7 @@ import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
 import { getSubtaskParents } from "../get-subtask-parents";
 import { getAttachmentCounts } from "../get-attachment-counts";
+import { getTaskMembers } from "../get-task-members";
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
@@ -54,8 +55,9 @@ async function getTask(taskId: string, board = false, userId?: string) {
     });
   }
 
-  if (!board) return task[0];
-  const { workspaceId, ...result } = task[0];
+  const members = await getTaskMembers(db, taskId);
+  if (!board) return { ...task[0], members };
+  const { workspaceId, ...result } = { ...task[0], members };
   if (!workspaceId) return result;
   const parent = alias(taskTable, "parent");
   const parents = await db
@@ -83,6 +85,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
   }));
   return {
     ...result,
+    memberIds: members.map((member) => member.id),
     subtaskCounts: counts.get(taskId) ?? { completed: 0, total: 0 },
     // Realtime refreshes patch this task into the board, so it must carry the
     // same count the board list returns.

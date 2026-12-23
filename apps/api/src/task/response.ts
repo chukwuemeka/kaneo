@@ -41,6 +41,18 @@ export const taskSchema = z
   })
   .openapi("Task");
 
+export const taskMemberSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    image: z.string().nullable(),
+  })
+  .openapi("TaskMember");
+
+export const taskMembersSchema = z
+  .object({ members: z.array(taskMemberSchema) })
+  .openapi("TaskMembers");
+
 export const taskWithAssigneeSchema = taskSchema
   .extend({
     workspaceId: z.string().optional().openapi({
@@ -79,6 +91,14 @@ export const taskWithAssigneeSchema = taskSchema
     attachmentCount: z.number().int().nonnegative().optional().openapi({
       description:
         "Number of files attached to the task's description and comments. Included in the board view; omitted on public boards.",
+    }),
+    members: z.array(taskMemberSchema).optional().openapi({
+      description:
+        "People on the task besides the assignee. Included in the detail view.",
+    }),
+    memberIds: z.array(z.string()).optional().openapi({
+      description:
+        "Ids of the people on the task besides the assignee. Included in the board view; omitted on public boards.",
     }),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
@@ -136,6 +156,10 @@ export const boardTaskSchema = z
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
     assigneeImage: z.string().nullable(),
+    memberIds: z.array(z.string()).optional().openapi({
+      description:
+        "Ids of the people on the task besides the assignee; resolve avatars from the workspace members. Omitted on public boards.",
+    }),
     projectId: z.string(),
     isSubtask: z.boolean().optional(),
     subtaskCounts: z

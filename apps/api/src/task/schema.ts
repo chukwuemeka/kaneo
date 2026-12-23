@@ -6,6 +6,16 @@ import { TICKET_ID_PATTERN } from "./ticket-id";
 import { VALID_PRIORITIES } from "./validate-task-fields";
 
 export const taskParam = z.object({ id: z.string() });
+export const taskMemberParam = z.object({
+  id: z.string(),
+  userId: z.string(),
+});
+export const addTaskMemberBody = z.object({
+  userId: z.string().min(1).openapi({
+    description:
+      "The workspace member to add. Must have access to the task's project.",
+  }),
+});
 
 export const ticketIdParam = z.object({
   ticketId: z

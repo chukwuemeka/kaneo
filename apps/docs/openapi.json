@@ -286,6 +286,13 @@
               "null"
             ]
           },
+          "memberIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the people on the task besides the assignee; resolve avatars from the workspace members. Omitted on public boards."
+          },
           "projectId": {
             "type": "string"
           },
@@ -1518,6 +1525,28 @@
           }
         ]
       },
+      "TaskMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image"
+        ]
+      },
       "TaskWithAssignee": {
         "allOf": [
           {
@@ -1604,6 +1633,20 @@
                 "type": "integer",
                 "minimum": 0,
                 "description": "Number of files attached to the task's description and comments. Included in the board view; omitted on public boards."
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TaskMember"
+                },
+                "description": "People on the task besides the assignee. Included in the detail view."
+              },
+              "memberIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids of the people on the task besides the assignee. Included in the board view; omitted on public boards."
               },
               "assigneeName": {
                 "type": [
@@ -1795,6 +1838,20 @@
           "tasks"
         ]
       },
+      "TaskMembers": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskMember"
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
       "Column": {
         "type": "object",
         "properties": {
@@ -1888,7 +1945,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed."
+            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, member_added, member_removed."
           },
           "createdAt": {
             "type": "string",
@@ -1981,7 +2038,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed."
+            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, member_added, member_removed."
           },
           "createdAt": {
             "type": "string",
@@ -16856,6 +16913,184 @@
           },
           "404": {
             "description": "Task not found, or assignee is not a member of the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/{id}/members": {
+      "post": {
+        "operationId": "addTaskMember",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Add a task member",
+        "description": "Add a workspace member to a task, alongside its assignee. Joining yourself needs the same task:update permission as adding someone else. Adding an existing member succeeds without changes.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The workspace member to add. Must have access to the task's project."
+                  }
+                },
+                "required": [
+                  "userId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The task's members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskMembers"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or the user is not a workspace member with access to the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/{id}/members/{userId}": {
+      "delete": {
+        "operationId": "removeTaskMember",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Remove a task member",
+        "description": "Remove a member from a task. Leaving yourself needs the same task:update permission as removing someone else.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The task's remaining members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskMembers"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or the user is not a workspace member with access to the project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found, or the user is not a member",
             "content": {
               "application/json": {
                 "schema": {

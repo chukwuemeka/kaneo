@@ -36,6 +36,7 @@ import { isSubtask } from "../is-subtask";
 import { getSubtaskCounts } from "../get-subtask-counts";
 import { getSubtaskParents } from "../get-subtask-parents";
 import { getAttachmentCounts } from "../get-attachment-counts";
+import { getTaskMemberIds } from "../get-task-members";
 
 export type GetTasksOptions = {
   publicOnly?: boolean;
@@ -259,6 +260,10 @@ async function getTasksPage(
   const attachmentCounts = options.publicOnly
     ? undefined
     : await getAttachmentCounts(db, taskIds);
+  // Who is on a card is private to workspace members, like attachment counts.
+  const memberIds = options.publicOnly
+    ? undefined
+    : await getTaskMemberIds(db, taskIds);
 
   const labelsData =
     taskIds.length > 0
@@ -468,6 +473,7 @@ async function getTasksPage(
     ...(attachmentCounts
       ? { attachmentCount: attachmentCounts.get(task.id) ?? 0 }
       : {}),
+    ...(memberIds ? { memberIds: memberIds.get(task.id) ?? [] } : {}),
     ...(!options.publicOnly && userId
       ? { subtaskParents: subtaskParents.get(task.id) ?? [] }
       : {}),
