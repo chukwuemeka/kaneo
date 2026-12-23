@@ -24,6 +24,8 @@ export type EventSubject = {
   actorId: string | null;
   // Automations that led to this change, outermost first.
   automationChain: string[];
+  // Only for comment.created: the raw comment, to resolve its mentions.
+  commentContent?: string | null;
   // Only for column changes; undefined when the publisher did not say.
   fromColumnId?: string | null;
   toColumnId?: string | null;
@@ -67,5 +69,6 @@ export function readEventSubject(
     if ("oldColumnId" in data) subject.fromColumnId = text(data.oldColumnId);
     if ("newColumnId" in data) subject.toColumnId = text(data.newColumnId);
   }
+  if (event === "comment.created") subject.commentContent = text(data.content);
   return subject;
 }

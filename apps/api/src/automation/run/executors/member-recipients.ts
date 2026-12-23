@@ -1,13 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
 import db from "../../../database";
 import { workspaceUserTable } from "../../../database/schema";
-import type { AutomationAction } from "../../definition/actions";
-import { notificationRecipients } from "./notify-members";
-
-type Recipients = Extract<
-  AutomationAction,
-  { type: "send_email" }
->["recipients"];
+import {
+  type RecipientSources,
+  type Recipients,
+  recipientCandidates,
+} from "./recipient-candidates";
 
 /**
  * The rule's recipients who are members of its workspace. There are no
@@ -15,10 +13,10 @@ type Recipients = Extract<
  */
 export async function memberRecipients(
   recipients: Recipients,
-  assigneeId: string | null,
+  sources: RecipientSources,
   workspaceId: string,
 ): Promise<string[]> {
-  const candidates = notificationRecipients(recipients, assigneeId);
+  const candidates = recipientCandidates(recipients, sources);
   if (candidates.length === 0) return [];
   const rows = await db
     .select({ userId: workspaceUserTable.userId })

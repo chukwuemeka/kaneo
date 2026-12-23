@@ -41,6 +41,8 @@ export type ExecutorContext = {
   actingUserId: string;
   // The member who clicked, for `actor` assignee targets on manual runs.
   runnerUserId: string | null;
+  // Raw content of the comment that started an event run; null otherwise.
+  commentContent: string | null;
   now: Date;
   vars: TemplateVariables;
 };

@@ -39,6 +39,8 @@ export type RunAutomationInput = (
   trigger?: {
     // What started the run, such as "task.status_changed"; omit for buttons.
     event?: string | null;
+    // Content of the comment that started the run, for `mentioned` recipients.
+    commentContent?: string | null;
     // Automations that led here, from the event payload. Subscribers pass it
     // when the run starts outside the publishing async context.
     automationChain?: readonly string[];
@@ -223,6 +225,7 @@ export async function runAutomation(
     workspaceId,
     actingUserId,
     runnerUserId,
+    commentContent: input.trigger?.commentContent ?? null,
     now,
     vars: taskVariables(task, workspaceId, actorName),
   });

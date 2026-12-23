@@ -14,12 +14,19 @@ export const SMTP_NOT_CONFIGURED =
 // rendered text, so values are substituted as they are.
 export const sendEmail: ActionExecutor<Action> = {
   permissions: () => ({ task: ["update"] }),
-  async execute(action, { task, automation, workspaceId, vars }) {
+  async execute(
+    action,
+    { task, automation, workspaceId, vars, commentContent },
+  ) {
     if (!isSmtpConfigured())
       return { status: "skipped", reason: SMTP_NOT_CONFIGURED };
     const userIds = await memberRecipients(
       action.recipients,
-      task.userId,
+      {
+        assigneeId: task.userId,
+        createdBy: task.createdBy,
+        commentContent,
+      },
       workspaceId,
     );
     if (userIds.length === 0)

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { notificationRecipients, notifyMembers } from "./notify-members";
+import { notifyMembers } from "./notify-members";
 import { executorContext } from "./test-context";
 
 const { createNotification } = vi.hoisted(() => ({
@@ -15,14 +15,6 @@ vi.mock("../../../notification/controllers/create-notification", () => ({
   default: createNotification,
 }));
 
-describe("notificationRecipients", () => {
-  it("adds the assignee once and ignores an empty assignee", () => {
-    const recipients = { assignee: true, userIds: ["a", "b"] };
-    expect(notificationRecipients(recipients, "a")).toEqual(["a", "b"]);
-    expect(notificationRecipients(recipients, null)).toEqual(["a", "b"]);
-  });
-});
-
 describe("notifyMembers", () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -31,7 +23,12 @@ describe("notifyMembers", () => {
     await notifyMembers.execute(
       {
         type: "notify_members",
-        recipients: { assignee: true, userIds: ["user-3"] },
+        recipients: {
+          assignee: true,
+          originator: false,
+          mentioned: false,
+          userIds: ["user-3"],
+        },
         messageTemplate: "{{task.title}} is ready",
       },
       executorContext({ task: { userId: "user-2" } }),
@@ -53,7 +50,12 @@ describe("notifyMembers", () => {
     const result = await notifyMembers.execute(
       {
         type: "notify_members",
-        recipients: { assignee: false, userIds: ["outsider"] },
+        recipients: {
+          assignee: false,
+          originator: false,
+          mentioned: false,
+          userIds: ["outsider"],
+        },
         messageTemplate: "Hi",
       },
       executorContext(),
@@ -66,7 +68,12 @@ describe("notifyMembers", () => {
     const result = await notifyMembers.execute(
       {
         type: "notify_members",
-        recipients: { assignee: true, userIds: [] },
+        recipients: {
+          assignee: true,
+          originator: false,
+          mentioned: false,
+          userIds: [],
+        },
         messageTemplate: "Hi",
       },
       executorContext(),

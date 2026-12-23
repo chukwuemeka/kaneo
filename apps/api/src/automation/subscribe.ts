@@ -46,6 +46,7 @@ async function runMatchingRules(subject: EventSubject) {
       trigger: {
         event: subject.event,
         automationChain: subject.automationChain,
+        commentContent: subject.commentContent,
       },
       // The task is no longer in the rule's project when it has left.
       ...(subject.projectChange?.direction === "left"

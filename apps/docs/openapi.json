@@ -5662,7 +5662,18 @@
                       "properties": {
                         "assignee": {
                           "type": "boolean",
-                          "default": false
+                          "default": false,
+                          "description": "Include the task's assignee."
+                        },
+                        "originator": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Include the member who created the task. Skipped when the creator is unknown or no longer a workspace member."
+                        },
+                        "mentioned": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Include the workspace members @mentioned in the triggering comment. Resolves to nobody for runs that a comment did not start."
                         },
                         "userIds": {
                           "type": "array",
@@ -5703,7 +5714,18 @@
                       "properties": {
                         "assignee": {
                           "type": "boolean",
-                          "default": false
+                          "default": false,
+                          "description": "Include the task's assignee."
+                        },
+                        "originator": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Include the member who created the task. Skipped when the creator is unknown or no longer a workspace member."
+                        },
+                        "mentioned": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Include the workspace members @mentioned in the triggering comment. Resolves to nobody for runs that a comment did not start."
                         },
                         "userIds": {
                           "type": "array",
@@ -28996,7 +29018,18 @@
                               "properties": {
                                 "assignee": {
                                   "type": "boolean",
-                                  "default": false
+                                  "default": false,
+                                  "description": "Include the task's assignee."
+                                },
+                                "originator": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the member who created the task. Skipped when the creator is unknown or no longer a workspace member."
+                                },
+                                "mentioned": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the workspace members @mentioned in the triggering comment. Resolves to nobody for runs that a comment did not start."
                                 },
                                 "userIds": {
                                   "type": "array",
@@ -29037,7 +29070,18 @@
                               "properties": {
                                 "assignee": {
                                   "type": "boolean",
-                                  "default": false
+                                  "default": false,
+                                  "description": "Include the task's assignee."
+                                },
+                                "originator": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the member who created the task. Skipped when the creator is unknown or no longer a workspace member."
+                                },
+                                "mentioned": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the workspace members @mentioned in the triggering comment. Resolves to nobody for runs that a comment did not start."
                                 },
                                 "userIds": {
                                   "type": "array",
@@ -30744,7 +30788,18 @@
                               "properties": {
                                 "assignee": {
                                   "type": "boolean",
-                                  "default": false
+                                  "default": false,
+                                  "description": "Include the task's assignee."
+                                },
+                                "originator": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the member who created the task. Skipped when the creator is unknown or no longer a workspace member."
+                                },
+                                "mentioned": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the workspace members @mentioned in the triggering comment. Resolves to nobody for runs that a comment did not start."
                                 },
                                 "userIds": {
                                   "type": "array",
@@ -30785,7 +30840,18 @@
                               "properties": {
                                 "assignee": {
                                   "type": "boolean",
-                                  "default": false
+                                  "default": false,
+                                  "description": "Include the task's assignee."
+                                },
+                                "originator": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the member who created the task. Skipped when the creator is unknown or no longer a workspace member."
+                                },
+                                "mentioned": {
+                                  "type": "boolean",
+                                  "default": false,
+                                  "description": "Include the workspace members @mentioned in the triggering comment. Resolves to nobody for runs that a comment did not start."
                                 },
                                 "userIds": {
                                   "type": "array",

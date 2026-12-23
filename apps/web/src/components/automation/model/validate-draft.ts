@@ -92,7 +92,12 @@ function actionError(action: AutomationAction): string | null {
     case "notify_members":
     case "send_email": {
       const { recipients } = action;
-      if (!recipients.assignee && !recipients.userIds.length) {
+      if (
+        !recipients.assignee &&
+        !recipients.originator &&
+        !recipients.mentioned &&
+        !recipients.userIds.length
+      ) {
         return "recipientsRequired";
       }
       if (action.type === "send_email") {

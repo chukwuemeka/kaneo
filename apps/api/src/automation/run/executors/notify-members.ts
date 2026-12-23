@@ -1,40 +1,27 @@
-import { and, eq, inArray } from "drizzle-orm";
-import db from "../../../database";
-import { workspaceUserTable } from "../../../database/schema";
 import createNotification from "../../../notification/controllers/create-notification";
 import type { AutomationAction } from "../../definition/actions";
 import { renderTemplate } from "../../render-template";
 import { type ActionExecutor, SUCCEEDED } from "../types";
+import { memberRecipients } from "./member-recipients";
 
 type Action = Extract<AutomationAction, { type: "notify_members" }>;
 
-export function notificationRecipients(
-  recipients: Action["recipients"],
-  assigneeId: string | null,
-): string[] {
-  const ids = new Set(recipients.userIds);
-  if (recipients.assignee && assigneeId) ids.add(assigneeId);
-  return [...ids];
-}
-
 export const notifyMembers: ActionExecutor<Action> = {
   permissions: () => ({ task: ["update"] }),
-  async execute(action, { task, automation, workspaceId, vars }) {
-    const candidates = notificationRecipients(action.recipients, task.userId);
+  async execute(
+    action,
+    { task, automation, workspaceId, vars, commentContent },
+  ) {
     // Recipients are always members of the rule's workspace.
-    const userIds = candidates.length
-      ? (
-          await db
-            .select({ userId: workspaceUserTable.userId })
-            .from(workspaceUserTable)
-            .where(
-              and(
-                eq(workspaceUserTable.workspaceId, workspaceId),
-                inArray(workspaceUserTable.userId, candidates),
-              ),
-            )
-        ).map((row) => row.userId)
-      : [];
+    const userIds = await memberRecipients(
+      action.recipients,
+      {
+        assigneeId: task.userId,
+        createdBy: task.createdBy,
+        commentContent,
+      },
+      workspaceId,
+    );
     if (userIds.length === 0)
       return { status: "skipped", reason: "No one to notify" };
 

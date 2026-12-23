@@ -32,6 +32,7 @@ export function executorContext(
     workspaceId: "workspace-1",
     actingUserId: "user-1",
     runnerUserId: "user-1",
+    commentContent: null,
     now: new Date("2026-11-10T12:00:00.000Z"),
     vars: {
       task: { title: "Ship it", number: 7, url: "http://kaneo.test/task-1" },
