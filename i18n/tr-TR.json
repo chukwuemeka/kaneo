@@ -2976,7 +2976,8 @@
 					"desc": "descending"
 				},
 				"unassign": "unassign everyone",
-				"sameColumnIfExists": "same column if it exists"
+				"sameColumnIfExists": "same column if it exists",
+				"placeInColumn": "place in column"
 			},
 			"builder": {
 				"actionType": "Action",

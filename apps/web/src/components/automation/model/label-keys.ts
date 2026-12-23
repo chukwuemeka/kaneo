@@ -56,4 +56,5 @@ export const ACTION_KEYS: Record<ActionType, string> = {
   post_to_channel: `${NS}.actions.postToChannel`,
   call_webhook: `${NS}.actions.callWebhook`,
   sort_column: `${NS}.actions.sortColumn`,
+  place_in_column: `${NS}.actions.placeInColumn`,
 };

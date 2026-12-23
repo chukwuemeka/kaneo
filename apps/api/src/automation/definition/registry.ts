@@ -32,6 +32,7 @@ export const ACTION_REGISTRY: Record<AutomationActionType, ActionInfo> = {
   send_email: outboundAction,
   post_to_channel: outboundAction,
   call_webhook: outboundAction,
+  place_in_column: taskAction,
   sort_column: { kinds: ["manual_board"], outbound: false },
 };
 

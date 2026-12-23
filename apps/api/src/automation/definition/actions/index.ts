@@ -9,6 +9,7 @@ import { logTimeActionSchema } from "./log-time";
 import { moveToColumnActionSchema } from "./move-to-column";
 import { moveToProjectActionSchema } from "./move-to-project";
 import { notifyMembersActionSchema } from "./notify-members";
+import { placeInColumnActionSchema } from "./place-in-column";
 import { postToChannelActionSchema } from "./post-to-channel";
 import { removeLabelActionSchema } from "./remove-label";
 import { sendEmailActionSchema } from "./send-email";
@@ -39,6 +40,7 @@ export const actionSchemas = [
   postToChannelActionSchema,
   callWebhookActionSchema,
   sortColumnActionSchema,
+  placeInColumnActionSchema,
 ] as const;
 
 export const actionSchema = z.discriminatedUnion("type", actionSchemas);

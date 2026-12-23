@@ -5733,6 +5733,29 @@
                     "type",
                     "by"
                   ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "place_in_column"
+                      ]
+                    },
+                    "placement": {
+                      "type": "string",
+                      "enum": [
+                        "top",
+                        "bottom"
+                      ],
+                      "description": "Where to put the task within its current column. Place it after a move_to_column action in the same rule to use the new column."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "placement"
+                  ]
                 }
               ]
             },
@@ -28927,6 +28950,29 @@
                             "type",
                             "by"
                           ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "place_in_column"
+                              ]
+                            },
+                            "placement": {
+                              "type": "string",
+                              "enum": [
+                                "top",
+                                "bottom"
+                              ],
+                              "description": "Where to put the task within its current column. Place it after a move_to_column action in the same rule to use the new column."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "placement"
+                          ]
                         }
                       ]
                     },
@@ -30651,6 +30697,29 @@
                           "required": [
                             "type",
                             "by"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "place_in_column"
+                              ]
+                            },
+                            "placement": {
+                              "type": "string",
+                              "enum": [
+                                "top",
+                                "bottom"
+                              ],
+                              "description": "Where to put the task within its current column. Place it after a move_to_column action in the same rule to use the new column."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "placement"
                           ]
                         }
                       ]

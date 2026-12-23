@@ -255,6 +255,8 @@ export function defaultAction(type: ActionType): AutomationAction {
       return { type, url: "" };
     case "sort_column":
       return { type, by: "due_date", direction: "asc" };
+    case "place_in_column":
+      return { type, placement: "top" };
     case "unassign":
     case "clear_due_date":
       return { type };

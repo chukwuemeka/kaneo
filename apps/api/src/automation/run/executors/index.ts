@@ -13,6 +13,7 @@ import { logTime } from "./log-time";
 import { moveToColumn } from "./move-to-column";
 import { moveToProject } from "./move-to-project";
 import { notifyMembers } from "./notify-members";
+import { placeInColumn } from "./place-in-column";
 import { postToChannel } from "./post-to-channel";
 import { removeLabel } from "./remove-label";
 import { sendEmail } from "./send-email";
@@ -46,6 +47,7 @@ const EXECUTORS: ExecutorMap = {
   log_time: logTime,
   notify_members: notifyMembers,
   sort_column: sortColumn,
+  place_in_column: placeInColumn,
   send_email: sendEmail,
   post_to_channel: postToChannel,
   call_webhook: callWebhook,

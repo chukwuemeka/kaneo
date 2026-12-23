@@ -3176,6 +3176,7 @@
 				"postToChannel": "post to",
 				"callWebhook": "call a webhook",
 				"sortColumn": "sort",
+				"placeInColumn": "place in column",
 				"allColumns": "every column",
 				"now": "now",
 				"dueModes": {

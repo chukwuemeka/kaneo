@@ -2976,7 +2976,8 @@
 					"desc": "descending"
 				},
 				"thisProject": "this project",
-				"unassign": "unassign everyone"
+				"unassign": "unassign everyone",
+				"placeInColumn": "place in column"
 			},
 			"builder": {
 				"actionType": "Action",
