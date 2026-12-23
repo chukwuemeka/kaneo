@@ -106,6 +106,8 @@ describe("describeAutomation", () => {
               type: "notify_members",
               recipients: {
                 assignee: true,
+                originator: false,
+                mentioned: false,
                 userIds: ["gone"],
               },
               messageTemplate: "x",
@@ -117,6 +119,45 @@ describe("describeAutomation", () => {
     ).toBe(
       "2 days before the due date, if it is not in a final column, then notify the assignee and Missing member",
     );
+  });
+
+  it("describes the creator and mentioned recipients in any combination", () => {
+    const describeRecipients = (
+      recipients: Record<string, unknown>,
+      event = "comment.created",
+    ) =>
+      describeAutomation(
+        {
+          trigger: { kind: "event", event },
+          conditions: [],
+          actions: [
+            {
+              type: "notify_members",
+              recipients: {
+                assignee: false,
+                originator: false,
+                mentioned: false,
+                userIds: [],
+                ...recipients,
+              },
+              messageTemplate: "x",
+            },
+          ],
+        } as never,
+        ctx,
+      );
+    expect(describeRecipients({ originator: true })).toMatch(
+      /notify the task creator$/,
+    );
+    expect(describeRecipients({ mentioned: true })).toMatch(
+      /notify people mentioned$/,
+    );
+    expect(describeRecipients({ originator: true, mentioned: true })).toMatch(
+      /notify the task creator and people mentioned$/,
+    );
+    expect(
+      describeRecipients({ assignee: true, originator: true, mentioned: true }),
+    ).toMatch(/notify the assignee, the task creator, and people mentioned$/);
   });
 
   it("uses singular units and reads unassigned as a clause", () => {

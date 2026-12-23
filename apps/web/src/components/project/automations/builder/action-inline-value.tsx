@@ -20,6 +20,7 @@ import { SortActionFields } from "./sort-action-fields";
 
 type ActionInlineValueProps = {
   kind: AutomationKind;
+  commentTrigger?: boolean;
   action: AutomationAction;
   onChange: (action: AutomationAction) => void;
   invalid?: boolean;
@@ -32,6 +33,7 @@ const ACTOR = ":actor";
 // Short values that sit on the step's line, after its verb.
 export function ActionInlineValue({
   kind,
+  commentTrigger,
   action,
   onChange,
   invalid,
@@ -224,6 +226,7 @@ export function ActionInlineValue({
       return (
         <RecipientsFields
           value={action.recipients}
+          commentTrigger={commentTrigger}
           onChange={(recipients) => onChange({ ...action, recipients })}
           {...slot}
         />

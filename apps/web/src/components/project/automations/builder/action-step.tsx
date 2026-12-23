@@ -18,6 +18,7 @@ import { FieldError } from "./field-error";
 type ActionStepProps = {
   automationId?: string;
   kind: AutomationKind;
+  commentTrigger?: boolean;
   index: number;
   count: number;
   action: AutomationAction;
@@ -36,6 +37,7 @@ const NS = "settings:automations.builder";
 export function ActionStep({
   automationId,
   kind,
+  commentTrigger,
   index,
   count,
   action,
@@ -75,6 +77,7 @@ export function ActionStep({
         />
         <ActionInlineValue
           kind={kind}
+          commentTrigger={commentTrigger}
           action={action}
           onChange={onChange}
           {...slot}

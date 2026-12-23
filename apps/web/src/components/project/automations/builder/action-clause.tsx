@@ -56,6 +56,9 @@ export function ActionClause({
               key={listKeys.keys[index]}
               automationId={automationId}
               kind={kind}
+              commentTrigger={
+                trigger.kind === "event" && trigger.event === "comment.created"
+              }
               index={index}
               count={actions.length}
               action={action}

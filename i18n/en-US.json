@@ -3239,6 +3239,9 @@
 				},
 				"recipients": {
 					"assignee": "the assignee",
+					"originator": "the task creator",
+					"mentioned": "people mentioned in the comment",
+					"mentionedShort": "people mentioned",
 					"members": "specific members"
 				},
 				"smtpMissing": "Email isn't configured on this instance, so this step will be skipped.",

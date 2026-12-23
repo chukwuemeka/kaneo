@@ -214,7 +214,12 @@ export function defaultCondition(type: ConditionType): AutomationCondition {
   }
 }
 
-const noRecipients = { assignee: false, userIds: [] };
+const noRecipients = {
+  assignee: false,
+  originator: false,
+  mentioned: false,
+  userIds: [],
+};
 
 export function defaultAction(type: ActionType): AutomationAction {
   switch (type) {

@@ -2,10 +2,17 @@ import { useTranslation } from "react-i18next";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MemberPicker } from "@/components/automation/pickers/member-picker";
 
-type Recipients = { assignee: boolean; userIds: string[] };
+type Recipients = {
+  assignee: boolean;
+  originator: boolean;
+  mentioned: boolean;
+  userIds: string[];
+};
 
 type RecipientsFieldsProps = {
   value: Recipients;
+  // Mentions only exist when a comment starts the run.
+  commentTrigger?: boolean;
   onChange: (value: Recipients) => void;
   invalid?: boolean;
   describedBy?: string;
@@ -16,6 +23,7 @@ const NS = "settings:automations.actions.recipients";
 // Recipients are always workspace members, never typed addresses.
 export function RecipientsFields({
   value,
+  commentTrigger,
   onChange,
   invalid,
   describedBy,
@@ -39,6 +47,26 @@ export function RecipientsFields({
         />
         {t(`${NS}.assignee`)}
       </label>
+      <label className="flex items-center gap-1.5">
+        <Checkbox
+          checked={value.originator}
+          onCheckedChange={(checked) =>
+            onChange({ ...value, originator: checked === true })
+          }
+        />
+        {t(`${NS}.originator`)}
+      </label>
+      {commentTrigger ? (
+        <label className="flex items-center gap-1.5">
+          <Checkbox
+            checked={value.mentioned}
+            onCheckedChange={(checked) =>
+              onChange({ ...value, mentioned: checked === true })
+            }
+          />
+          {t(`${NS}.mentioned`)}
+        </label>
+      ) : null}
       <MemberPicker
         multiple
         placeholder={t(`${NS}.members`)}

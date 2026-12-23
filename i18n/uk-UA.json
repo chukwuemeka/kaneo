@@ -3034,7 +3034,10 @@
 				"postToChannel": "post to",
 				"recipients": {
 					"assignee": "the assignee",
-					"members": "specific members"
+					"members": "specific members",
+					"mentioned": "people mentioned in the comment",
+					"mentionedShort": "people mentioned",
+					"originator": "the task creator"
 				},
 				"relations": {
 					"blocks": "blocks",
