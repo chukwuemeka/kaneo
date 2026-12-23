@@ -44,6 +44,7 @@ type Task = {
   columnId?: string | null;
   isSubtask?: boolean;
   attachmentCount?: number;
+  createdBy?: string | null;
   subtaskCounts?: { completed: number; total: number };
   subtaskParents?: { id: string; title: string; projectId: string }[];
   labels?: TaskLabel[];

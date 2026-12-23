@@ -17,6 +17,10 @@ export const taskSchema = z
       .string()
       .nullable()
       .openapi({ description: "The assignee, if any." }),
+    createdBy: z.string().nullable().optional().openapi({
+      description:
+        "The user who created the task; null when unknown or the user was deleted. Omitted on public boards.",
+    }),
     title: z.string(),
     description: z.string().nullable(),
     descriptionDeferred: z.boolean().optional().openapi({

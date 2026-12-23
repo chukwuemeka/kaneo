@@ -121,7 +121,11 @@ function conflict() {
   });
 }
 
-export async function importIssues(projectId: string, runId?: string) {
+export async function importIssues(
+  projectId: string,
+  runId?: string,
+  importedBy?: string,
+) {
   return withGithubImportLock(projectId, async (lease) => {
     const project = await db.query.projectTable.findFirst({
       where: eq(projectTable.id, projectId),
@@ -279,6 +283,7 @@ export async function importIssues(projectId: string, runId?: string) {
           },
           admitted,
           scopeLabels,
+          importedBy,
         );
         state.pendingNotifications = [
           ...notifications.values(),
@@ -348,6 +353,7 @@ async function applyPage(
   announce: (taskId: string, ...types: ImportEvent[]) => void,
   admitted = true,
   scopeLabels: unknown = [],
+  importedBy?: string,
 ) {
   if (state.phase === "issues") {
     const parsed = issuesPageSchema.safeParse(payload);
@@ -376,6 +382,7 @@ async function applyPage(
       integrationId,
       project,
       state.repositoryId,
+      importedBy,
     );
     if (!task) {
       state.skipped++;
@@ -568,6 +575,7 @@ async function importIssue(
   integrationId: string,
   project: typeof projectTable.$inferSelect,
   repositoryId: number,
+  importedBy?: string,
 ): Promise<{
   id: string;
   linkId: string;
@@ -640,6 +648,7 @@ async function importIssue(
     .values({
       projectId,
       userId: null,
+      createdBy: importedBy || null,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
       ...(await resolveImportedStatus(tx, projectId, status)),

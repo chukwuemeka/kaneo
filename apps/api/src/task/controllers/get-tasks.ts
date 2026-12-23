@@ -216,6 +216,7 @@ async function getTasksPage(
     position: taskTable.position,
     createdAt: taskTable.createdAt,
     userId: taskTable.userId,
+    createdBy: taskTable.createdBy,
     assigneeName: userTable.name,
     assigneeId: userTable.id,
     assigneeImage: userTable.image,
@@ -456,10 +457,13 @@ async function getTasksPage(
     publicRelatedRevision = `${labels?.revision}:${links?.revision}:${children?.revision}`;
   }
 
-  const enrichTask = (
-    task: Omit<(typeof paginatedTasks)[number], "boardColumnId">,
-  ) => ({
+  const enrichTask = ({
+    createdBy,
+    ...task
+  }: Omit<(typeof paginatedTasks)[number], "boardColumnId">) => ({
     ...task,
+    // Public boards must not reveal who created a task.
+    ...(options.publicOnly ? {} : { createdBy }),
     subtaskCounts: subtaskCounts.get(task.id) ?? { completed: 0, total: 0 },
     ...(attachmentCounts
       ? { attachmentCount: attachmentCounts.get(task.id) ?? 0 }

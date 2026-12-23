@@ -20,6 +20,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
     .select({
       id: taskTable.id,
       isSubtask,
+      createdBy: taskTable.createdBy,
       title: taskTable.title,
       number: taskTable.number,
       description: board ? boardDescription : taskTable.description,

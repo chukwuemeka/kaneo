@@ -399,6 +399,9 @@ async function duplicateTask({
           id: duplicatedTaskId,
           projectId: sourceTask.projectId,
           userId,
+          // A manual copy belongs to whoever made it; an occurrence keeps the
+          // series owner.
+          createdBy: occurrence ? sourceTask.createdBy : currentUserId || null,
           title: title?.trim() || sourceTask.title,
           status,
           columnId: column?.id ?? null,

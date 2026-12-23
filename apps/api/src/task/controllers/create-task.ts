@@ -200,6 +200,7 @@ async function createTask({
           id: creationId,
           projectId,
           userId: normalizedUserId ?? null,
+          createdBy: currentUserId || null,
           title: title || "",
           status: resolvedStatus,
           columnId: column?.id ?? null,

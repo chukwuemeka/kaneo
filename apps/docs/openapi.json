@@ -1409,6 +1409,13 @@
             ],
             "description": "The assignee, if any."
           },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The user who created the task; null when unknown or the user was deleted. Omitted on public boards."
+          },
           "title": {
             "type": "string"
           },
