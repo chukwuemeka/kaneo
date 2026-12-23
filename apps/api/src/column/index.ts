@@ -9,12 +9,14 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import createColumn from "./controllers/create-column";
 import deleteColumn from "./controllers/delete-column";
 import getColumns from "./controllers/get-columns";
+import setColumnWatch from "./controllers/set-column-watch";
 import sortColumn from "./controllers/sort-column";
 import reorderColumns from "./controllers/reorder-columns";
 import updateColumn from "./controllers/update-column";
 import {
   columnListSchema,
   columnSchema,
+  columnWatchSchema,
   sortColumnResponseSchema,
 } from "./response";
 import {
@@ -102,6 +104,47 @@ const reorderColumnsRoute = createRoute({
     ),
     404: errorResponse("Project not found"),
   },
+});
+
+const watchResponses = {
+  200: jsonResponse(
+    "Whether the caller now watches the list",
+    columnWatchSchema,
+  ),
+  403: errorResponse("No access to the project"),
+  404: errorResponse("Column not found"),
+};
+
+const watchColumnRoute = createRoute({
+  method: "put",
+  operationId: "watchColumn",
+  path: "/{id}/watch",
+  tags: ["Columns"],
+  summary: "Watch a list",
+  description:
+    "Watch a list as the calling user: you get the notifications for its cards that the assignee gets. Watching again changes nothing.",
+  middleware: [
+    workspaceAccess.fromColumn("id"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
+  request: { params: columnParam },
+  responses: watchResponses,
+});
+
+const unwatchColumnRoute = createRoute({
+  method: "delete",
+  operationId: "unwatchColumn",
+  path: "/{id}/watch",
+  tags: ["Columns"],
+  summary: "Stop watching a list",
+  description:
+    "Stop watching a list as the calling user. Unwatching a list you don't watch changes nothing.",
+  middleware: [
+    workspaceAccess.fromColumn("id"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
+  request: { params: columnParam },
+  responses: watchResponses,
 });
 
 const updateColumnRoute = createRoute({
@@ -204,6 +247,18 @@ const column = apiRouter()
     const { columns } = c.req.valid("json");
     return c.json(await reorderColumns(projectId, columns), 200);
   })
+  .openapi(watchColumnRoute, async (c) =>
+    c.json(
+      await setColumnWatch(c.req.valid("param").id, c.get("userId"), true),
+      200,
+    ),
+  )
+  .openapi(unwatchColumnRoute, async (c) =>
+    c.json(
+      await setColumnWatch(c.req.valid("param").id, c.get("userId"), false),
+      200,
+    ),
+  )
   .openapi(updateColumnRoute, async (c) =>
     c.json(
       await updateColumn(c.req.valid("param").id, c.req.valid("json")),

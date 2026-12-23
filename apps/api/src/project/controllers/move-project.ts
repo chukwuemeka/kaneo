@@ -23,6 +23,7 @@ import {
 import { publishEvent } from "../../events";
 import { grantProjectToRestrictedMember } from "../../project-access/grant-project-to-restricted-member";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
+import { removeColumnWatchesWithoutAccess } from "../../project-access/remove-inaccessible-column-watches";
 import { removeTaskMembersWithoutAccess } from "../../project-access/remove-inaccessible-task-members";
 import { closeProjectConnections } from "../../ws";
 import { findProjectKeyConflict } from "../project-key";
@@ -233,6 +234,10 @@ async function moveProject(
     }
 
     await removeTaskMembersWithoutAccess(tx, {
+      projectId: id,
+      workspaceId: targetWorkspaceId,
+    });
+    await removeColumnWatchesWithoutAccess(tx, {
       projectId: id,
       workspaceId: targetWorkspaceId,
     });

@@ -7,6 +7,7 @@ import { lockAccessChange } from "../../project-access/lock-access-change";
 import { replaceMemberProjectAccess } from "../../project-access/replace-member-project-access";
 import type { ProjectAccessMode } from "../../project-access/project-access-mode";
 import { resolveProjectAccessRequest } from "../../project-access/resolve-project-access-request";
+import { removeInaccessibleColumnWatches } from "../../project-access/remove-inaccessible-column-watches";
 import { removeInaccessibleTaskMembers } from "../../project-access/remove-inaccessible-task-members";
 import { unassignInaccessibleTasks } from "../../project-access/unassign-inaccessible-tasks";
 
@@ -79,6 +80,10 @@ async function updateMemberProjectAccess(request: {
           actorId,
         }),
         memberProjectIds: await removeInaccessibleTaskMembers(tx, {
+          workspaceId,
+          userId,
+        }),
+        watches: await removeInaccessibleColumnWatches(tx, {
           workspaceId,
           userId,
         }),

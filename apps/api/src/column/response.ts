@@ -34,3 +34,7 @@ export const sortColumnResponseSchema = z
     }),
   })
   .openapi("SortColumnResult");
+
+export const columnWatchSchema = z
+  .object({ watching: z.boolean() })
+  .openapi("ColumnWatch");

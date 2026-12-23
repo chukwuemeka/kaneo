@@ -37,6 +37,7 @@ import { getSubtaskCounts } from "../get-subtask-counts";
 import { getSubtaskParents } from "../get-subtask-parents";
 import { getAttachmentCounts } from "../get-attachment-counts";
 import { getTaskMemberIds } from "../get-task-members";
+import { columnWatchTable } from "../../database/schema";
 
 export type GetTasksOptions = {
   publicOnly?: boolean;
@@ -495,6 +496,27 @@ async function getTasksPage(
     }
   }
 
+  // Only the caller's own watches; other people's are never sent.
+  const watchedColumnIds =
+    options.publicOnly || !userId || projectColumns.length === 0
+      ? undefined
+      : new Set(
+          (
+            await db
+              .select({ columnId: columnWatchTable.columnId })
+              .from(columnWatchTable)
+              .where(
+                and(
+                  eq(columnWatchTable.userId, userId),
+                  inArray(
+                    columnWatchTable.columnId,
+                    projectColumns.map((column) => column.id),
+                  ),
+                ),
+              )
+          ).map((row) => row.columnId),
+        );
+
   const columns = projectColumns.map((column) => ({
     id: column.slug,
     ...(options.publicOnly
@@ -510,6 +532,7 @@ async function getTasksPage(
     position: column.position,
     icon: column.icon,
     isFinal: column.isFinal,
+    ...(watchedColumnIds ? { watching: watchedColumnIds.has(column.id) } : {}),
     tasks: tasksByColumn.get(column.id) ?? [],
   }));
 

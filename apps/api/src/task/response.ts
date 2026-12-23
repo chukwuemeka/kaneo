@@ -204,6 +204,10 @@ export const boardColumnSchema = z
     icon: z.string().nullable(),
     isFinal: z.boolean(),
     position: z.number().optional(),
+    watching: z.boolean().optional().openapi({
+      description:
+        "Whether the caller watches this list. Omitted on public boards.",
+    }),
     tasks: z.array(boardTaskSchema),
   })
   .openapi("BoardColumn");
